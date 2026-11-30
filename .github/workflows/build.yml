@@ -15,6 +15,14 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
+      - name: Download IBM Plex Sans Arabic font (OFL)
+        run: |
+          mkdir -p app/src/main/assets/fonts
+          for w in Regular Medium Bold; do
+            curl -fsSL -o "app/src/main/assets/fonts/IBMPlexSansArabic-$w.ttf" \
+              "https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexsansarabic/IBMPlexSansArabic-$w.ttf" || echo "font $w skipped"
+          done
+          ls -la app/src/main/assets/fonts
       - name: Build debug APK
         run: ./gradlew assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
