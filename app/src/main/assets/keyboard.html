@@ -161,6 +161,21 @@ input[type=range]{accent-color:var(--accent);width:140px}
 .row .key.cat.t,.row .key.cat.t .lb{font-size:13px!important;white-space:nowrap}
 .row .key.cat.t{flex-grow:1.3;padding:0 2px}
 .cl-a button{flex:1;border:0;border-radius:8px;background:var(--key);color:var(--keyText);font:inherit;font-size:14px;padding:8px}
+
+/* ---------- translate chip + sheet ---------- */
+.sugg.chipbar{position:relative;align-items:center}
+.sugg.chipbar button.trchip{flex:0 0 auto;background:var(--accent);color:var(--accentText);font-weight:700;border-radius:20px;height:32px;padding:0 14px;font-size:15px;margin:0 4px;display:flex;align-items:center;gap:6px;overflow:visible}
+.sugg.chipbar button.trchip::before{display:none}
+.sugg.chipbar button.trclip{flex:1;color:var(--muted);font-size:14px;unicode-bidi:plaintext;text-align:start}
+.sugg.chipbar button.trpaste{flex:0 0 auto;color:var(--accent);font-weight:600;padding:0 14px}
+.trbar{position:absolute;inset-inline-start:0;bottom:-1px;height:2px;width:100%;background:var(--accent);transform-origin:right center;animation:trshrink 4s linear forwards;pointer-events:none}
+@keyframes trshrink{to{transform:scaleX(0)}}
+#trSheet .tr-box{flex:1;display:flex;flex-direction:column;padding:0 16px 12px;gap:6px;min-height:0}
+.tr-lab{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted)}
+.tr-src{font-size:17px;line-height:1.5;max-height:3.1em;overflow:hidden;unicode-bidi:plaintext;text-align:start;padding:2px 0 8px;border-bottom:1px solid var(--line)}
+.tr-out{flex:1;min-height:0;overflow-y:auto;font-size:20px;line-height:1.6;color:var(--accent);unicode-bidi:plaintext;text-align:start;font-weight:500;touch-action:pan-y}
+.tr-acts{display:flex;gap:8px}
+.tr-acts .btn{flex:1}
 </style>
 </head>
 <body>
@@ -196,6 +211,17 @@ input[type=range]{accent-color:var(--accent);width:140px}
 <div class="popup" id="popup"></div>
 <div class="toast" id="toast"></div>
 
+<div class="sheet" id="trSheet">
+  <div class="card-h"><b>ترجمة</b><button class="x" id="trX">✕</button></div>
+  <div class="tr-box">
+    <div class="tr-lab"><span id="trDet">الكشف عن اللغة…</span><span>النص الأصلي</span></div>
+    <div class="tr-src" id="trSrc"></div>
+    <div class="tr-lab"><select id="trSel"></select><span>الترجمة إلى</span></div>
+    <div class="tr-out" id="trOut"></div>
+    <div class="tr-acts"><button class="btn ghost" id="trIns">إدراج</button><button class="btn" id="trCopy">نسخ</button></div>
+  </div>
+</div>
+
 <div class="sheet" id="sheet">
   <div class="card-h"><b>إعدادات هياف برو</b><button class="x" id="closeSheet">✕</button></div>
   <div class="card">
@@ -216,6 +242,8 @@ input[type=range]{accent-color:var(--accent);width:140px}
     <label class="opt"><span>تحريك المظاهر الحيّة (أورورا، نيون)</span><input type="checkbox" id="oAn"></label>
     <div class="opt" style="display:block"><span>عباراتك المخصصة (سطر لكل عبارة)</span><textarea class="ph-ta" id="oPh"></textarea></div>
     <div class="opt"><span>شريط الأدوات</span><select id="oTb"><option value="auto">يتبدّل مع الاقتراحات</option><option value="show">الصفان ظاهران دائماً</option><option value="hide">الاقتراحات فقط</option></select></div>
+    <label class="opt"><span>زر «ترجمه» عند النسخ والتحديد</span><input type="checkbox" id="oTrChip"></label>
+    <div class="opt"><span>لغة الترجمة</span><select id="oTrTo"></select></div>
     <div class="opt"><span>الكلمات المتعلَّمة</span><button class="btn ghost" id="oForget">مسح</button></div>
     <div class="tips">
       <ul>
@@ -252,7 +280,8 @@ function makeMock(){
     loadSettings:()=>localStorage.getItem('harf.prefs')||'{}',
     saveSettings:j=>{try{localStorage.setItem('harf.prefs',JSON.stringify(Object.assign(JSON.parse(localStorage.getItem('harf.prefs')||'{}'),JSON.parse(j))))}catch(e){}},
     selected:()=>t.value.slice(t.selectionStart,t.selectionEnd),
-    translate:(id,s,to)=>setTimeout(()=>window.harf.translated(id,false,'الترجمة تعمل على الجوال فقط'),200),
+    translate:(id,s,to)=>setTimeout(()=>window.harf.translated(id,true,'(تجريبي) '+s,/[\u0600-\u06FF]/.test(s)?'ar':'en'),300),
+    copyText:s=>{try{navigator.clipboard.writeText(s)}catch(e){}return true},
     before:n=>t.value.slice(Math.max(0,t.selectionStart-n),t.selectionStart),
     commit:s=>set(s,t.selectionStart,t.selectionEnd),
     del:n=>set('',Math.max(0,t.selectionStart-n),t.selectionStart),
@@ -276,12 +305,12 @@ function makeMock(){
 }
 
 /* ---------- state ---------- */
-const S={lang:'ar',mode:'letters',shift:0,digits:'western',sound:true,vibrate:true,preview:true,theme:'dark',kh:46,dblSpace:true,numRow:true,kw:100,fs:100,al:'center',tbMode:'auto',ti:2,fx:'pop',anim:true,phrases:[],shortcuts:[],trTarget:'auto',kind:'text',enter:'enter'};
+const S={lang:'ar',mode:'letters',shift:0,digits:'western',sound:true,vibrate:true,preview:true,theme:'dark',kh:46,dblSpace:true,numRow:true,kw:100,fs:100,al:'center',tbMode:'auto',ti:2,fx:'pop',anim:true,trChip:true,trTo:'auto',phrases:[],shortcuts:[],trTarget:'auto',kind:'text',enter:'enter'};
 const store={get:(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 function loadPrefs(){try{Object.assign(S,JSON.parse(A.loadSettings()||'{}'))}catch(e){}}
 loadPrefs();
 S.mode='letters';S.shift=0;
-function save(){const o={};['lang','digits','sound','vibrate','preview','theme','kh','dblSpace','numRow','kw','fs','al','tbMode','ti','fx','anim','phrases'].forEach(k=>o[k]=S[k]);try{A.saveSettings(JSON.stringify(o))}catch(e){}}
+function save(){const o={};['lang','digits','sound','vibrate','preview','theme','kh','dblSpace','numRow','kw','fs','al','tbMode','ti','fx','anim','trChip','trTo','phrases'].forEach(k=>o[k]=S[k]);try{A.saveSettings(JSON.stringify(o))}catch(e){}}
 
 /* ---------- layouts ---------- */
 const L={
@@ -327,8 +356,9 @@ function learn(w,pw){
 let dictPool=null;
 function pool(){if(!dictPool)dictPool=[...new Set([...DICT.ar,...DICT.en])];return dictPool}
 function updateSugg(){
+  if(chipSrc){renderChip();return}
   try{if(!(before()||'').trim())tbAuto(true)}catch(e){}
-  suggEl.dir=S.lang==='ar'?'rtl':'ltr';suggEl.innerHTML='';
+  suggEl.classList.remove('chipbar');suggEl.dir=S.lang==='ar'?'rtl':'ltr';suggEl.innerHTML='';
   let slots=[{},{},{}];
   if(!noLearn()&&S.kind!=='number'&&S.kind!=='phone'){
     const b=before(),w=curWord(b);
@@ -699,8 +729,9 @@ function translateText(){
   toast('جاري الترجمة…');
   A.translate(id,core,to);
 }
-function translated(id,ok,text){
+function translated(id,ok,text,lang){
   const p=trPending;if(!p||p.id!==id)return;trPending=null;
+  if(p.ui)return trDone(p,ok,text,lang);
   if(!ok){toast(text||'تعذّرت الترجمة');return}
   if(p.mode==='line'){
     if(!(A.before(400)||'').endsWith(p.src)){toast('تغيّر النص، أعد المحاولة');return}
@@ -709,6 +740,89 @@ function translated(id,ok,text){
   autoSpace=false;afterInput(true);toast('تمت الترجمة');
 }
 
+/* ---------- زر «ترجمه»: يظهر 4 ثوانٍ عند النسخ أو التحديد ---------- */
+const LANGS=[['ar','العربية'],['en','English'],['fr','Français'],['es','Español'],['de','Deutsch'],['tr','Türkçe'],['ur','اردو'],['fa','فارسی'],['hi','हिन्दी'],['id','Indonesia'],['ru','Русский'],['it','Italiano'],['pt','Português'],['zh-CN','中文'],['ja','日本語'],['ko','한국어']];
+const LN=Object.fromEntries(LANGS);LN['zh']='中文';LN['iw']='עברית';
+let chipSrc='',chipT=0,lastSel='',lastChipClip=store.get('harf.chipclip','');
+const isAr=t=>/[\u0600-\u06FF]/.test(t);
+function showChip(text){
+  if(S.kind==='password'||S.trChip===false)return;
+  text=(text||'').trim();if(!text||text.length>4000)return;
+  chipSrc=text;tbAuto(false);renderChip();
+  clearTimeout(chipT);chipT=setTimeout(hideChip,4000);
+}
+function hideChip(){clearTimeout(chipT);if(!chipSrc)return;chipSrc='';updateSugg()}
+function renderChip(){
+  suggEl.dir='rtl';suggEl.innerHTML='';suggEl.classList.add('chipbar');
+  const c=document.createElement('button');c.type='button';c.className='trchip';c.innerHTML='<span>ترجمه</span><b style="font-size:13px">文A</b>';
+  tap(c,()=>{tick('char');openTr(chipSrc)});
+  const m=document.createElement('button');m.type='button';m.className='trclip';m.textContent=chipSrc.replace(/\s+/g,' ').slice(0,80);
+  tap(m,()=>{tick('char');const t=chipSrc;hideChip();insert(t);afterInput(true)});
+  const ps=document.createElement('button');ps.type='button';ps.className='trpaste';ps.textContent='لصق';
+  tap(ps,()=>{tick('char');hideChip();A.paste();setTimeout(updateSugg,60)});
+  const bar=document.createElement('div');bar.className='trbar';
+  suggEl.append(c,m,ps,bar);
+}
+function checkSel(){
+  if(S.kind==='password'||S.trChip===false)return;
+  let s='';try{s=(A.selected()||'').trim()}catch(e){}
+  if(!s){lastSel='';return}
+  if(s===lastSel)return;lastSel=s;
+  if(s.length>=2)showChip(s);
+}
+function clipChanged(){
+  if(S.kind==='password'||S.trChip===false)return;
+  let t='';try{t=((A.clipText&&A.clipText())||'').trim()}catch(e){}
+  if(!t||t===lastChipClip)return;
+  lastChipClip=t;store.set('harf.chipclip',t);
+  grabClip();showChip(t);
+}
+function fillLangSelect(sel,withAuto){
+  sel.innerHTML='';
+  if(withAuto){const o=document.createElement('option');o.value='auto';o.textContent='تلقائي (للعربية، والعربي للإنجليزية)';sel.appendChild(o)}
+  LANGS.forEach(([v,n])=>{const o=document.createElement('option');o.value=v;o.textContent=n;sel.appendChild(o)});
+}
+let trSrcText='',trFromSel=false,trAutoTo=false,trOut='',trRetried=false;
+function openTr(text){
+  hideChip();
+  trSrcText=(text||'').trim();if(!trSrcText)return;
+  let sel='';try{sel=(A.selected()||'').trim()}catch(e){}
+  trFromSel=!!sel&&sel===trSrcText;
+  $('#trSrc').textContent=trSrcText;$('#trDet').textContent='الكشف عن اللغة…';
+  const pref=S.trTo||'auto';trAutoTo=pref==='auto';
+  const to=trAutoTo?(isAr(trSrcText)?'en':'ar'):pref;
+  fillLangSelect($('#trSel'),false);$('#trSel').value=to;
+  trRetried=false;$('#trSheet').classList.add('show');runTr();
+}
+function runTr(){
+  const id=++trId;trPending={id,ui:1};trOut='';
+  $('#trOut').textContent='جاري الترجمة…';
+  A.translate(id,trSrcText,$('#trSel').value);
+}
+function trDone(p,ok,text,lang){
+  if(!ok){$('#trOut').textContent=text||'تعذّرت الترجمة';$('#trDet').textContent='—';return}
+  const to=$('#trSel').value;
+  /* النص بالعربية لكن الهدف عربي (أو العكس): بدّل الهدف مرة واحدة */
+  if(trAutoTo&&!trRetried&&lang&&lang.split('-')[0]===to.split('-')[0]){
+    trRetried=true;$('#trSel').value=to==='ar'?'en':'ar';runTr();return;
+  }
+  trOut=text;$('#trOut').textContent=text;
+  $('#trDet').textContent=lang?('اللغة المكتشفة: '+(LN[lang]||LN[lang.split('-')[0]]||lang)):'—';
+}
+function closeTr(){$('#trSheet').classList.remove('show');trPending=null}
+$('#trX').onclick=closeTr;
+$('#trSel').onchange=()=>{trAutoTo=false;trRetried=true;runTr()};
+$('#trCopy').onclick=()=>{
+  if(!trOut){toast('لا توجد ترجمة بعد');return}
+  lastChipClip=trOut;store.set('harf.chipclip',trOut);
+  let ok=false;try{ok=A.copyText?A.copyText(trOut):false}catch(e){}
+  if(ok){addClip('الحافظة',trOut);toast('تم نسخ الترجمة')}else toast('تعذّر النسخ');
+};
+$('#trIns').onclick=()=>{
+  if(!trOut){toast('لا توجد ترجمة بعد');return}
+  closeTr();A.commit(trOut);autoSpace=false;afterInput(true);toast(trFromSel?'تم استبدال النص':'تم الإدراج');
+};
+
 /* ---------- settings ---------- */
 function openSettings(){
   const th=$('#themes');th.innerHTML='';
@@ -716,12 +830,15 @@ function openSettings(){
     b.onclick=()=>{S.theme=n;save();render();openSettings()};th.appendChild(b)});
   $('#oSound').checked=S.sound;$('#oVib').checked=S.vibrate;$('#oPrev').checked=S.preview;$('#oDbl').checked=S.dblSpace;$('#oNum').checked=S.numRow;$('#oKh').value=S.kh;$('#oKw').value=S.kw;$('#oFs').value=S.fs;$('#oAl').value=S.al;$('#oTb').value=S.tbMode;$('#oTi').value=S.ti;$('#oFx').value=S.fx;$('#oAn').checked=S.anim;$('#oPh').value=(S.phrases||[]).join('\n');
   document.querySelectorAll('#oDig button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.digits));
+  fillLangSelect($('#oTrTo'),true);$('#oTrTo').value=S.trTo||'auto';$('#oTrChip').checked=S.trChip!==false;
   $('#sheet').classList.add('show');
 }
 function closeSettings(){$('#sheet').classList.remove('show')}
 $('#closeSheet').onclick=closeSettings;
 $('#oPicker').onclick=()=>{closeSettings();A.picker()};
 $('#oForget').onclick=()=>{freq={};learnedBi={};store.set('harf.freq',{});store.set('harf.bi',{});toast('تم مسح الكلمات المتعلَّمة');updateSugg()};
+$('#oTrChip').onchange=e=>{S.trChip=e.target.checked;save()};
+$('#oTrTo').onchange=e=>{S.trTo=e.target.value;save()};
 $('#oSound').onchange=e=>{S.sound=e.target.checked;save()};
 $('#oVib').onchange=e=>{S.vibrate=e.target.checked;save()};
 $('#oPrev').onchange=e=>{S.preview=e.target.checked;save()};
@@ -803,17 +920,17 @@ function renderClip(){
 
 /* ---------- lifecycle hooks called from Android ---------- */
 let rq=0;
-function refresh(){cancelAnimationFrame(rq);rq=requestAnimationFrame(()=>{if(P)return;updateSugg();if(autoCap())render()})}
+function refresh(){cancelAnimationFrame(rq);rq=requestAnimationFrame(()=>{if(P)return;checkSel();updateSugg();if(autoCap())render()})}
 function start(cfg){
   loadPrefs();cfg=cfg||{};S.kind=cfg.kind||'text';S.enter=cfg.enter||'enter';
   closePopup();hidePreview();closeSettings();P=null;autoSpace=false;S.shift=0;
   if(S.kind==='number')S.mode='num';
   else if(S.kind==='phone')S.mode='phone';
   else S.mode='letters';
-  autoCap();render();updateSugg();grabClip();
+  autoCap();render();updateSugg();grabClip();clipChanged();
 }
-function reset(){closePopup();hidePreview();closeSettings();P=null}
-window.harf={start,reset,refresh,translated};
+function reset(){closePopup();hidePreview();closeSettings();closeTr();hideChip();P=null}
+window.harf={start,reset,refresh,translated,clipChanged};
 
 if(!window.Android){const t=$('#devta');['input','click','keyup'].forEach(ev=>t.addEventListener(ev,refresh))}
 

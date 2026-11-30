@@ -1,6 +1,8 @@
 package com.harf.keyboard
 
 import android.annotation.SuppressLint
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.graphics.Color
 import android.inputmethodservice.InputMethodService
@@ -42,6 +44,18 @@ class HarfIME : InputMethodService() {
         if (Build.VERSION.SDK_INT >= 31)
             (getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager).defaultVibrator
         else getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
+    }
+
+    private val clipListener = ClipboardManager.OnPrimaryClipChangedListener {
+        if (pageReady) js("harf.clipChanged()")
+    }
+
+    override fun onCreate() {
+        super.onCreate()
+        try {
+            (getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager)
+                .addPrimaryClipChangedListener(clipListener)
+        } catch (e: Exception) { }
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -97,6 +111,10 @@ class HarfIME : InputMethodService() {
     }
 
     override fun onDestroy() {
+        try {
+            (getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager)
+                .removePrimaryClipChangedListener(clipListener)
+        } catch (e: Exception) { }
         webView?.destroy()
         webView = null
         super.onDestroy()
@@ -175,13 +193,20 @@ class HarfIME : InputMethodService() {
             Thread {
                 val call = try {
                     val r = Translator.translate(text, to)
-                    "harf.translated($id,true,${jsStr(r)})"
+                    "harf.translated($id,true,${jsStr(r.text)},${jsStr(r.lang)})"
                 } catch (e: Exception) {
                     "harf.translated($id,false,${jsStr("تعذّرت الترجمة، تأكد من الإنترنت")})"
                 }
                 js(call)
             }.start()
         }
+
+        @JavascriptInterface
+        fun copyText(s: String): Boolean = try {
+            val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+            cm.setPrimaryClip(ClipData.newPlainText("hayaf", s))
+            true
+        } catch (e: Exception) { false }
 
         @JavascriptInterface
         fun before(n: Int): String = ic?.getTextBeforeCursor(n, 0)?.toString() ?: ""

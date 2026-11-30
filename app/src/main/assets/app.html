@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>هياف برو — Keyboard Hayaf PRO</title>
 <style>
+@font-face{font-family:'IBM Plex Sans Arabic';font-weight:400;src:url('fonts/IBMPlexSansArabic-Regular.ttf') format('truetype');font-display:swap}
+@font-face{font-family:'IBM Plex Sans Arabic';font-weight:500;src:url('fonts/IBMPlexSansArabic-Medium.ttf') format('truetype');font-display:swap}
+@font-face{font-family:'IBM Plex Sans Arabic';font-weight:700;src:url('fonts/IBMPlexSansArabic-Bold.ttf') format('truetype');font-display:swap}
 :root{--bg:#0d1117;--panel:#161b22;--key:#2d343e;--key2:#222831;--text:#e8ecf1;--muted:#8a94a3;--line:#2a313b;--accent:#2fbf8f;--accentText:#03130d}
 :root[data-theme="light"]{--bg:#eef1f5;--panel:#ffffff;--key:#e3e7ec;--key2:#d3d8df;--text:#111418;--muted:#5d6673;--line:#d0d5dc;--accent:#0f9d6e;--accentText:#ffffff}
 :root[data-theme="desert"]{--bg:#17110a;--panel:#211a10;--key:#3d301e;--key2:#2f2416;--text:#f3e7d3;--muted:#b39d7c;--line:#3d3020;--accent:#d9a441;--accentText:#1a1206}
@@ -16,7 +19,7 @@
 
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}
-body{background:var(--bg);color:var(--text);font-family:system-ui,'Noto Sans Arabic','Roboto',sans-serif;overflow:hidden}
+body{background:var(--bg);color:var(--text);font-family:'IBM Plex Sans Arabic',system-ui,'Noto Sans Arabic','Roboto',sans-serif;overflow:hidden}
 #scroll{height:100%;overflow-y:auto;padding:18px 16px 110px;-webkit-overflow-scrolling:touch}
 .page{display:none;max-width:560px;margin:0 auto}
 .page.show{display:block}
