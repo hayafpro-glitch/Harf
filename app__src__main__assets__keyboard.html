@@ -19,6 +19,15 @@
   --bg:#17110a;--panel:#211a10;--kb:#2a2014;--key:#3d301e;--key2:#2f2416;--keyActive:#5c482b;
   --keyText:#f5ead6;--text:#f3e7d3;--muted:#b39d7c;--line:#3d3020;--accent:#d9a441;--accentText:#1a1206;
 }
+:root[data-theme="emerald"]{
+  --bg:#06130c;--panel:#0b2415;--kb:#0f3a1f;--key:#17562e;--key2:#114525;--keyActive:#23813f;
+  --keyText:#eafff1;--text:#e6fff0;--muted:#8fcfa5;--line:#14502a;--accent:#25d366;--accentText:#02170a;
+}
+:root[data-theme="violet"]{
+  --bg:#110a1f;--panel:#1a1030;--kb:#241442;--key:#34205e;--key2:#2a1a4b;--keyActive:#5233a0;
+  --keyText:#f1e9ff;--text:#efe6ff;--muted:#a995cf;--line:#321f58;--accent:#a66bff;--accentText:#12072a;
+}
+.key.num{height:calc(var(--kh)*.8);font-size:17px}
 :root[data-theme="ocean"]{
   --bg:#07131f;--panel:#0c1d2e;--kb:#0f2236;--key:#183450;--key2:#12283d;--keyActive:#275481;
   --keyText:#e6f2ff;--text:#e3f1ff;--muted:#7ea3c4;--line:#183552;--accent:#3aa0ff;--accentText:#001426;
@@ -30,7 +39,10 @@ body.dev{background:var(--bg);display:flex;flex-direction:column;justify-content
 #devta{margin:16px;min-height:140px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:12px;font:inherit;font-size:18px;outline:none;user-select:text;-webkit-user-select:text}
 
 .kbd{background:var(--kb);padding:4px 4px 8px}
-.toolbar{display:flex;align-items:center;justify-content:space-between;padding:2px 6px;height:38px}
+.toolbar{display:flex;align-items:center;direction:ltr;padding:2px 4px;height:38px}
+.toolbar .tb{flex:1;width:auto;font-size:15px;font-family:inherit}
+.tb b{font-weight:600;font-size:15px}
+.tb.sel{color:var(--accent)}
 .toolbar .grp{display:flex;gap:2px}
 .tb{width:40px;height:34px;border:0;background:transparent;color:var(--muted);border-radius:9px;display:grid;place-items:center;padding:0}
 .tb.press{background:var(--key2);color:var(--text)}
@@ -105,17 +117,25 @@ input[type=range]{accent-color:var(--accent);width:140px}
 <body>
 <div class="kbd" id="kbd">
   <div class="toolbar">
-    <div class="grp">
-      <button class="tb" data-act="settings" title="الإعدادات"><svg viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg></button>
-      <button class="tb" data-act="theme" title="المظهر"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18a9 9 0 0 0 0-18z" fill="currentColor"/></svg></button>
-      <button class="tb" data-act="emoji" title="رموز"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg></button>
-    </div>
-    <div class="grp">
-      <button class="tb" data-act="selectall" title="تحديد الكل"><svg viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="10" height="10" rx="1"/></svg></button>
+      <button class="tb" data-act="hide" title="إغلاق"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg></button>
+      <button class="tb" data-act="selectall" title="تحديد الكل"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3" stroke-dasharray="3 3"/></svg></button>
       <button class="tb" data-act="copy" title="نسخ"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+      <button class="tb" data-act="cut" title="قص"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg></button>
+      <button class="tb" data-act="left" title="مؤشر يسار"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+      <button class="tb" data-act="right" title="مؤشر يمين"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
       <button class="tb" data-act="paste" title="لصق"><svg viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg></button>
-      <button class="tb" data-act="hide" title="إخفاء"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
-    </div>
+      <button class="tb" data-act="delword" title="حذف كلمة"><svg viewBox="0 0 24 24"><path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1zM17 9l-5 6M12 9l5 6"/></svg></button>
+      <button class="tb" data-act="theme" title="المظهر"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18a9 9 0 0 0 0-18z" fill="currentColor"/></svg></button>
+  </div>
+  <div class="toolbar">
+      <button class="tb" data-act="settings" title="الإعدادات"><svg viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg></button>
+      <button class="tb" data-act="emoji" title="رموز"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg></button>
+      <button class="tb" data-act="harakat" title="التشكيل"><b>ع ً</b></button>
+      <button class="tb" data-act="convert" title="تحويل لغة الكتابة"><b>a→أ</b></button>
+      <button class="tb" data-act="syms" title="أرقام ورموز"><b>123</b></button>
+      <button class="tb" data-act="picker" title="تبديل الكيبورد"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></button>
+      <button class="tb" data-act="langen" title="English"><b>En</b></button>
+      <button class="tb" data-act="langar" title="العربية"><b>ع</b></button>
   </div>
   <div class="sugg" id="sugg"></div>
   <div id="keys"></div>
@@ -133,6 +153,7 @@ input[type=range]{accent-color:var(--accent);width:140px}
     <label class="opt"><span>صوت النقر</span><input type="checkbox" id="oSound"></label>
     <label class="opt"><span>الاهتزاز</span><input type="checkbox" id="oVib"></label>
     <label class="opt"><span>تكبير الحرف عند الضغط</span><input type="checkbox" id="oPrev"></label>
+    <label class="opt"><span>صف الأرقام فوق الحروف</span><input type="checkbox" id="oNum"></label>
     <label class="opt"><span>مسافتان متتاليتان = نقطة</span><input type="checkbox" id="oDbl"></label>
     <div class="opt"><span>شكل الأرقام</span><div class="seg" id="oDig"><button data-v="western">123</button><button data-v="arabic">١٢٣</button></div></div>
     <div class="opt"><span>ارتفاع المفاتيح</span><input type="range" min="38" max="58" id="oKh"></div>
@@ -192,15 +213,15 @@ function makeMock(){
 }
 
 /* ---------- state ---------- */
-const S={lang:'ar',mode:'letters',shift:0,digits:'western',sound:true,vibrate:true,preview:true,theme:'dark',kh:46,dblSpace:true,kind:'text',enter:'enter'};
+const S={lang:'ar',mode:'letters',shift:0,digits:'western',sound:true,vibrate:true,preview:true,theme:'dark',kh:46,dblSpace:true,numRow:true,kind:'text',enter:'enter'};
 const store={get:(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 Object.assign(S,store.get('harf.settings',{}));
 S.mode='letters';S.shift=0;
-function save(){store.set('harf.settings',{lang:S.lang,digits:S.digits,sound:S.sound,vibrate:S.vibrate,preview:S.preview,theme:S.theme,kh:S.kh,dblSpace:S.dblSpace})}
+function save(){store.set('harf.settings',{lang:S.lang,digits:S.digits,sound:S.sound,vibrate:S.vibrate,preview:S.preview,theme:S.theme,kh:S.kh,dblSpace:S.dblSpace,numRow:S.numRow})}
 
 /* ---------- layouts ---------- */
 const L={
-  ar:[['ض','ص','ث','ق','ف','غ','ع','ه','خ','ح','ج'],['ش','س','ي','ب','ل','ا','ت','ن','م','ك','ط'],['⇧','ذ','ء','ر','ى','ة','و','ز','ظ','د','⌫']],
+  ar:[['ض','ص','ق','ف','غ','ع','ه','خ','ح','ج'],['ش','س','ي','ب','ل','ا','ت','ن','م','ك'],['⇧','ظ','ط','ذ','د','ز','ر','و','ة','ث','⌫']],
   arShift:[['َ','ً','ُ','ٌ','ِ','ٍ','ْ','ّ','ـ','ٰ','ٓ'],['أ','إ','آ','ئ','ؤ','لا','ٱ','«','»','[',']'],['⇧','ذ','ء','ر','ى','ة','و','ز','ظ','د','⌫']],
   en:[[...'qwertyuiop'],[...'asdfghjkl'],['⇧',...'zxcvbnm','⌫']],
   sym1:[['1','2','3','4','5','6','7','8','9','0'],['@','#','$','%','&','-','+','(',')','/'],['#+=','*','"',"'",':',';','!','?','⌫']],
@@ -208,6 +229,7 @@ const L={
   sym2:[['~','`','|','•','√','π','÷','×','¶','∆'],['£','€','¥','^','°','=','{','}','\\','_'],['123','©','®','™','✓','[',']','<','>','⌫']],
   phone:[['1','2','3'],['4','5','6'],['7','8','9'],['+','0','⌫']]
 };
+const HINT_AR={'ض':'=','ص':'+','ق':'ڨ','ف':'ڤ','غ':'•','ع':'%','ه':'ﮪ','خ':'“','ح':'•','ج':'چ','ش':'ݜ','س':'$','ي':'ى','ب':'پ','ل':'لا','ا':'أ','ت':'@','ن':'(','م':')','ك':'گ','ظ':'*','ط':'”','ذ':"'",'د':':','ز':'ژ','ر':'،','و':'ؤ','ة':'!','ث':'؟'};
 const VAR_AR={'ا':['أ','إ','آ','ٱ','ء'],'ي':['ئ','ى'],'ى':['ئ','ي'],'و':['ؤ'],'ه':['ة','ھ'],'ة':['ه','ت'],'ل':['لا','لأ','لإ','لآ'],'ء':['أ','إ','ؤ','ئ'],'ك':['گ','ڪ'],'ف':['ڤ'],'ج':['چ'],'ب':['پ'],'ق':['ڨ'],'ز':['ژ'],'د':['ذ'],'ت':['ة','ث']};
 const VAR_EN={a:['à','á','â','ä','ã','å','æ'],e:['è','é','ê','ë','€'],i:['ì','í','î','ï'],o:['ò','ó','ô','ö','õ','ø','œ'],u:['ù','ú','û','ü'],c:['ç','©'],n:['ñ'],s:['ß','$'],y:['ÿ','¥'],l:['£']};
 const VAR_SYM={'-':['–','—','_'],'$':['€','£','¥','₿','﷼'],'?':['¿','؟'],'!':['¡'],'"':['«','»','“','”'],"'":['‘','’'],'%':['‰'],'0':['°','∅'],'1':['¹','½','⅓','¼'],'2':['²'],'3':['³','¾'],'*':['★','†'],'&':['§'],'/':['\\'],'(':['[','{','<'],')':[']','}','>'],'@':['.com','.net','gmail.com']};
@@ -347,12 +369,13 @@ function specOf(lab,ri,ci){
   let ch=S.mode==='phone'?lab:dig(lab);
   if(S.lang==='en'&&S.mode==='letters'&&S.shift)ch=ch.toUpperCase();
   const sp={type:'char',ch,raw:lab,label:MARKS.test(ch)?'◌'+ch:ch};
-  if(S.mode==='letters'&&ri===0&&ci<10&&!(S.lang==='ar'&&S.shift))sp.hint=dig(String((ci+1)%10));
+  if(S.mode==='letters'&&ri===0&&ci<10&&!(S.lang==='ar'&&S.shift)&&!S.numRow)sp.hint=dig(String((ci+1)%10));
+  if(S.mode==='letters'&&!(S.lang==='ar'&&S.shift)&&S.numRow){const m=(S.lang==='ar'?VAR_AR:VAR_EN)[lab];if(S.lang==='ar'&&HINT_AR[lab])sp.vh=HINT_AR[lab];else if(m&&m[0])sp.vh=S.lang==='en'&&S.shift?m[0].toUpperCase():m[0]}
   return sp;
 }
 function variantsOf(sp){
   if(sp.variants)return sp.variants;
-  const v=[];if(sp.hint)v.push(sp.hint);
+  const v=[];if(sp.hint)v.push(sp.hint);if(sp.vh&&!v.includes(sp.vh))v.push(sp.vh);
   const m=(S.mode==='letters'?(S.lang==='ar'?VAR_AR:VAR_EN)[sp.raw]:null)||VAR_SYM[sp.raw]||[];
   m.forEach(x=>v.push(S.lang==='en'&&S.shift?x.toUpperCase():x));
   return v;
@@ -360,7 +383,7 @@ function variantsOf(sp){
 function makeKey(sp){
   const el=document.createElement('button');el.type='button';
   el.className='key '+(sp.cls||'');
-  el.innerHTML=`<span class="lb">${esc(sp.label)}</span>`+(sp.hint?`<span class="hint">${esc(sp.hint)}</span>`:'');
+  el.innerHTML=`<span class="lb">${esc(sp.label)}</span>`+((sp.hint||sp.vh)?`<span class="hint">${esc(sp.hint||sp.vh)}</span>`:'');
   if(sp.type==='shift'){if(S.shift===1)el.classList.add('on');if(S.shift===2)el.classList.add('lock')}
   el.addEventListener('pointerdown',e=>down(e,el,sp));
   el.addEventListener('contextmenu',e=>e.preventDefault());
@@ -398,6 +421,7 @@ function renderEmoji(){
   keysEl.appendChild(tabs);
 }
 function render(){
+  document.querySelectorAll('.tb[data-act^="lang"]').forEach(b=>b.classList.toggle('sel',b.dataset.act==='lang'+S.lang));
   const root=document.documentElement;root.dataset.theme=S.theme;root.style.setProperty('--kh',S.kh+'px');
   keysEl.innerHTML='';
   const dir=S.lang==='ar'?'rtl':'ltr';
@@ -407,13 +431,18 @@ function render(){
   else if(S.mode==='sym1')rows=S.lang==='ar'?L.sym1ar:L.sym1;
   else if(S.mode==='phone')rows=L.phone;
   else rows=L.sym2;
+  if(S.numRow&&S.mode==='letters'){
+    const nr=document.createElement('div');nr.className='row';nr.dir='ltr';
+    [...'1234567890'].forEach(d=>nr.appendChild(makeKey({type:'char',ch:dig(d),raw:d,label:dig(d),cls:'fn num',hint:S.digits==='western'?'٠١٢٣٤٥٦٧٨٩'[+d]:d})));
+    keysEl.appendChild(nr);
+  }
   rows.forEach((r,ri)=>{
-    const row=document.createElement('div');row.className='row';row.dir=S.mode==='phone'?'ltr':dir;
+    const row=document.createElement('div');row.className='row';row.dir='ltr';
     if(S.lang==='en'&&S.mode==='letters'&&ri===1)row.classList.add('inset');
     r.forEach((lab,ci)=>row.appendChild(makeKey(specOf(lab,ri,ci))));
     keysEl.appendChild(row);
   });
-  const b=document.createElement('div');b.className='row';b.dir=dir;
+  const b=document.createElement('div');b.className='row';b.dir='ltr';
   const ent=ENTER[S.enter]||ENTER.enter;
   const enterKey={type:'enter',label:S.lang==='ar'?ent[0]:ent[1],cls:'accent w15'};
   if(S.mode==='phone'){
@@ -423,6 +452,7 @@ function render(){
       :S.kind==='url'?{type:'char',ch:'/',raw:'/',label:'/',cls:'fn',variants:['.com','.net','.sa','https://']}
       :{type:'char',ch:'.',raw:'.',label:'.',cls:'fn',variants:S.lang==='ar'?['؟','!','،','؛',':','-','"']:['?','!',',',';',':','-',"'"]};
     [
+      ...(S.mode==='letters'?[{type:'char',ch:'@',raw:'@',label:'@!؟',cls:'fn',variants:['!','؟','#','&','_','-','/']}]:[]),
       {type:'mode',to:S.mode==='letters'?'sym1':'letters',label:S.mode==='letters'?dig('123'):(S.lang==='ar'?'أبج':'ABC'),cls:'fn w15'},
       {type:'lang',label:'🌐',cls:'fn'},
       {type:'char',ch:S.lang==='ar'?'،':',',raw:',',label:S.lang==='ar'?'،':',',cls:'fn',variants:['☺']},
@@ -517,7 +547,7 @@ function selectPop(p,x){
 function closePopup(){popEl.classList.remove('show')}
 
 /* ---------- toolbar ---------- */
-const THEMES=[['dark','#2fbf8f','#1b2028'],['light','#0f9d6e','#d3d7dd'],['desert','#d9a441','#2a2014'],['ocean','#3aa0ff','#0f2236']];
+const THEMES=[['dark','#2fbf8f','#1b2028'],['light','#0f9d6e','#d3d7dd'],['desert','#d9a441','#2a2014'],['ocean','#3aa0ff','#0f2236'],['emerald','#25d366','#0f3a1f'],['violet','#a66bff','#241442']];
 document.querySelectorAll('.tb').forEach(b=>tap(b,()=>{
   tick('char');const a=b.dataset.act;
   if(a==='settings')openSettings();
@@ -527,14 +557,32 @@ document.querySelectorAll('.tb').forEach(b=>tap(b,()=>{
   if(a==='copy'){if(A.copy())toast('تم النسخ')}
   if(a==='paste'){A.paste();setTimeout(updateSugg,60)}
   if(a==='hide')A.hide();
+  if(a==='cut'){if(A.copy()){A.backspace();toast('تم القص');setTimeout(updateSugg,60)}}
+  if(a==='left')A.move(S.lang==='ar'?1:-1);
+  if(a==='right')A.move(S.lang==='ar'?-1:1);
+  if(a==='delword'){A.deleteWord();setTimeout(updateSugg,60)}
+  if(a==='harakat'&&S.lang==='ar'){S.shift=S.shift?0:1;render()}
+  if(a==='syms'){S.mode=S.mode==='letters'?'sym1':'letters';render()}
+  if(a==='picker')A.picker();
+  if(a==='langen'||a==='langar'){const t=a==='langen'?'en':'ar';if(S.lang!==t)switchLang()}
+  if(a==='convert')convertLast();
 }));
+const QW="qwertyuiop[]asdfghjkl;'zxcvbnm,./`",AR_="ضصثقفغعهخحجدشسيبلاتنمكطئءؤرلاىةوزظذ";
+const AR_L=['ض','ص','ث','ق','ف','غ','ع','ه','خ','ح','ج','د','ش','س','ي','ب','ل','ا','ت','ن','م','ك','ط','ئ','ء','ؤ','ر','لا','ى','ة','و','ز','ظ','ذ'];
+function convertLast(){
+  const b=A.before(60)||'';
+  let m=b.match(/[A-Za-z;,.'\[\]`\/]+$/);
+  if(m){const w=m[0];let o='';for(const c of w.toLowerCase()){const i=QW.indexOf(c);o+=i>=0?AR_L[i]:c}A.del(w.length);A.commit(o);return}
+  m=b.match(/[\u0600-\u06FF]+$/);
+  if(m){const w=m[0];let o='';for(const c of w){const i=AR_L.indexOf(c);o+=i>=0?QW[i]:c}A.del(w.length);A.commit(o)}
+}
 
 /* ---------- settings ---------- */
 function openSettings(){
   const th=$('#themes');th.innerHTML='';
   THEMES.forEach(([n,a,k])=>{const b=document.createElement('button');b.className='sw'+(S.theme===n?' on':'');b.style.background=`linear-gradient(135deg,${a} 50%,${k} 50%)`;
     b.onclick=()=>{S.theme=n;save();render();openSettings()};th.appendChild(b)});
-  $('#oSound').checked=S.sound;$('#oVib').checked=S.vibrate;$('#oPrev').checked=S.preview;$('#oDbl').checked=S.dblSpace;$('#oKh').value=S.kh;
+  $('#oSound').checked=S.sound;$('#oVib').checked=S.vibrate;$('#oPrev').checked=S.preview;$('#oDbl').checked=S.dblSpace;$('#oNum').checked=S.numRow;$('#oKh').value=S.kh;
   document.querySelectorAll('#oDig button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.digits));
   $('#sheet').classList.add('show');
 }
@@ -545,6 +593,7 @@ $('#oForget').onclick=()=>{freq={};learnedBi={};store.set('harf.freq',{});store.
 $('#oSound').onchange=e=>{S.sound=e.target.checked;save()};
 $('#oVib').onchange=e=>{S.vibrate=e.target.checked;save()};
 $('#oPrev').onchange=e=>{S.preview=e.target.checked;save()};
+$('#oNum').onchange=e=>{S.numRow=e.target.checked;save();render()};
 $('#oDbl').onchange=e=>{S.dblSpace=e.target.checked;save()};
 $('#oKh').oninput=e=>{S.kh=+e.target.value;save();render()};
 document.querySelectorAll('#oDig button').forEach(b=>b.onclick=()=>{S.digits=b.dataset.v;save();render();openSettings()});
