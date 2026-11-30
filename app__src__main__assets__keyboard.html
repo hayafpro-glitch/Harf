@@ -40,6 +40,25 @@ body.dev{background:var(--bg);display:flex;flex-direction:column;justify-content
 
 .kbd{background:var(--kb);padding:4px 4px 8px;width:calc(var(--kw,100)*1%);margin-left:var(--ml,auto);margin-right:var(--mr,auto)}
 body:not(.dev){background:var(--kb)}
+.key{transition:transform .08s}
+.kbd[data-fx="pop"] .key.active{transform:scale(.92)}
+.kbd[data-fx="glow"] .key.active{box-shadow:0 0 14px var(--accent)}
+.kbd[data-fx="ripple"] .key{overflow:hidden}
+.kbd[data-fx="ripple"] .key.active::before{content:'';position:absolute;inset:0;border-radius:inherit;background:radial-gradient(circle,var(--accent) 0,transparent 70%);animation:rp .4s ease-out;pointer-events:none}
+@keyframes rp{from{transform:scale(.3);opacity:.7}to{transform:scale(1.25);opacity:0}}
+:root[data-theme="aurora"]{--bg:#070b1a;--panel:#0d1330;--kb:#0b1d3a;--key:rgba(255,255,255,.13);--key2:rgba(255,255,255,.07);--keyActive:rgba(255,255,255,.28);--keyText:#f2f6ff;--text:#eef3ff;--muted:#9fb0d6;--line:rgba(255,255,255,.14);--accent:#4de1c1;--accentText:#02201a}
+:root[data-theme="aurora"] .kbd{background:linear-gradient(125deg,#0b1d3a,#2a0f4d,#07403a,#0b1d3a);background-size:320% 320%;animation:aur 16s ease infinite}
+@keyframes aur{0%{background-position:0 50%}50%{background-position:100% 50%}100%{background-position:0 50%}}
+:root[data-theme="neon"]{--bg:#07070d;--panel:#0e0e18;--kb:#0a0a12;--key:#15151f;--key2:#101018;--keyActive:#2a2a40;--keyText:#f4f4ff;--text:#f0f0ff;--muted:#9a9ac0;--line:#26263a;--accent:#ff3df0;--accentText:#16001a}
+:root[data-theme="neon"] .key{box-shadow:0 0 0 1px rgba(255,61,240,.35),0 0 10px rgba(255,61,240,.18)}
+:root[data-theme="neon"] .key.accent{animation:pls 2.4s ease-in-out infinite}
+@keyframes pls{50%{box-shadow:0 0 16px var(--accent)}}
+.kbd[data-anim="0"],.kbd[data-anim="0"] .key{animation:none!important}
+.emo-grid.ph{grid-template-columns:repeat(2,1fr);gap:6px;align-content:start}
+.ph-k{border:0;background:var(--key);color:var(--keyText);border-radius:10px;min-height:44px;font:inherit;font-size:15px;padding:6px;line-height:1.4}
+.ph-k.press{background:var(--keyActive)}
+.key.cat.t{font-size:14px;opacity:.7}
+textarea.ph-ta{width:100%;min-height:80px;background:var(--key);color:var(--text);border:0;border-radius:10px;padding:8px;font:inherit;font-size:14px;margin-top:6px}
 .toolbar.t2{height:42px;margin:0 2px 6px;border-bottom:1px solid var(--line);padding:0}
 .kbd[data-tb="auto"][data-idle="1"] .sugg{display:none}
 .kbd[data-tb="auto"][data-idle="0"] .toolbar.t2{display:none}
@@ -139,7 +158,7 @@ input[type=range]{accent-color:var(--accent);width:140px}
       <button class="tb" data-act="emoji" title="رموز"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg></button>
       <button class="tb" data-act="harakat" title="التشكيل"><b>ع ً</b></button>
       <button class="tb" data-act="convert" title="تحويل لغة الكتابة"><b>a→أ</b></button>
-      <button class="tb" data-act="syms" title="أرقام ورموز"><b>123</b></button>
+      <button class="tb" data-act="phrases" title="عبارات وأذكار"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.5A8 8 0 1 1 21 12z"/></svg></button>
       <button class="tb" data-act="picker" title="تبديل الكيبورد"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></button>
       <button class="tb" data-act="langen" title="English"><b>En</b></button>
       <button class="tb" data-act="langar" title="العربية"><b>ع</b></button>
@@ -168,6 +187,9 @@ input[type=range]{accent-color:var(--accent);width:140px}
     <div class="opt"><span>حجم الخط</span><input type="range" min="80" max="150" id="oFs"></div>
     <div class="opt"><span>موضع الكيبورد</span><select id="oAl"><option value="center">وسط</option><option value="left">يسار</option><option value="right">يمين</option></select></div>
     <div class="opt"><span>عودة الشريط بعد التوقف (ثانية)</span><input type="range" min="1" max="8" id="oTi"></div>
+    <div class="opt"><span>حركة الضغط على المفاتيح</span><select id="oFx"><option value="none">بدون</option><option value="pop">تصغير</option><option value="ripple">موجة</option><option value="glow">توهّج</option></select></div>
+    <label class="opt"><span>تحريك المظاهر الحيّة (أورورا، نيون)</span><input type="checkbox" id="oAn"></label>
+    <div class="opt" style="display:block"><span>عباراتك المخصصة (سطر لكل عبارة)</span><textarea class="ph-ta" id="oPh"></textarea></div>
     <div class="opt"><span>شريط الأدوات</span><select id="oTb"><option value="auto">يتبدّل مع الاقتراحات</option><option value="show">الصفان ظاهران دائماً</option><option value="hide">الاقتراحات فقط</option></select></div>
     <div class="opt"><span>الكلمات المتعلَّمة</span><button class="btn ghost" id="oForget">مسح</button></div>
     <div class="tips">
@@ -225,11 +247,11 @@ function makeMock(){
 }
 
 /* ---------- state ---------- */
-const S={lang:'ar',mode:'letters',shift:0,digits:'western',sound:true,vibrate:true,preview:true,theme:'dark',kh:46,dblSpace:true,numRow:true,kw:100,fs:100,al:'center',tbMode:'auto',ti:2,kind:'text',enter:'enter'};
+const S={lang:'ar',mode:'letters',shift:0,digits:'western',sound:true,vibrate:true,preview:true,theme:'dark',kh:46,dblSpace:true,numRow:true,kw:100,fs:100,al:'center',tbMode:'auto',ti:2,fx:'pop',anim:true,phrases:[],kind:'text',enter:'enter'};
 const store={get:(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 Object.assign(S,store.get('harf.settings',{}));
 S.mode='letters';S.shift=0;
-function save(){store.set('harf.settings',{lang:S.lang,digits:S.digits,sound:S.sound,vibrate:S.vibrate,preview:S.preview,theme:S.theme,kh:S.kh,dblSpace:S.dblSpace,numRow:S.numRow,kw:S.kw,fs:S.fs,al:S.al,tbMode:S.tbMode,ti:S.ti})}
+function save(){store.set('harf.settings',{lang:S.lang,digits:S.digits,sound:S.sound,vibrate:S.vibrate,preview:S.preview,theme:S.theme,kh:S.kh,dblSpace:S.dblSpace,numRow:S.numRow,kw:S.kw,fs:S.fs,al:S.al,tbMode:S.tbMode,ti:S.ti,fx:S.fx,anim:S.anim,phrases:S.phrases})}
 
 /* ---------- layouts ---------- */
 const L={
@@ -413,6 +435,28 @@ const EMO={
  '⚽':'⚽ 🏀 🏐 🎾 🎮 🕹️ 🎯 🎲 🧩 🎨 🎬 🎧 🎤 🎸 📚 ✏️ 💻 📱 ⌚ 📷 💡 🔑 💰 💳 🎁 🚗 ✈️ 🕌 🏠',
  '🇾🇪':'🇾🇪 🇸🇦 🇦🇪 🇪🇬 🇴🇲 🇰🇼 🇶🇦 🇧🇭 🇯🇴 🇮🇶 🇸🇾 🇱🇧 🇵🇸 🇲🇦 🇩🇿 🇹🇳 🇱🇾 🇸🇩 🇹🇷 🇺🇸 🇬🇧'
 };
+let phCat='أذكار';
+const PH={'أذكار':['سبحان الله وبحمده','سبحان الله العظيم','الحمد لله رب العالمين','لا إله إلا الله','الله أكبر','أستغفر الله وأتوب إليه','لا حول ولا قوة إلا بالله','اللهم صلِّ وسلِّم على نبينا محمد','حسبي الله ونعم الوكيل','ما شاء الله لا قوة إلا بالله','بسم الله','إن شاء الله'],
+'تحيات':['السلام عليكم ورحمة الله وبركاته','وعليكم السلام ورحمة الله وبركاته','صباح الخير','مساء الخير','أهلاً وسهلاً','حياك الله','جزاك الله خيراً','بارك الله فيك','يعطيك العافية','الله يعافيك','مع السلامة','كل عام وأنتم بخير'],
+'أعمال':['تم استلام طلبك وجاري العمل عليه','شكراً لتواصلك، كيف أقدر أخدمك؟','سيتم الرد عليك في أقرب وقت','نعتذر عن التأخير','تفضل بزيارة موقعنا','السعر شامل التوصيل','هل تحتاج أي مساعدة أخرى؟','شكراً لثقتكم بنا']};
+function renderPhrases(){
+  const grid=document.createElement('div');grid.className='emo-grid ph';grid.style.direction='rtl';
+  const list=phCat==='مخصصة'?(S.phrases||[]):PH[phCat];
+  if(!list.length)grid.innerHTML='<div class="emo-empty" style="grid-column:1/-1">أضف عباراتك من الإعدادات</div>';
+  list.forEach(t=>{
+    const b=document.createElement('button');b.type='button';b.className='ph-k';b.textContent=t;let y0=0;
+    b.addEventListener('pointerdown',e=>{y0=e.clientY;b.classList.add('press')});
+    b.addEventListener('pointercancel',()=>b.classList.remove('press'));
+    b.addEventListener('pointerup',e=>{b.classList.remove('press');if(Math.abs(e.clientY-y0)>8)return;tick('char');insert(t);updateSugg()});
+    grid.appendChild(b);
+  });
+  keysEl.appendChild(grid);
+  const tabs=document.createElement('div');tabs.className='row';tabs.dir='ltr';
+  tabs.appendChild(makeKey({type:'mode',to:'letters',label:S.lang==='ar'?'أبج':'ABC',cls:'fn w15'}));
+  ['أذكار','تحيات','أعمال','مخصصة'].forEach(c=>{const b=document.createElement('button');b.type='button';b.className='key cat t'+(c===phCat?' on':'');b.innerHTML='<span class="lb">'+c+'</span>';tap(b,()=>{phCat=c;render()});tabs.appendChild(b)});
+  tabs.appendChild(makeKey({type:'bksp',label:'⌫',cls:'fn w15'}));
+  keysEl.appendChild(tabs);
+}
 function renderEmoji(){
   const grid=document.createElement('div');grid.className='emo-grid';grid.style.direction=S.lang==='ar'?'rtl':'ltr';
   const list=emoCat==='🕘'?recent:EMO[emoCat].split(' ');
@@ -440,12 +484,14 @@ function tbAuto(v){if(S.tbMode!=='auto')return;clearTimeout(tbT);if(!v)tbT=setTi
 function render(){
   const rs=document.documentElement.style;rs.setProperty('--kw',S.kw);rs.setProperty('--fs',S.fs/100);
   rs.setProperty('--ml',S.al==='left'?'0':'auto');rs.setProperty('--mr',S.al==='right'?'0':'auto');
+  kbdEl.dataset.fx=S.fx;kbdEl.dataset.anim=S.anim?'1':'0';
   applyTb();
   document.querySelectorAll('.tb[data-act^="lang"]').forEach(b=>b.classList.toggle('sel',b.dataset.act==='lang'+S.lang));
   const root=document.documentElement;root.dataset.theme=S.theme;root.style.setProperty('--kh',S.kh+'px');
   keysEl.innerHTML='';
   const dir=S.lang==='ar'?'rtl':'ltr';
   if(S.mode==='emoji'){renderEmoji();reportHeight();return}
+  if(S.mode==='phrases'){renderPhrases();reportHeight();return}
   let rows;
   if(S.mode==='letters')rows=S.lang==='ar'?(S.shift?L.arShift:L.ar):L.en;
   else if(S.mode==='sym1')rows=S.lang==='ar'?L.sym1ar:L.sym1;
@@ -567,7 +613,7 @@ function selectPop(p,x){
 function closePopup(){popEl.classList.remove('show')}
 
 /* ---------- toolbar ---------- */
-const THEMES=[['dark','#2fbf8f','#1b2028'],['light','#0f9d6e','#d3d7dd'],['desert','#d9a441','#2a2014'],['ocean','#3aa0ff','#0f2236'],['emerald','#25d366','#0f3a1f'],['violet','#a66bff','#241442']];
+const THEMES=[['dark','#2fbf8f','#1b2028'],['light','#0f9d6e','#d3d7dd'],['desert','#d9a441','#2a2014'],['ocean','#3aa0ff','#0f2236'],['emerald','#25d366','#0f3a1f'],['violet','#a66bff','#241442'],['aurora','#4de1c1','#0b1d3a'],['neon','#ff3df0','#0a0a12']];
 document.querySelectorAll('.tb').forEach(b=>tap(b,()=>{
   tick('char');const a=b.dataset.act;
   if(a==='settings')openSettings();
@@ -582,7 +628,7 @@ document.querySelectorAll('.tb').forEach(b=>tap(b,()=>{
   if(a==='right')A.move(S.lang==='ar'?-1:1);
   if(a==='delword'){(tbAuto(true),A.deleteWord());setTimeout(updateSugg,60)}
   if(a==='harakat'&&S.lang==='ar'){S.shift=S.shift?0:1;render()}
-  if(a==='syms'){S.mode=S.mode==='letters'?'sym1':'letters';render()}
+  if(a==='phrases'){S.mode=S.mode==='phrases'?'letters':'phrases';render()}
   if(a==='picker')A.picker();
   if(a==='langen'||a==='langar'){const t=a==='langen'?'en':'ar';if(S.lang!==t)switchLang()}
   if(a==='convert')convertLast();
@@ -602,7 +648,7 @@ function openSettings(){
   const th=$('#themes');th.innerHTML='';
   THEMES.forEach(([n,a,k])=>{const b=document.createElement('button');b.className='sw'+(S.theme===n?' on':'');b.style.background=`linear-gradient(135deg,${a} 50%,${k} 50%)`;
     b.onclick=()=>{S.theme=n;save();render();openSettings()};th.appendChild(b)});
-  $('#oSound').checked=S.sound;$('#oVib').checked=S.vibrate;$('#oPrev').checked=S.preview;$('#oDbl').checked=S.dblSpace;$('#oNum').checked=S.numRow;$('#oKh').value=S.kh;$('#oKw').value=S.kw;$('#oFs').value=S.fs;$('#oAl').value=S.al;$('#oTb').value=S.tbMode;$('#oTi').value=S.ti;
+  $('#oSound').checked=S.sound;$('#oVib').checked=S.vibrate;$('#oPrev').checked=S.preview;$('#oDbl').checked=S.dblSpace;$('#oNum').checked=S.numRow;$('#oKh').value=S.kh;$('#oKw').value=S.kw;$('#oFs').value=S.fs;$('#oAl').value=S.al;$('#oTb').value=S.tbMode;$('#oTi').value=S.ti;$('#oFx').value=S.fx;$('#oAn').checked=S.anim;$('#oPh').value=(S.phrases||[]).join('\n');
   document.querySelectorAll('#oDig button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.digits));
   $('#sheet').classList.add('show');
 }
@@ -619,6 +665,9 @@ $('#oKh').oninput=e=>{S.kh=+e.target.value;save();render()};
 $('#oKw').oninput=e=>{S.kw=+e.target.value;save();render()};
 $('#oFs').oninput=e=>{S.fs=+e.target.value;save();render()};
 $('#oTi').oninput=e=>{S.ti=+e.target.value;save()};
+$('#oFx').onchange=e=>{S.fx=e.target.value;save();render()};
+$('#oAn').onchange=e=>{S.anim=e.target.checked;save();render()};
+$('#oPh').oninput=e=>{S.phrases=e.target.value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,40);save()};
 $('#oAl').onchange=e=>{S.al=e.target.value;save();render()};
 $('#oTb').onchange=e=>{S.tbMode=e.target.value;tbVis=true;save();render()};
 document.querySelectorAll('#oDig button').forEach(b=>b.onclick=()=>{S.digits=b.dataset.v;save();render();openSettings()});
