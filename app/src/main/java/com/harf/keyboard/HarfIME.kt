@@ -106,6 +106,9 @@ class HarfIME : InputMethodService() {
 
     private var lastHeightCss = 0
 
+    private fun jsStr(s: String): String =
+        JSONObject.quote(s).replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
+
     private fun dp(v: Int): Int = (v * resources.displayMetrics.density + 0.5f).toInt()
 
     private fun js(code: String) = main.post { webView?.evaluateJavascript(code, null) }
@@ -157,6 +160,28 @@ class HarfIME : InputMethodService() {
 
         @JavascriptInterface
         fun editorInfo(): String = editorJson()
+
+        @JavascriptInterface
+        fun loadSettings(): String = Prefs.load(this@HarfIME)
+
+        @JavascriptInterface
+        fun saveSettings(json: String) = Prefs.merge(this@HarfIME, json)
+
+        @JavascriptInterface
+        fun selected(): String = ic?.getSelectedText(0)?.toString() ?: ""
+
+        @JavascriptInterface
+        fun translate(id: Int, text: String, to: String) {
+            Thread {
+                val call = try {
+                    val r = Translator.translate(text, to)
+                    "harf.translated($id,true,${jsStr(r)})"
+                } catch (e: Exception) {
+                    "harf.translated($id,false,${jsStr("تعذّرت الترجمة، تأكد من الإنترنت")})"
+                }
+                js(call)
+            }.start()
+        }
 
         @JavascriptInterface
         fun before(n: Int): String = ic?.getTextBeforeCursor(n, 0)?.toString() ?: ""

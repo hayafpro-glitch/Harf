@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>حرف</title>
+<style>
+:root{--bg:#0d1117;--panel:#161b22;--key:#2d343e;--key2:#222831;--text:#e8ecf1;--muted:#8a94a3;--line:#2a313b;--accent:#2fbf8f;--accentText:#03130d}
+:root[data-theme="light"]{--bg:#eef1f5;--panel:#ffffff;--key:#e3e7ec;--key2:#d3d8df;--text:#111418;--muted:#5d6673;--line:#d0d5dc;--accent:#0f9d6e;--accentText:#ffffff}
+:root[data-theme="desert"]{--bg:#17110a;--panel:#211a10;--key:#3d301e;--key2:#2f2416;--text:#f3e7d3;--muted:#b39d7c;--line:#3d3020;--accent:#d9a441;--accentText:#1a1206}
+:root[data-theme="emerald"]{--bg:#06130c;--panel:#0b2415;--key:#17562e;--key2:#114525;--text:#e6fff0;--muted:#8fcfa5;--line:#14502a;--accent:#25d366;--accentText:#02170a}
+:root[data-theme="violet"]{--bg:#110a1f;--panel:#1a1030;--key:#34205e;--key2:#2a1a4b;--text:#efe6ff;--muted:#a995cf;--line:#321f58;--accent:#a66bff;--accentText:#12072a}
+:root[data-theme="ocean"]{--bg:#07131f;--panel:#0c1d2e;--key:#183450;--key2:#12283d;--text:#e3f1ff;--muted:#7ea3c4;--line:#183552;--accent:#3aa0ff;--accentText:#001426}
+:root[data-theme="aurora"]{--bg:#070b1a;--panel:#0d1330;--key:#1d2750;--key2:#151d42;--text:#eef3ff;--muted:#9fb0d6;--line:#232e5c;--accent:#4de1c1;--accentText:#02201a}
+:root[data-theme="neon"]{--bg:#07070d;--panel:#0e0e18;--key:#15151f;--key2:#101018;--text:#f0f0ff;--muted:#9a9ac0;--line:#26263a;--accent:#ff3df0;--accentText:#16001a}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--text);font-family:system-ui,'Noto Sans Arabic','Roboto',sans-serif;overflow:hidden}
+#scroll{height:100%;overflow-y:auto;padding:18px 16px 110px;-webkit-overflow-scrolling:touch}
+.page{display:none;max-width:560px;margin:0 auto}
+.page.show{display:block}
+h1{font-size:30px;margin:6px 4px 18px;font-weight:800}
+h2{font-size:13px;color:var(--muted);margin:22px 8px 8px;font-weight:600}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:6px 16px;margin-bottom:12px}
+.card.pad{padding:16px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--line);font-size:15px}
+.row:last-child{border-bottom:0}
+.row small{display:block;color:var(--muted);font-size:12px;margin-top:3px;line-height:1.5}
+.row>div:first-child{min-width:0}
+
+.hero{display:flex;align-items:center;gap:14px;padding:6px 4px 18px}
+.logo{width:62px;height:62px;border-radius:18px;background:var(--accent);color:var(--accentText);display:grid;place-items:center;font-size:32px;font-weight:800;flex-shrink:0}
+.hero b{font-size:26px;display:block}
+.hero span{color:var(--muted);font-size:14px}
+
+.step{display:flex;align-items:center;gap:12px;padding:10px 0;font-size:15px}
+.dot{width:28px;height:28px;border-radius:50%;background:var(--key2);color:var(--muted);display:grid;place-items:center;font-size:14px;flex-shrink:0}
+.step.done .dot{background:var(--accent);color:var(--accentText)}
+.step.done{color:var(--muted)}
+.state{color:var(--muted);font-size:13px;margin:6px 0 14px;line-height:1.7}
+.btn{width:100%;border:0;background:var(--accent);color:var(--accentText);font:inherit;font-weight:700;font-size:16px;padding:14px;border-radius:14px}
+.btn:active{filter:brightness(1.12)}
+.btn.off{background:var(--key2);color:var(--muted)}
+.btn.sm{width:auto;font-size:14px;padding:9px 16px;border-radius:12px}
+.btn.ghost{background:var(--key2);color:var(--text)}
+
+textarea,input[type=text]{width:100%;background:var(--key2);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:11px 12px;font:inherit;font-size:15px;outline:none}
+textarea{min-height:96px;resize:none}
+input[type=text]:focus,textarea:focus{border-color:var(--accent)}
+.tips{margin:0;padding:0;list-style:none;font-size:13.5px;color:var(--muted);line-height:1.9}
+.tips li{padding:4px 0;display:flex;gap:10px}
+.tips li::before{content:'•';color:var(--accent)}
+
+.themes{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:12px 0 14px}
+.th{border:2px solid transparent;background:transparent;color:var(--text);font:inherit;font-size:12px;padding:0;text-align:center}
+.th i{display:block;height:44px;border-radius:12px;margin-bottom:5px}
+.th.on{border-color:var(--accent);border-radius:14px}
+.th.on i{margin:3px 3px 5px}
+
+.seg{display:flex;background:var(--key2);border-radius:11px;padding:3px;flex-shrink:0}
+.seg button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:13px;padding:6px 12px;border-radius:9px}
+.seg button.on{background:var(--accent);color:var(--accentText);font-weight:700}
+select{background:var(--key2);color:var(--text);border:0;border-radius:10px;padding:8px 10px;font:inherit;font-size:14px}
+input[type=range]{accent-color:var(--accent);width:130px}
+.val{color:var(--muted);font-size:12px;min-width:30px;text-align:center}
+input[type=checkbox]{appearance:none;-webkit-appearance:none;width:46px;height:27px;border-radius:20px;background:var(--key2);position:relative;margin:0;flex-shrink:0;transition:background .2s}
+input[type=checkbox]::after{content:'';position:absolute;top:3px;right:3px;width:21px;height:21px;border-radius:50%;background:#fff;transition:right .2s}
+input[type=checkbox]:checked{background:var(--accent)}
+input[type=checkbox]:checked::after{right:22px}
+
+.sc{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.sc b{background:var(--key2);color:var(--accent);padding:4px 10px;border-radius:9px;font-size:14px;flex-shrink:0;max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc span{flex:1;min-width:0;font-size:14px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc button{border:0;background:transparent;color:var(--muted);font-size:18px;padding:4px 8px}
+.empty{color:var(--muted);font-size:13px;padding:14px 0;text-align:center}
+.add{display:flex;flex-direction:column;gap:8px;padding:14px 0 12px}
+
+.dev{text-align:center;padding:26px 16px}
+.avatar{width:92px;height:92px;border-radius:50%;background:var(--accent);color:var(--accentText);display:grid;place-items:center;font-size:44px;font-weight:800;margin:0 auto 14px}
+.sig{font-size:20px;font-weight:700;line-height:1.6;word-break:break-word}
+.dev p{color:var(--muted);font-size:14px;margin:4px 0 0}
+.note{color:var(--muted);font-size:13px;line-height:1.9;padding:12px 0}
+
+nav{position:fixed;bottom:12px;left:14px;right:14px;max-width:532px;margin:0 auto;height:66px;background:var(--panel);border:1px solid var(--line);border-radius:33px;display:flex;padding:6px;gap:4px;box-shadow:0 8px 24px rgba(0,0,0,.35);z-index:20}
+nav button{flex:1;border:0;background:transparent;color:var(--muted);font:inherit;font-size:12.5px;border-radius:27px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:background .2s,color .2s}
+nav button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{background:var(--accent);color:var(--accentText);font-weight:700}
+.toast{position:fixed;top:14px;left:50%;transform:translate(-50%,-10px);background:var(--panel);border:1px solid var(--line);padding:8px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:40}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div id="scroll">
+
+<!-- الرئيسية -->
+<section class="page show" id="p-home">
+  <div class="hero"><div class="logo">ح</div><div><b>حَرْف</b><span>لوحة مفاتيح عربية وإنجليزية</span></div></div>
+  <div class="card pad">
+    <div class="step" id="s1"><div class="dot">١</div><div>تفعيل «حرف» في النظام</div></div>
+    <div class="step" id="s2"><div class="dot">٢</div><div>اختيارها كلوحة المفاتيح الأساسية</div></div>
+    <div class="state" id="state"></div>
+    <button class="btn" id="mainBtn"></button>
+  </div>
+  <h2>جرّب الكتابة</h2>
+  <div class="card pad"><textarea id="try" dir="auto" placeholder="اكتب أي شيء هنا…"></textarea></div>
+  <h2>نصائح</h2>
+  <div class="card pad"><ul class="tips">
+    <li>ضغط مطوّل على أي حرف يعرض أشكاله (أ إ آ، ئ ى، لا…).</li>
+    <li>اسحب على المسافة لتحريك المؤشر، وضغطة مطوّلة عليها تبدّل الكيبورد.</li>
+    <li>زر «文A» في شريط الأدوات يترجم النص قبل المؤشر أو النص المحدد.</li>
+    <li>اكتب اختصارك ثم مسافة ليتحوّل إلى العبارة الكاملة.</li>
+    <li>🌐 للتبديل بين العربية والإنجليزية، وضغطة مطوّلة عليه لإعدادات سريعة.</li>
+  </ul></div>
+</section>
+
+<!-- الإعدادات -->
+<section class="page" id="p-settings">
+  <h1>الإعدادات</h1>
+  <div id="settingsBody"></div>
+</section>
+
+<!-- المطور -->
+<section class="page" id="p-dev">
+  <h1>المطور</h1>
+  <div class="card dev">
+    <div class="avatar">ه</div>
+    <div class="sig">『 هـيـاف | 𝙰𝙸𝚅𝙴𝚇 』𓄂¹•</div>
+    <p>مطوّر التطبيق</p>
+  </div>
+  <div class="card">
+    <div class="row"><div>منصة TOLQAR<small>tolqar.com</small></div><button class="btn sm" id="siteBtn">زيارة</button></div>
+  </div>
+  <h2>معلومات التطبيق</h2>
+  <div class="card">
+    <div class="row"><span>الإصدار</span><span class="val" id="ver">—</span></div>
+    <div class="row"><span>اسم الحزمة</span><span class="val">com.harf.keyboard</span></div>
+    <div class="row"><span>الحد الأدنى</span><span class="val">Android 7.0</span></div>
+  </div>
+  <h2>الخصوصية</h2>
+  <div class="card"><div class="note">كل ما تتعلّمه اللوحة من كلماتك يبقى على جهازك. الإنترنت يُستخدم فقط عند ضغط زر الترجمة، ولا تُرسَل نصوص حقول كلمات السر أبداً.</div></div>
+</section>
+
+</div>
+
+<nav>
+  <button data-tab="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>الرئيسية</span></button>
+  <button data-tab="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>الإعدادات</span></button>
+  <button data-tab="dev"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg><span>المطور</span></button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+const A=window.Android||{
+  status:()=>JSON.stringify({enabled:false,selected:false,version:'2.0'}),
+  openEnable:()=>{},openPicker:()=>{},openUrl:u=>window.open(u),setBars:()=>{},
+  loadSettings:()=>localStorage.getItem('harf.app')||'{}',
+  saveSettings:j=>localStorage.setItem('harf.app',JSON.stringify(Object.assign(JSON.parse(localStorage.getItem('harf.app')||'{}'),JSON.parse(j))))
+};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- settings store ---------- */
+const D={lang:'ar',digits:'western',sound:true,vibrate:true,preview:true,theme:'dark',kh:46,dblSpace:true,numRow:true,kw:100,fs:100,al:'center',tbMode:'auto',ti:2,fx:'pop',anim:true,phrases:[],shortcuts:[],trTarget:'auto'};
+try{Object.assign(D,JSON.parse(A.loadSettings()||'{}'))}catch(e){}
+function set(k,v){D[k]=v;try{A.saveSettings(JSON.stringify({[k]:v}))}catch(e){}if(k==='theme')applyTheme()}
+
+const THEMES=[['dark','داكن','#2fbf8f','#1b2028'],['light','فاتح','#0f9d6e','#d3d7dd'],['desert','صحراوي','#d9a441','#2a2014'],['ocean','محيط','#3aa0ff','#0f2236'],['emerald','زمردي','#25d366','#0f3a1f'],['violet','بنفسجي','#a66bff','#241442'],['aurora','أورورا','#4de1c1','#0b1d3a'],['neon','نيون','#ff3df0','#0a0a12']];
+function applyTheme(){
+  document.documentElement.dataset.theme=D.theme;
+  const bg=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+  try{A.setBars(bg,D.theme==='light')}catch(e){}
+}
+
+/* ---------- toast ---------- */
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),1500)}
+
+/* ---------- tabs ---------- */
+let tab='home';
+function go(t){
+  tab=t;
+  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('show',p.id==='p-'+t));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+  $('#scroll').scrollTop=0;
+  if(t==='dev')refresh();
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.tab));
+
+/* ---------- home status ---------- */
+let st={enabled:false,selected:false,version:''};
+function refresh(){
+  try{st=JSON.parse(A.status())}catch(e){}
+  $('#s1').classList.toggle('done',st.enabled);
+  $('#s2').classList.toggle('done',st.selected);
+  $('#s1 .dot').textContent=st.enabled?'✓':'١';
+  $('#s2 .dot').textContent=st.selected?'✓':'٢';
+  const b=$('#mainBtn'),s=$('#state');
+  b.classList.remove('off');
+  if(st.selected){s.textContent='حرف هي لوحة المفاتيح الحالية، وجاهزة في كل التطبيقات.';b.textContent='تبديل لوحة المفاتيح';b.classList.add('off');b.dataset.a='pick'}
+  else if(st.enabled){s.textContent='تم التفعيل. الآن اختر «حرف» من القائمة.';b.textContent='اختر حرف كلوحة أساسية';b.dataset.a='pick'}
+  else{s.textContent='اللوحة غير مفعّلة بعد. فعّل «حرف» من إعدادات النظام ثم ارجع هنا.';b.textContent='فعّل لوحة حرف';b.dataset.a='enable'}
+  $('#ver').textContent=st.version||'—';
+}
+$('#mainBtn').onclick=e=>{e.currentTarget.dataset.a==='enable'?A.openEnable():A.openPicker()};
+$('#siteBtn').onclick=()=>A.openUrl('https://tolqar.com');
+
+/* ---------- settings page ---------- */
+function toggle(k,label,sub){return `<label class="row"><div>${label}${sub?`<small>${sub}</small>`:''}</div><input type="checkbox" data-k="${k}" ${D[k]?'checked':''}></label>`}
+function range(k,label,min,max,unit){return `<div class="row"><span>${label}</span><span style="display:flex;align-items:center;gap:8px"><input type="range" data-k="${k}" min="${min}" max="${max}" value="${D[k]}"><span class="val" id="v-${k}">${D[k]}${unit||''}</span></span></div>`}
+function seg(k,label,opts){return `<div class="row"><span>${label}</span><div class="seg" data-seg="${k}">${opts.map(([v,t])=>`<button data-v="${v}" class="${D[k]===v?'on':''}">${t}</button>`).join('')}</div></div>`}
+function select(k,label,opts){return `<div class="row"><span>${label}</span><select data-sel="${k}">${opts.map(([v,t])=>`<option value="${v}" ${D[k]===v?'selected':''}>${t}</option>`).join('')}</select></div>`}
+
+function renderSettings(){
+  const sc=D.shortcuts||[];
+  $('#settingsBody').innerHTML=
+  `<h2>المظهر</h2>
+   <div class="card"><div class="themes">${THEMES.map(([n,l,a,k])=>`<button class="th ${D.theme===n?'on':''}" data-theme="${n}"><i style="background:linear-gradient(135deg,${a} 50%,${k} 50%)"></i>${l}</button>`).join('')}</div>
+   ${range('kh','ارتفاع المفاتيح',34,72,'')}
+   ${range('kw','عرض الكيبورد',60,100,'%')}
+   ${range('fs','حجم الخط',80,150,'%')}
+   ${select('al','موضع الكيبورد',[['center','وسط'],['left','يسار'],['right','يمين']])}
+   ${select('fx','حركة الضغط',[['none','بدون'],['pop','تصغير'],['ripple','موجة'],['glow','توهّج']])}
+   ${toggle('anim','تحريك المظاهر الحيّة','أورورا ونيون')}</div>
+
+   <h2>اللغات والكتابة</h2>
+   <div class="card">
+   ${toggle('numRow','صف الأرقام فوق الحروف')}
+   ${seg('digits','شكل الأرقام',[['western','123'],['arabic','١٢٣']])}
+   ${toggle('dblSpace','مسافتان متتاليتان = نقطة')}
+   ${toggle('preview','تكبير الحرف عند الضغط')}
+   ${select('tbMode','شريط الأدوات',[['auto','يتبدّل مع الاقتراحات'],['show','الصفان ظاهران دائماً'],['hide','الاقتراحات فقط']])}
+   ${range('ti','عودة الشريط بعد التوقف',1,8,' ث')}</div>
+
+   <h2>الترجمة</h2>
+   <div class="card">
+   ${seg('trTarget','الترجمة إلى',[['auto','تلقائي'],['ar','العربية'],['en','English']])}
+   <div class="note">تلقائي: النص العربي يُترجم للإنجليزية وغيره للعربية.</div></div>
+
+   <h2>الاختصارات</h2>
+   <div class="card">
+   <div id="scList">${sc.length?sc.map((x,i)=>`<div class="sc"><b>${esc(x.k)}</b><span>${esc(x.v)}</span><button data-del="${i}">✕</button></div>`).join(''):'<div class="empty">لا توجد اختصارات بعد</div>'}</div>
+   <div class="add">
+     <input type="text" id="scK" placeholder="الاختصار (مثال: سس)" autocomplete="off">
+     <input type="text" id="scV" placeholder="العبارة الكاملة" autocomplete="off">
+     <button class="btn sm" id="scAdd">إضافة اختصار</button>
+   </div></div>
+
+   <h2>عبارات سريعة</h2>
+   <div class="card pad"><textarea id="ph" placeholder="سطر لكل عبارة، وتظهر في زر العبارات بالكيبورد">${esc((D.phrases||[]).join('\n'))}</textarea></div>
+
+   <h2>الصوت والاهتزاز</h2>
+   <div class="card">${toggle('sound','صوت النقر')}${toggle('vibrate','الاهتزاز')}</div>`;
+  bindSettings();
+}
+function bindSettings(){
+  const B=$('#settingsBody');
+  B.querySelectorAll('input[type=checkbox]').forEach(i=>i.onchange=()=>set(i.dataset.k,i.checked));
+  B.querySelectorAll('input[type=range]').forEach(i=>i.oninput=()=>{const k=i.dataset.k;set(k,+i.value);$('#v-'+k).textContent=i.value+(k==='kw'||k==='fs'?'%':k==='ti'?' ث':'')});
+  B.querySelectorAll('.seg').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>{set(g.dataset.seg,b.dataset.v);g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))}));
+  B.querySelectorAll('select').forEach(s=>s.onchange=()=>set(s.dataset.sel,s.value));
+  B.querySelectorAll('.th').forEach(b=>b.onclick=()=>{set('theme',b.dataset.theme);B.querySelectorAll('.th').forEach(x=>x.classList.toggle('on',x===b))});
+  B.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const a=(D.shortcuts||[]).slice();a.splice(+b.dataset.del,1);set('shortcuts',a);renderSettings()});
+  $('#scAdd').onclick=()=>{
+    const k=$('#scK').value.trim(),v=$('#scV').value.trim();
+    if(!k||!v){toast('اكتب الاختصار والعبارة');return}
+    if(/\s/.test(k)){toast('الاختصار يجب أن يكون كلمة واحدة بدون مسافات');return}
+    const a=(D.shortcuts||[]).filter(x=>x.k!==k);
+    if(a.length>=60){toast('وصلت للحد الأقصى (60)');return}
+    a.push({k,v});set('shortcuts',a);renderSettings();toast('تمت الإضافة');
+  };
+  let pt;$('#ph').oninput=e=>{clearTimeout(pt);const v=e.target.value;pt=setTimeout(()=>set('phrases',v.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,40)),400)};
+}
+
+/* ---------- back / lifecycle ---------- */
+window.app={refresh,back:()=>{if(tab!=='home'){go('home');return true}return false}};
+applyTheme();renderSettings();refresh();
+})();
+</script>
+</body>
+</html>

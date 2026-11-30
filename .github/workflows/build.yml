@@ -9,16 +9,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Rebuild folder structure
-        run: |
-          for f in *__*; do
-            p="${f//__//}"
-            p="${p#root/}"
-            mkdir -p "$(dirname "$p")"
-            cp "$f" "$p"
-          done
-          chmod +x gradlew
-          find . -path ./.git -prune -o -type f -name "*.kt*" -print
+      - run: chmod +x gradlew
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
