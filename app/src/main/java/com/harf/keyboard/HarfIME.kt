@@ -261,6 +261,12 @@ class HarfIME : InputMethodService() {
         }
 
         @JavascriptInterface
+        fun clipText(): String = try {
+            val cm = getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+            cm.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(this@HarfIME)?.toString() ?: ""
+        } catch (e: Exception) { "" }
+
+        @JavascriptInterface
         fun paste(): Boolean = ic?.performContextMenuAction(android.R.id.paste) ?: false
 
         @Suppress("DEPRECATION")

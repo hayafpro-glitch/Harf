@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>حرف</title>
+<title>هياف برو — Keyboard Hayaf PRO</title>
 <style>
 :root{--bg:#0d1117;--panel:#161b22;--key:#2d343e;--key2:#222831;--text:#e8ecf1;--muted:#8a94a3;--line:#2a313b;--accent:#2fbf8f;--accentText:#03130d}
 :root[data-theme="light"]{--bg:#eef1f5;--panel:#ffffff;--key:#e3e7ec;--key2:#d3d8df;--text:#111418;--muted:#5d6673;--line:#d0d5dc;--accent:#0f9d6e;--accentText:#ffffff}
@@ -96,9 +96,9 @@ nav button.on{background:var(--accent);color:var(--accentText);font-weight:700}
 
 <!-- الرئيسية -->
 <section class="page show" id="p-home">
-  <div class="hero"><div class="logo">ح</div><div><b>حَرْف</b><span>لوحة مفاتيح عربية وإنجليزية</span></div></div>
+  <div class="hero"><div class="logo">هـ</div><div><b>هياف برو</b><span>Keyboard Hayaf PRO</span></div></div>
   <div class="card pad">
-    <div class="step" id="s1"><div class="dot">١</div><div>تفعيل «حرف» في النظام</div></div>
+    <div class="step" id="s1"><div class="dot">١</div><div>تفعيل «هياف برو» في النظام</div></div>
     <div class="step" id="s2"><div class="dot">٢</div><div>اختيارها كلوحة المفاتيح الأساسية</div></div>
     <div class="state" id="state"></div>
     <button class="btn" id="mainBtn"></button>
@@ -155,7 +155,7 @@ nav button.on{background:var(--accent);color:var(--accentText);font-weight:700}
 (()=>{
 const $=s=>document.querySelector(s);
 const A=window.Android||{
-  status:()=>JSON.stringify({enabled:false,selected:false,version:'2.0'}),
+  status:()=>JSON.stringify({enabled:false,selected:false,version:'3.0'}),
   openEnable:()=>{},openPicker:()=>{},openUrl:u=>window.open(u),setBars:()=>{},
   loadSettings:()=>localStorage.getItem('harf.app')||'{}',
   saveSettings:j=>localStorage.setItem('harf.app',JSON.stringify(Object.assign(JSON.parse(localStorage.getItem('harf.app')||'{}'),JSON.parse(j))))
@@ -198,9 +198,9 @@ function refresh(){
   $('#s2 .dot').textContent=st.selected?'✓':'٢';
   const b=$('#mainBtn'),s=$('#state');
   b.classList.remove('off');
-  if(st.selected){s.textContent='حرف هي لوحة المفاتيح الحالية، وجاهزة في كل التطبيقات.';b.textContent='تبديل لوحة المفاتيح';b.classList.add('off');b.dataset.a='pick'}
-  else if(st.enabled){s.textContent='تم التفعيل. الآن اختر «حرف» من القائمة.';b.textContent='اختر حرف كلوحة أساسية';b.dataset.a='pick'}
-  else{s.textContent='اللوحة غير مفعّلة بعد. فعّل «حرف» من إعدادات النظام ثم ارجع هنا.';b.textContent='فعّل لوحة حرف';b.dataset.a='enable'}
+  if(st.selected){s.textContent='هياف برو هي لوحة المفاتيح الحالية، وجاهزة في كل التطبيقات.';b.textContent='تبديل لوحة المفاتيح';b.classList.add('off');b.dataset.a='pick'}
+  else if(st.enabled){s.textContent='تم التفعيل. الآن اختر «هياف برو» من القائمة.';b.textContent='اختر هياف برو كلوحة أساسية';b.dataset.a='pick'}
+  else{s.textContent='اللوحة غير مفعّلة بعد. فعّل «هياف برو» من إعدادات النظام ثم ارجع هنا.';b.textContent='فعّل لوحة هياف برو';b.dataset.a='enable'}
   $('#ver').textContent=st.version||'—';
 }
 $('#mainBtn').onclick=e=>{e.currentTarget.dataset.a==='enable'?A.openEnable():A.openPicker()};
