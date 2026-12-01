@@ -52,10 +52,11 @@ class MainActivity : Activity() {
         val pool = SoundPool.Builder().setMaxStreams(6).setAudioAttributes(attrs).build()
         pool.setOnLoadCompleteListener { _, id, status -> if (status == 0) previewLoadedIds.add(id) }
         previewSoundPool = pool
-        val styles = listOf("soft", "classic", "mechanical", "glass", "typewriter", "iphone", "android", "bubble")
+        val styles = listOf("click", "typewriter", "bubble", "wood", "system", "iphone")
         val kinds = listOf("char", "space", "bksp", "enter")
+        val source = mapOf("char" to "ios_standard", "space" to "ios_space", "bksp" to "ios_delete", "enter" to "ios_enter")
         for (style in styles) for (kind in kinds) {
-            try { assets.openFd("sounds/${style}_${kind}.wav").use { fd -> previewSoundIds["$style:$kind"] = pool.load(fd, 1) } }
+            try { assets.openFd("key_sounds/${source.getValue(kind)}.mp3").use { fd -> previewSoundIds["$style:$kind"] = pool.load(fd, 1) } }
             catch (_: Exception) { }
         }
     }
@@ -63,7 +64,7 @@ class MainActivity : Activity() {
     private fun playPreviewSound(kind: String, style: String, volume: Int, attempt: Int = 0) {
         if (volume <= 0 || style == "silent") return
         if (previewSoundPool == null) initPreviewSounds()
-        val safeStyle = style.takeIf { it in listOf("soft", "classic", "mechanical", "glass", "typewriter", "iphone", "android", "bubble") } ?: "soft"
+        val safeStyle = style.takeIf { it in listOf("click", "typewriter", "bubble", "wood", "system", "iphone") } ?: "iphone"
         val safeKind = kind.takeIf { it in listOf("char", "space", "bksp", "enter") } ?: "char"
         val id = previewSoundIds["$safeStyle:$safeKind"] ?: return
         if (!previewLoadedIds.contains(id)) {
