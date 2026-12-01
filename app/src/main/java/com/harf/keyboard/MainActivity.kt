@@ -282,6 +282,24 @@ class MainActivity : Activity() {
             } catch (_: Exception) { }
         }
 
+        @Suppress("DEPRECATION")
+        @JavascriptInterface
+        fun vibrateWithIntensity(ms: Int, intensity: Int) {
+            try {
+                val v = if (Build.VERSION.SDK_INT >= 31)
+                    (getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager).defaultVibrator
+                else getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
+                if (v != null && v.hasVibrator()) {
+                    val duration = ms.coerceIn(1, 60).toLong()
+                    if (Build.VERSION.SDK_INT >= 26) {
+                        val amplitude = if (v.hasAmplitudeControl()) intensity.coerceIn(1, 100) * 255 / 100
+                            else VibrationEffect.DEFAULT_AMPLITUDE
+                        v.vibrate(VibrationEffect.createOneShot(duration, amplitude))
+                    } else v.vibrate(duration)
+                }
+            } catch (_: Exception) { }
+        }
+
         @JavascriptInterface
         fun share(text: String) {
             runOnUiThread {

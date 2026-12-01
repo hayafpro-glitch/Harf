@@ -469,6 +469,19 @@ class HarfIME : InputMethodService() {
             else v.vibrate(ms.toLong())
         }
 
+        @Suppress("DEPRECATION")
+        @JavascriptInterface
+        fun vibrateWithIntensity(ms: Int, intensity: Int) {
+            val v = vibrator ?: return
+            if (!v.hasVibrator()) return
+            val duration = ms.toLong().coerceIn(1, 60)
+            if (Build.VERSION.SDK_INT >= 26) {
+                val amplitude = if (v.hasAmplitudeControl()) intensity.coerceIn(1, 100) * 255 / 100
+                    else VibrationEffect.DEFAULT_AMPLITUDE
+                v.vibrate(VibrationEffect.createOneShot(duration, amplitude))
+            } else v.vibrate(duration)
+        }
+
         @JavascriptInterface
         fun sound(kind: String, style: String, volume: Int) {
             if (style == "silent" || volume <= 0) return
