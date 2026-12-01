@@ -11,8 +11,8 @@ android {
         applicationId = "com.harf.keyboard"
         minSdk = 24
         targetSdk = 34
-        versionCode = 22
-        versionName = "22"
+        versionCode = 24
+        versionName = "24"
     }
 
     // توقيع ثابت: كل نسخة تُبنى بنفس المفتاح فيعمل التحديث فوق النسخة المثبّتة بدون حذفها

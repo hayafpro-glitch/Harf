@@ -149,6 +149,22 @@ select{background:var(--key);color:var(--text);border:0;border-radius:8px;paddin
 .emo-grid{height:calc(var(--kh) * 3 + 18px);overflow-y:auto;display:grid;grid-template-columns:repeat(8,1fr);gap:2px;padding:0 4px 6px;touch-action:pan-y;margin-bottom:9px}
 .emo-k{border:0;background:transparent;font-size:27px;height:46px;border-radius:10px;padding:0}
 .emo-k.press{background:var(--key2)}
+.emo-pan{height:calc(var(--kh) * 3 + 18px);overflow-y:auto;padding:0 4px 6px;touch-action:pan-y;margin-bottom:9px;overscroll-behavior:contain}
+.emo-sec{display:grid;grid-template-columns:repeat(var(--ec,8),1fr);gap:2px}
+.emo-sec.w{--ec:3}
+.emo-sec.s{--ec:8}
+.emo-pan .emo-k{color:var(--keyText);font-family:inherit}
+.emo-sec.s .emo-k{font-size:21px}
+.emo-sec.w .emo-k{font-size:15px;height:42px;direction:ltr;unicode-bidi:isolate;white-space:nowrap;overflow:hidden;padding:0 2px}
+.emo-h{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:600;color:var(--muted);padding:9px 6px 3px}
+.emo-h .clr{border:0;background:transparent;color:var(--accent);font:inherit;font-size:12px;padding:2px 6px}
+.emo-tabs{flex:6 1 0;min-width:0;display:flex;align-items:center;gap:2px;overflow-x:auto;touch-action:pan-x;scrollbar-width:none}
+.emo-tabs::-webkit-scrollbar{display:none}
+.emo-tab{flex:0 0 auto;min-width:42px;height:var(--kh);border:0;border-radius:var(--kr,8px);background:transparent;color:inherit;font-size:21px;opacity:.55;padding:0 4px}
+.emo-tab.on{opacity:1;background:var(--key2)}
+.emo-tab.press{opacity:1;background:var(--key)}
+.popup.tone span{min-width:40px;font-size:25px}
+
 .emo-empty{grid-column:1/-1;color:var(--muted);text-align:center;padding-top:40px;font-size:14px}
 
 .preview{position:fixed;z-index:40;pointer-events:none;transform:translate(-50%,-100%);height:58px;background:var(--popBg,var(--key));color:var(--popText,var(--keyText));border-radius:12px;display:none;place-items:center;font-size:30px;box-shadow:0 8px 22px rgba(0,0,0,.35)}
@@ -331,6 +347,7 @@ input[type=range]{accent-color:var(--accent);width:140px}
 </div>
 
 <script src="lexicon.js"></script>
+<script src="emoji.js"></script>
 <script>
 (()=>{
 const $=s=>document.querySelector(s);
@@ -439,9 +456,23 @@ function learn(w,pw){
 }
 let dictPool=null;
 function pool(){if(!dictPool){const L=window.LEX||{};dictPool=[...new Set([...DICT.ar,...DICT.en,...(L.ar||'').split(/\s+/),...(L.en||'').split(/\s+/)])].filter(Boolean)}return dictPool}
-const EMO_SG={'حب':'❤️','قلب':'❤️','احبك':'❤️','ضحك':'😂','هههه':'😂','شكرا':'🙏','شكراً':'🙏','تمام':'👍','ممتاز':'👌','ورد':'🌹','قهوة':'☕','شاي':'🍵','سلام':'👋','مبروك':'🎉','نوم':'😴','تعبان':'😴','زعلان':'😢','حزين':'😢','فرحان':'😊','سعيد':'😊','نار':'🔥','صباح':'🌞','مساء':'🌙','دعاء':'🤲','سيارة':'🚗','مطر':'🌧️','happy':'😊','love':'❤️','thanks':'🙏','thank':'🙏','ok':'👍','good':'👍','smile':'😊','coffee':'☕','congrats':'🎉','sad':'😢','laugh':'😂','fire':'🔥','hello':'👋','hi':'👋','sleep':'😴','birthday':'🎂','pizza':'🍕'};
+/* اقتراح الإيموجي: القاموس من emoji.js (EMO_KW) — كلمة عربية أو إنجليزية => رمز أو رمزان */
+const EMO_SG=(()=>{const m=new Map();String(window.EMO_KW||'').split('\n').forEach(l=>{const k=l.indexOf('|');if(k<1)return;const e=l.slice(0,k);l.slice(k+1).split(' ').forEach(w=>{if(!w)return;w=norm(w);const a=m.get(w)||[];if(!a.includes(e))a.push(e);m.set(w,a)})});return m})();
+function emoFor(w){
+  if(!w)return[];
+  const n=norm(w);let r=EMO_SG.get(n);
+  if(!r&&n.length>3&&n.startsWith('ال'))r=EMO_SG.get(n.slice(2));
+  if(!r&&(/^(ه{3,}|(ها){2,}ه*)$/.test(n)||/^(lol+|lmao|ha(ha)+h?|xd)$/.test(n)))r=['😂','🤣'];
+  return r||[];
+}
 const clip16=t=>t.replace(/\s+/g,' ').slice(0,16)+(t.length>16?'…':'');
-function emojiSlot(slots,w){if(S.sgEmoji===false||!w)return;const e=EMO_SG[w]||EMO_SG[w.toLowerCase()];if(!e)return;const i=[2,0,1].find(i=>!slots[i].w);if(i!=null)slots[i]={w:e,em:e}}
+function emojiSlot(slots,w){
+  if(S.sgEmoji===false||!w)return;
+  const es=emoFor(w).filter(e=>emoOK(e));if(!es.length)return;
+  const free=[2,0,1].filter(i=>!slots[i].w);
+  if(!free.length){slots[2]={w:es[0],em:es[0]};return}   /* كلمة مطابقة تماماً: الرمز يأخذ آخر خانة */
+  es.slice(0,Math.min(2,free.length)).forEach((e,k)=>{slots[free[k]]={w:e,em:e}});
+}
 function expandShortcut(ex){const w=curWord();if(w)deleteBack(w.length);insert(ex+' ');autoSpace=true;if(S.shift===1)S.shift=0;afterInput(true)}
 function insertEmoji(e){const w=curWord();insert((w?' ':'')+e+' ');autoSpace=true;afterInput(true)}
 function updateSugg(){
@@ -661,17 +692,118 @@ function makeKey(sp){
   el.addEventListener('contextmenu',e=>e.preventDefault());
   return el;
 }
-let emoCat='😀',recent=store.get('harf.recent',[]);
-const EMO={
- '🕘':null,
- '😀':'😀 😃 😄 😁 😆 😅 🤣 😂 🙂 😉 😊 😇 🥰 😍 🤩 😘 😋 😜 🤪 🤗 🤭 🤫 🤔 😐 😏 😒 🙄 😬 😌 😔 😴 😷 🤒 🤯 🥳 😎 🤓 😕 😟 😮 😲 🥺 😢 😭 😱 😤 😡 🤬 💀',
- '👍':'👍 👎 👌 ✌️ 🤞 🤝 🙏 👏 🙌 👐 🤲 💪 👋 ✋ 🖐️ 👊 ✊ 🤛 🤜 👈 👉 👆 👇 ☝️ ✍️ 💅 👀 🧠 🫶 🤙',
- '❤️':'❤️ 🧡 💛 💚 💙 💜 🖤 🤍 🤎 💔 ❣️ 💕 💞 💓 💗 💖 💘 💝 💯 ✨ ⭐ 🌟 🔥 💥 💫 🎉 🎊',
- '🌿':'🌿 🌴 🌵 🌷 🌹 🌸 🌻 🍀 🍁 🌙 ☀️ ⛅ 🌧️ ⚡ ❄️ 🌊 🐪 🐎 🦅 🐈 🐕 🦁 🐟 🦋 🐝 🌍 🏜️ 🏔️',
- '☕':'☕ 🍵 🧃 🥤 🍉 🍇 🍓 🍌 🍎 🥭 🍍 🥥 🍞 🥙 🌯 🍔 🍕 🍗 🍖 🥘 🍲 🍚 🍰 🧁 🍫 🍩 🍪 🍯',
- '⚽':'⚽ 🏀 🏐 🎾 🎮 🕹️ 🎯 🎲 🧩 🎨 🎬 🎧 🎤 🎸 📚 ✏️ 💻 📱 ⌚ 📷 💡 🔑 💰 💳 🎁 🚗 ✈️ 🕌 🏠',
- '🇾🇪':'🇾🇪 🇸🇦 🇦🇪 🇪🇬 🇴🇲 🇰🇼 🇶🇦 🇧🇭 🇯🇴 🇮🇶 🇸🇾 🇱🇧 🇵🇸 🇲🇦 🇩🇿 🇹🇳 🇱🇾 🇸🇩 🇹🇷 🇺🇸 🇬🇧'
-};
+/* ---------- لوحة الإيموجي (بيانات emoji.js) ---------- */
+var EMO_CATS=[{id:'recent',icon:'🕘',name:'الأخيرة',k:'r'}].concat(window.EMO_DATA||[]);
+var emoCat=store.get('harf.emocat','smile'),recent=store.get('harf.recent',[]),skinPref=store.get('harf.skin',{});
+if(!EMO_CATS.some(c=>c.id===emoCat))emoCat=EMO_CATS[1]?EMO_CATS[1].id:'recent';
+const EMO_MODS=['🏻','🏼','🏽','🏾','🏿'];
+const emoTone=(e,m)=>{const c=[...e];let r=c.slice(1);if(r[0]==='️')r=r.slice(1);return c[0]+m+r.join('')};
+/* كشف دعم الجهاز: الرموز الحديثة التي لا يعرفها خط الجهاز تُخفى بدل أن تظهر مربعاً فارغاً أو رمزين منفصلين */
+var _sup={cx:null,w0:0,refs:[],cache:new Map()};
+function _px(s){const c=_sup.cx;c.clearRect(0,0,30,30);c.fillStyle='#000';c.fillText(s,2,15);return c.getImageData(0,0,30,30).data}
+function _same(a,b){for(let i=3;i<a.length;i+=4)if(a[i]!==b[i])return false;return true}
+function _drawn(s){const d=_px(s);let nz=false;for(let i=3;i<d.length;i+=4)if(d[i]){nz=true;break}if(!nz)return false;return !_sup.refs.some(r=>_same(d,r))}
+function emoOK(e){
+  const u=_sup;
+  if(u.cx===null){
+    try{
+      const cv=document.createElement('canvas');cv.width=cv.height=30;
+      u.cx=cv.getContext('2d',{willReadFrequently:true});u.cx.font='20px sans-serif';u.cx.textBaseline='middle';
+      u.refs=['\u{1FFFD}','\u{10FFFE}'].map(x=>_px(x).slice());
+      u.w0=u.cx.measureText('😀').width;
+      if(!u.w0||!_drawn('😀'))u.cx=false;   /* لا نستطيع الفحص => نعرض كل شيء */
+    }catch(x){u.cx=false}
+  }
+  if(!u.cx)return true;
+  let v=u.cache.get(e);if(v!==undefined)return v;
+  v=true;
+  try{
+    const c=[...e].map(x=>x.codePointAt(0));
+    const multi=c.some(x=>x===0x200D||(x>=0x1F3FB&&x<=0x1F3FF));
+    const isFlag=c[0]>=0x1F1E6&&c[0]<=0x1F1FF;
+    if(!isFlag&&(multi||c.some(x=>x>=0x1F6D0))){
+      if(multi&&u.cx.measureText(e).width>u.w0*1.45)v=false;
+      else if(c.some(x=>x>=0x1F6D0))v=_drawn(e);
+    }
+  }catch(x){v=true}
+  u.cache.set(e,v);return v;
+}
+const _tk=t=>t.endsWith('+')?[t.slice(0,-1),1]:[t,0];
+function emoSections(cat){
+  const out=[];
+  if(cat.k==='r'){out.push({h:'',items:recent.map(v=>({v,b:v,t:0}))});return out}
+  cat.groups.forEach(g=>{
+    const items=[];
+    if(cat.k==='e'){
+      g[1].split(' ').forEach(t=>{const[b,tn]=_tk(t);if(!b||!emoOK(b))return;const v=(tn&&skinPref[b])||b;items.push({v,b,t:tn})});
+    }else g[1].forEach(b=>items.push({v:b,b,t:0}));
+    if(items.length)out.push({h:g[0],items,w:cat.id==='kao'||g[2]===1,s:cat.k==='t'&&!(cat.id==='kao'||g[2]===1)});
+  });
+  return out;
+}
+function buildEmoPanel(){
+  const cat=EMO_CATS.find(c=>c.id===emoCat)||EMO_CATS[0];
+  const pan=document.createElement('div');pan.className='emo-pan';pan.dir=S.lang==='ar'?'rtl':'ltr';pan.dataset.cat=cat.id;
+  const secs=emoSections(cat);
+  if(cat.k==='r'&&!secs[0].items.length){pan.innerHTML='<div class="emo-empty">الرموز التي تستخدمها ستظهر هنا</div>';return pan}
+  secs.forEach(sc=>{
+    if(sc.h||cat.k==='r'){const h=document.createElement('div');h.className='emo-h';h.textContent=sc.h||'الأخيرة';
+      if(cat.k==='r'){const x=document.createElement('button');x.type='button';x.className='clr';x.textContent='مسح';x.dataset.clr='1';h.appendChild(x)}
+      pan.appendChild(h)}
+    const g=document.createElement('div');g.className='emo-sec'+(sc.w?' w':'')+(sc.s?' s':'');
+    sc.items.forEach(it=>{const b=document.createElement('button');b.type='button';b.className='emo-k';b.textContent=it.v;b.dataset.v=it.v;b.dataset.b=it.b;if(it.t)b.dataset.t='1';g.appendChild(b)});
+    pan.appendChild(g);
+  });
+  /* لمس: ضغطة = إدراج، ضغط مطوّل على رمز يقبل درجات البشرة = قائمة الدرجات، سحب = تمرير */
+  let dn=null,x0=0,y0=0,lp=0,long=false;
+  pan.addEventListener('pointerdown',e=>{
+    hideTone();const b=e.target.closest('.emo-k');if(!b)return;
+    dn=b;x0=e.clientX;y0=e.clientY;long=false;b.classList.add('press');clearTimeout(lp);
+    if(b.dataset.t)lp=setTimeout(()=>{if(!dn)return;long=true;dn.classList.remove('press');openTone(dn)},400);
+  });
+  pan.addEventListener('pointermove',e=>{if(dn&&(Math.abs(e.clientX-x0)>8||Math.abs(e.clientY-y0)>8)){clearTimeout(lp);dn.classList.remove('press');dn=null}});
+  const end=()=>{clearTimeout(lp);if(dn)dn.classList.remove('press');dn=null};
+  pan.addEventListener('pointercancel',end);
+  pan.addEventListener('pointerup',e=>{
+    clearTimeout(lp);const c=e.target.closest('.clr');
+    if(c){recent=[];store.set('harf.recent',recent);emoShow();return}
+    const b=dn;dn=null;if(!b)return;b.classList.remove('press');if(long)return;
+    pickEmoji(b.dataset.v);
+  });
+  return pan;
+}
+function pickEmoji(v){
+  tick('char');insert(v);
+  if(!/\s/.test(v)&&[...v].length<=12&&v.length<=14){recent=[v,...recent.filter(x=>x!==v)].slice(0,40);store.set('harf.recent',recent)}
+  updateSugg();
+}
+/* قائمة درجات البشرة */
+var _toneEl=null;
+function hideTone(){if(_toneEl)_toneEl.classList.remove('show')}
+function openTone(btn){
+  const base=btn.dataset.b;
+  if(!_toneEl){_toneEl=document.createElement('div');_toneEl.className='popup tone';document.body.appendChild(_toneEl);
+    document.addEventListener('pointerdown',e=>{if(_toneEl&&!_toneEl.contains(e.target))hideTone()},true)}
+  const vs=[base].concat(EMO_MODS.map(m=>emoTone(base,m))).filter((x,i)=>i===0||emoOK(x));
+  _toneEl.innerHTML='';_toneEl.dir='ltr';
+  vs.forEach(v=>{const s=document.createElement('span');s.textContent=v;
+    s.addEventListener('pointerup',e=>{e.preventDefault();e.stopPropagation();
+      if(v===base)delete skinPref[base];else skinPref[base]=v;store.set('harf.skin',skinPref);
+      hideTone();pickEmoji(v);emoShow()});
+    _toneEl.appendChild(s)});
+  _toneEl.classList.add('show');
+  const r=btn.getBoundingClientRect(),pr=_toneEl.getBoundingClientRect();
+  _toneEl.style.left=Math.max(4,Math.min(innerWidth-pr.width-4,r.left+r.width/2-pr.width/2))+'px';
+  _toneEl.style.top=Math.max(2,r.top-pr.height-6)+'px';
+  if(S.vibrate)A.vibrate(14);
+}
+/* تبديل القسم دون إعادة رسم الكيبورد كله */
+function emoShow(){
+  const old=keysEl.querySelector('.emo-pan');if(!old)return;
+  const pan=buildEmoPanel();keysEl.replaceChild(pan,old);
+  keysEl.querySelectorAll('.emo-tab').forEach(t=>t.classList.toggle('on',t.dataset.id===emoCat));
+  reportHeight();
+}
 let phCat='أذكار';
 const PH={'أذكار':['سبحان الله وبحمده','سبحان الله العظيم','الحمد لله رب العالمين','لا إله إلا الله','الله أكبر','أستغفر الله وأتوب إليه','لا حول ولا قوة إلا بالله','اللهم صلِّ وسلِّم على نبينا محمد','حسبي الله ونعم الوكيل','ما شاء الله لا قوة إلا بالله','بسم الله','إن شاء الله'],
 'تحيات':['السلام عليكم ورحمة الله وبركاته','وعليكم السلام ورحمة الله وبركاته','صباح الخير','مساء الخير','أهلاً وسهلاً','حياك الله','جزاك الله خيراً','بارك الله فيك','يعطيك العافية','الله يعافيك','مع السلامة','كل عام وأنتم بخير'],
@@ -695,24 +827,22 @@ function renderPhrases(){
   keysEl.appendChild(tabs);
 }
 function renderEmoji(){
-  const grid=document.createElement('div');grid.className='emo-grid';grid.style.direction=S.lang==='ar'?'rtl':'ltr';
-  const list=emoCat==='🕘'?recent:EMO[emoCat].split(' ');
-  if(!list.length)grid.innerHTML='<div class="emo-empty">الرموز التي تستخدمها ستظهر هنا</div>';
-  list.forEach(em=>{
-    const b=document.createElement('button');b.type='button';b.className='emo-k';b.textContent=em;
-    let y0=0;
-    b.addEventListener('pointerdown',e=>{y0=e.clientY;b.classList.add('press')});
-    b.addEventListener('pointercancel',()=>b.classList.remove('press'));
-    b.addEventListener('pointerup',e=>{b.classList.remove('press');if(Math.abs(e.clientY-y0)>8)return;
-      tick('char');insert(em);recent=[em,...recent.filter(x=>x!==em)].slice(0,32);store.set('harf.recent',recent);updateSugg()});
-    grid.appendChild(b);
-  });
-  keysEl.appendChild(grid);
+  hideTone();
+  keysEl.appendChild(buildEmoPanel());
   const tabs=document.createElement('div');tabs.className='row';tabs.dir=S.lang==='ar'?'rtl':'ltr';
   tabs.appendChild(makeKey({type:'mode',to:'letters',label:S.lang==='ar'?'أبج':'ABC',cls:'fn w15'}));
-  Object.keys(EMO).forEach(c=>tabs.appendChild(makeKey({type:'cat',cat:c,label:c,cls:'cat'+(c===emoCat?' on':'')})));
+  const sc=document.createElement('div');sc.className='emo-tabs';sc.dir=S.lang==='ar'?'rtl':'ltr';
+  EMO_CATS.forEach(c=>{const b=document.createElement('button');b.type='button';b.className='emo-tab'+(c.id===emoCat?' on':'');b.textContent=c.icon;b.dataset.id=c.id;b.setAttribute('aria-label',c.name);sc.appendChild(b)});
+  let dn=null,x0=0;
+  sc.addEventListener('pointerdown',e=>{const b=e.target.closest('.emo-tab');dn=b;x0=e.clientX;if(b)b.classList.add('press')});
+  sc.addEventListener('pointermove',e=>{if(dn&&Math.abs(e.clientX-x0)>8){dn.classList.remove('press');dn=null}});
+  sc.addEventListener('pointercancel',()=>{if(dn)dn.classList.remove('press');dn=null});
+  sc.addEventListener('pointerup',()=>{const b=dn;dn=null;if(!b)return;b.classList.remove('press');tick('char');emoCat=b.dataset.id;store.set('harf.emocat',emoCat);emoShow()});
+  tabs.appendChild(sc);
   tabs.appendChild(makeKey({type:'bksp',label:'⌫',cls:'fn w15'}));
   keysEl.appendChild(tabs);
+  /* نُوسِّط القسم الحالي في الشريط */
+  requestAnimationFrame(()=>{const on=sc.querySelector('.emo-tab.on');if(!on)return;const a=on.getBoundingClientRect(),b=sc.getBoundingClientRect();sc.scrollLeft+=(a.left+a.width/2)-(b.left+b.width/2)});
 }
 var tbVis=true;
 function applyTb(){kbdEl.dataset.tb=S.tbMode;kbdEl.dataset.idle=tbVis?'1':'0';reportHeight()}
