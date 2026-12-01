@@ -68,7 +68,7 @@ input[type=checkbox]:checked{background:var(--accent)}input[type=checkbox]:check
 .note{color:var(--muted);font-size:13px;line-height:1.9;padding:12px 0}
 
 /* شبكة الثيمات: ٤ في الصف */
-.seg.full{width:100%;margin:10px 0 12px}.seg.full button{flex:1;padding:8px 4px}
+.seg.full{width:100%;margin:10px 0 4px}.seg.full button{flex:1;padding:8px 4px}
 .themes4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:12px 0 8px}
 .tcard{position:relative;border:2px solid transparent;background:transparent;color:var(--text);font:inherit;font-size:11.5px;padding:3px;border-radius:14px;text-align:center;min-width:0}
 .tcard.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
@@ -79,6 +79,20 @@ input[type=checkbox]:checked{background:var(--accent)}input[type=checkbox]:check
 .tn{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ck{position:absolute;top:6px;inset-inline-start:6px;width:16px;height:16px;border-radius:50%;background:var(--accent);color:var(--accentText);font-size:10px;line-height:16px;font-weight:700}
 .tcount{color:var(--muted);font-size:12px;padding:0 4px 8px}
+
+/* معاينة كيبورد حقيقية */
+.themes3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:12px 0 6px}
+.kp{display:flex;flex-direction:column;gap:3px;border-radius:11px;padding:6px 5px;border:1px solid var(--line);margin-bottom:6px;direction:rtl;overflow:hidden}
+.kp i{display:flex;gap:2px;font-style:normal}
+.kp i b{flex:1;height:16px;border-radius:3px;background:var(--k);color:var(--kt);font-size:8.5px;font-weight:500;display:grid;place-items:center;min-width:0}
+.kp i.bt b.sp{flex:4}.kp i.bt b.n{flex:1.5;font-size:7px}.kp i.bt b.en{flex:1.6;background:var(--a);color:var(--at)}
+.tcard .del{position:absolute;top:6px;inset-inline-end:6px;border:0;background:rgba(0,0,0,.55);color:#fff;border-radius:10px;font:inherit;font-size:11px;padding:2px 7px;z-index:2}
+.tcard .del.arm{background:var(--danger)}
+.tsec{display:flex;align-items:center;gap:8px;margin:20px 8px 4px;font-size:13px;color:var(--muted)}
+.tsec::before{content:'';width:3px;height:14px;border-radius:2px;background:var(--accent)}
+.pal{display:flex;flex-wrap:wrap;gap:10px;padding:12px 0}
+.pal button{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);padding:0}
+.pal button.on{border-color:var(--text);box-shadow:0 0 0 2px var(--accent)}
 .empty{color:var(--muted);font-size:13px;padding:14px 0;text-align:center}
 
 /* قائمة «المزيد» */
@@ -183,10 +197,9 @@ nav button.on{color:var(--accent);font-weight:600}
     <div class="state" id="state"></div>
     <button class="btn" id="mainBtn"></button>
   </div>
-  <h2>الثيمات</h2>
   <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="tq" type="text" placeholder="ابحث عن ثيم بالاسم أو اللون…" autocomplete="off"></div>
-  <div class="seg full" id="thTabs"><button data-f="all" class="on">الكل</button><button data-f="dark">داكنة</button><button data-f="light">فاتحة</button><button data-f="color">ملوّنة</button></div>
-  <div class="card"><div class="themes4" id="thGrid"></div></div>
+  <div class="seg full" id="thTabs"><button data-f="ready" class="on">ثيمات جاهزة</button><button data-f="mine">ثيماتي</button><button data-f="star">مميّزة</button></div>
+  <div id="thBody"></div>
   <h2>جرّب الكتابة</h2>
   <div class="card pad"><textarea id="try" dir="auto" placeholder="اكتب أو اسحب على الحروف أو اضغط الميكروفون…"></textarea></div>
   <h2>نصائح</h2>
@@ -247,41 +260,55 @@ const A=window.Android||{
 const LANGS=[['ar','العربية'],['en','English'],['fr','Français'],['es','Español'],['de','Deutsch'],['tr','Türkçe'],['ur','اردو'],['fa','فارسی'],['hi','हिन्दी'],['id','Indonesia'],['ru','Русский'],['it','Italiano'],['pt','Português'],['zh-CN','中文'],['ja','日本語'],['ko','한국어']];
 const VLANGS=[['auto','تلقائي (حسب لغة الكيبورد)'],['ar-SA','العربية — السعودية'],['ar-EG','العربية — مصر'],['ar-AE','العربية — الإمارات'],['ar-JO','العربية — الأردن'],['en-US','English — US'],['en-GB','English — UK']];
 const THEMES=[
- // [id, الاسم, كلمات بحث, التصنيف, خلفية الكيبورد, لون المفتاح, لون التمييز]
- ['tolqar','TOLQAR','برتقالي اسود داكن','dark','#101216','#23262d','#ff9f0a'],
- ['dark','داكن','اخضر رمادي','dark','#1b2028','#2d343e','#2fbf8f'],
- ['light','فاتح','ابيض اخضر','light','#d3d7dd','#ffffff','#0f9d6e'],
- ['desert','صحراوي','بني ذهبي رمل','color','#2a2014','#3d301e','#d9a441'],
- ['ocean','محيط','ازرق بحر','color','#0f2236','#183450','#3aa0ff'],
- ['emerald','زمردي','اخضر','color','#0f3a1f','#17562e','#25d366'],
- ['violet','بنفسجي','موف ازرق','color','#241442','#34205e','#a66bff'],
- ['aurora','أورورا','تركوازي متحرك','color','linear-gradient(125deg,#0b1d3a,#2a0f4d,#07403a)','rgba(255,255,255,.16)','#4de1c1'],
- ['neon','نيون','وردي متحرك','color','#0a0a12','#15151f','#ff3df0'],
- ['ruby','ياقوتي','احمر','color','#2a0b10','#5a1620','#ff4d5e'],
- ['gold','ذهبي','اصفر ذهب','color','#1f1a0f','#3a2f14','#f5c542'],
- ['rose','وردي','زهري بينك','color','#2a0f20','#5a2142','#ff6bb5'],
- ['mint','نعناعي','اخضر فاتح ابيض','light','#cfe9dd','#ffffff','#12a56f'],
- ['graphite','رمادي','فحمي اسود','dark','#1e1f22','#34363b','#c4c9d4'],
- ['sunset','غروب','برتقالي احمر','color','#2b130b','#5c2a14','#ff7a2f'],
- ['midnight','منتصف الليل','ازرق كحلي','dark','#090b1a','#181c3c','#6b7bff']
+ {id:'dunes',name:'كثبان',tags:'رمل صحراء ذهبي خليج',sec:'new',kb:'url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20200%20100%27%20preserveAspectRatio=%27none%27%3E%3Cpath%20d=%27M0%2062%20Q45%2030%2095%2055%20T200%2044%20V100%20H0Z%27%20fill=%27%23e0b05a%27%20fill-opacity=%27.22%27/%3E%3Cpath%20d=%27M0%2080%20Q60%2052%20120%2074%20T200%2066%20V100%20H0Z%27%20fill=%27%23f0c874%27%20fill-opacity=%27.2%27/%3E%3Ccircle%20cx=%27160%27%20cy=%2718%27%20r=%279%27%20fill=%27%23ffd37a%27%20fill-opacity=%27.55%27/%3E%3C/svg%3E) center/100% 100% no-repeat,linear-gradient(180deg,#2e2013,#6b4a24 60%,#2a1d10)',key:'rgba(255,255,255,.14)',kt:'#fff1dc',ac:'#ffb74d',at:'#2a1500',star:1},
+ {id:'islamic',name:'زخرفة إسلامية',tags:'نجمة هندسة ذهبي اخضر',sec:'new',kb:'url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%2736%27%20height=%2736%27%3E%3Cg%20fill=%27none%27%20stroke=%27%23e3b04b%27%20stroke-opacity=%27.38%27%20stroke-width=%271%27%3E%3Crect%20x=%278%27%20y=%278%27%20width=%2720%27%20height=%2720%27/%3E%3Crect%20x=%278%27%20y=%278%27%20width=%2720%27%20height=%2720%27%20transform=%27rotate%2845%2018%2018%29%27/%3E%3Ccircle%20cx=%2718%27%20cy=%2718%27%20r=%273%27/%3E%3C/g%3E%3C/svg%3E) 0 0/36px 36px,#0c2b2a',key:'rgba(255,255,255,.14)',kt:'#fdf1cf',ac:'#e3b04b',at:'#1f1500',star:1},
+ {id:'stars',name:'نجوم الليل',tags:'سماء ليل ازرق',sec:'new',kb:'url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%2790%27%20height=%2790%27%3E%3Cg%20fill=%27%23fff%27%3E%3Ccircle%20cx=%2710%27%20cy=%2714%27%20r=%271%27%20fill-opacity=%27.8%27/%3E%3Ccircle%20cx=%2752%27%20cy=%278%27%20r=%27.7%27%20fill-opacity=%27.6%27/%3E%3Ccircle%20cx=%2778%27%20cy=%2730%27%20r=%271.2%27%20fill-opacity=%27.9%27/%3E%3Ccircle%20cx=%2730%27%20cy=%2746%27%20r=%27.8%27%20fill-opacity=%27.5%27/%3E%3Ccircle%20cx=%2764%27%20cy=%2762%27%20r=%271%27%20fill-opacity=%27.8%27/%3E%3Ccircle%20cx=%2714%27%20cy=%2776%27%20r=%27.7%27%20fill-opacity=%27.6%27/%3E%3Ccircle%20cx=%2746%27%20cy=%2782%27%20r=%271.1%27%20fill-opacity=%27.85%27/%3E%3C/g%3E%3C/svg%3E) 0 0/90px 90px,linear-gradient(180deg,#050816,#13204a)',key:'rgba(255,255,255,.14)',kt:'#eef2ff',ac:'#9db4ff',at:'#06103a',star:1},
+ {id:'waves',name:'مويجات',tags:'بحر موج تركوازي',sec:'new',kb:'url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%2740%27%20height=%2714%27%3E%3Cpath%20d=%27M0%207%20Q10%200%2020%207%20T40%207%27%20fill=%27none%27%20stroke=%27%23fff%27%20stroke-opacity=%27.16%27%20stroke-width=%271.2%27/%3E%3C/svg%3E) 0 0/40px 14px,linear-gradient(160deg,#06323d,#0b6a73)',key:'rgba(255,255,255,.14)',kt:'#e9fbff',ac:'#7ff0e0',at:'#00262c',star:0},
+ {id:'diamond',name:'ألماس',tags:'كربون ميكانيكي رمادي',sec:'new',kb:'url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%2718%27%20height=%2718%27%3E%3Cpath%20d=%27M9%200%20L18%209%20L9%2018%20L0%209Z%27%20fill=%27none%27%20stroke=%27%23fff%27%20stroke-opacity=%27.09%27%20stroke-width=%271%27/%3E%3C/svg%3E) 0 0/18px 18px,#17181b',key:'rgba(255,255,255,.14)',kt:'#f1f2f4',ac:'#e0e3ea',at:'#111214',star:0},
+ {id:'dotgrid',name:'شبكة',tags:'نقاط هندسي ازرق',sec:'new',kb:'url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%2716%27%20height=%2716%27%3E%3Ccircle%20cx=%278%27%20cy=%278%27%20r=%271.1%27%20fill=%27%238fb4ff%27%20fill-opacity=%27.35%27/%3E%3C/svg%3E) 0 0/16px 16px,linear-gradient(160deg,#080e20,#131f3f)',key:'rgba(255,255,255,.14)',kt:'#e8efff',ac:'#4da3ff',at:'#001a38',star:0},
+ {id:'dusk',name:'غسق',tags:'بنفسجي وردي غروب',sec:'grad',kb:'linear-gradient(135deg,#2b1055,#7b2d8b 55%,#e0588a)',key:'rgba(255,255,255,.14)',kt:'#fff0fa',ac:'#ffd166',at:'#2a1a00',star:0},
+ {id:'deepsea',name:'بحر عميق',tags:'تركوازي ازرق',sec:'grad',kb:'linear-gradient(160deg,#021b2b,#06505f 60%,#0b8a8a)',key:'rgba(255,255,255,.14)',kt:'#e6fffb',ac:'#5ef2d6',at:'#00231c',star:0},
+ {id:'forest',name:'غابة',tags:'اخضر طبيعة',sec:'grad',kb:'linear-gradient(160deg,#04140a,#0e3d1f 60%,#1f6b35)',key:'rgba(255,255,255,.14)',kt:'#eaffea',ac:'#8df06e',at:'#0a2200',star:0},
+ {id:'ember',name:'وهج',tags:'احمر برتقالي نار',sec:'grad',kb:'linear-gradient(160deg,#1a0505,#6b1208 55%,#d4511a)',key:'rgba(255,255,255,.14)',kt:'#fff0e6',ac:'#ffb347',at:'#2a1400',star:0},
+ {id:'ice',name:'جليد',tags:'ابيض ازرق فاتح',sec:'grad',kb:'linear-gradient(160deg,#e8f4ff,#bcdcf5 60%,#8fbfe8)',key:'rgba(255,255,255,.82)',kt:'#0b2540',ac:'#1b7fe0',at:'#ffffff',star:0},
+ {id:'royal',name:'ذهب ملكي',tags:'اسود ذهبي فخم',sec:'grad',kb:'linear-gradient(135deg,#0a0a0a,#2a2008 50%,#6b5214)',key:'rgba(255,255,255,.14)',kt:'#fff4d6',ac:'#f5c542',at:'#1f1500',star:1},
+ {id:'tolqar',name:'TOLQAR',tags:'برتقالي اسود داكن',sec:'calm',kb:'#101216',key:'#23262d',kt:'#f2f3f5',ac:'#ff9f0a',at:'#1a0f00',star:0},
+ {id:'dark',name:'داكن',tags:'اخضر رمادي',sec:'calm',kb:'#1b2028',key:'#2d343e',kt:'#eef1f5',ac:'#2fbf8f',at:'#03130d',star:0},
+ {id:'graphite',name:'رمادي',tags:'فحمي اسود',sec:'calm',kb:'#1e1f22',key:'#34363b',kt:'#f0f1f3',ac:'#c4c9d4',at:'#111214',star:0},
+ {id:'midnight',name:'منتصف الليل',tags:'ازرق كحلي',sec:'calm',kb:'#090b1a',key:'#181c3c',kt:'#e8ebff',ac:'#6b7bff',at:'#060a2a',star:0},
+ {id:'light',name:'فاتح',tags:'ابيض اخضر',sec:'calm',kb:'#d3d7dd',key:'#ffffff',kt:'#111418',ac:'#0f9d6e',at:'#ffffff',star:0},
+ {id:'mint',name:'نعناعي',tags:'اخضر فاتح ابيض',sec:'calm',kb:'#cfe9dd',key:'#ffffff',kt:'#0e2a1f',ac:'#12a56f',at:'#ffffff',star:0},
+ {id:'ocean',name:'محيط',tags:'ازرق بحر',sec:'color',kb:'#0f2236',key:'#183450',kt:'#e6f2ff',ac:'#3aa0ff',at:'#001426',star:0},
+ {id:'emerald',name:'زمردي',tags:'اخضر',sec:'color',kb:'#0f3a1f',key:'#17562e',kt:'#eafff1',ac:'#25d366',at:'#02170a',star:0},
+ {id:'violet',name:'بنفسجي',tags:'موف ازرق',sec:'color',kb:'#241442',key:'#34205e',kt:'#f1e9ff',ac:'#a66bff',at:'#12072a',star:0},
+ {id:'ruby',name:'ياقوتي',tags:'احمر',sec:'color',kb:'#2a0b10',key:'#5a1620',kt:'#ffeaee',ac:'#ff4d5e',at:'#2a0005',star:0},
+ {id:'rose',name:'وردي',tags:'زهري بينك',sec:'color',kb:'#2a0f20',key:'#5a2142',kt:'#ffe9f4',ac:'#ff6bb5',at:'#2a0016',star:0},
+ {id:'sunset',name:'غروب',tags:'برتقالي احمر',sec:'color',kb:'#2b130b',key:'#5c2a14',kt:'#fff0e6',ac:'#ff7a2f',at:'#230d00',star:0},
+ {id:'desert',name:'صحراوي',tags:'بني ذهبي رمل',sec:'more',kb:'#2a2014',key:'#3d301e',kt:'#f5ead6',ac:'#d9a441',at:'#1a1206',star:0},
+ {id:'gold',name:'ذهبي',tags:'اصفر ذهب',sec:'more',kb:'#1f1a0f',key:'#3a2f14',kt:'#fff2cc',ac:'#f5c542',at:'#1f1500',star:0},
+ {id:'aurora',name:'أورورا',tags:'تركوازي متحرك',sec:'more',kb:'linear-gradient(125deg,#0b1d3a,#2a0f4d,#07403a)',key:'rgba(255,255,255,.16)',kt:'#f2f6ff',ac:'#4de1c1',at:'#02201a',star:1},
+ {id:'neon',name:'نيون',tags:'وردي متحرك توهج',sec:'more',kb:'#0a0a12',key:'#15151f',kt:'#f4f4ff',ac:'#ff3df0',at:'#16001a',star:1}
 ];
 const D={lang:'ar',digits:'western',sound:true,vibrate:true,preview:true,theme:'tolqar',kh:46,dblSpace:true,numRow:true,kw:100,fs:100,al:'center',tbMode:'auto',ti:2,fx:'pop',anim:true,
   phrases:[],shortcuts:[],userWords:[],trChip:true,trTo:'auto',trTarget:'auto',
   learn:true,incognito:false,sgWords:true,sgNext:true,sgEmoji:true,autoFix:true,autoCap:true,scOn:true,
-  swipe:true,swipeTrail:true,swipeSens:1,spaceCursor:true,voiceKey:true,voiceLang:'auto',voiceSpace:true,appLang:'ar',stat_words:0,stat_clips:0};
+  swipe:true,swipeTrail:true,swipeSens:1,spaceCursor:true,voiceKey:true,voiceLang:'auto',voiceSpace:true,appLang:'ar',customThemes:[],stat_words:0,stat_clips:0};
 function reloadD(){try{Object.assign(D,JSON.parse(A.loadSettings()||'{}'))}catch(e){}}
 reloadD();
 function set(k,v){D[k]=v;try{A.saveSettings(JSON.stringify({[k]:v}))}catch(e){}if(k==='theme')applyTheme()}
 const SCHEMA={
  bool:['sound','vibrate','preview','dblSpace','numRow','anim','trChip','learn','incognito','sgWords','sgNext','sgEmoji','autoFix','autoCap','scOn','swipe','swipeTrail','spaceCursor','voiceKey','voiceSpace'],
  num:{kh:[34,72],kw:[60,100],fs:[80,150],ti:[1,8],swipeSens:[.5,2]},
- en:{lang:['ar','en'],digits:['western','arabic'],theme:THEMES.map(t=>t[0]),al:['center','left','right'],tbMode:['auto','show','hide'],fx:['none','pop','ripple','glow'],trTo:['auto',...LANGS.map(x=>x[0])],voiceLang:VLANGS.map(x=>x[0]),trTarget:['auto','ar','en'],appLang:['ar']}
+ en:{lang:['ar','en'],digits:['western','arabic'],theme:THEMES.map(t=>t.id),al:['center','left','right'],tbMode:['auto','show','hide'],fx:['none','pop','ripple','glow'],trTo:['auto',...LANGS.map(x=>x[0])],voiceLang:VLANGS.map(x=>x[0]),trTarget:['auto','ar','en'],appLang:['ar']}
 };
 function sanitize(o){
   const r={};if(!o||typeof o!=='object')return r;
   SCHEMA.bool.forEach(k=>{if(typeof o[k]==='boolean')r[k]=o[k]});
   Object.entries(SCHEMA.num).forEach(([k,[a,b]])=>{const v=+o[k];if(typeof o[k]==='number'&&isFinite(v))r[k]=Math.min(b,Math.max(a,v))});
   Object.entries(SCHEMA.en).forEach(([k,l])=>{if(l.includes(o[k]))r[k]=o[k]});
+  if(typeof o.theme==='string'&&/^c\d{1,14}$/.test(o.theme))r.theme=o.theme;
+  if(Array.isArray(o.customThemes)){const H=/^#[0-9a-f]{6}$/i,F=['kb','key','key2','act','kt','ac','at','bg','panel','line','muted'];
+    r.customThemes=o.customThemes.filter(t=>t&&/^c\d{1,14}$/.test(t.id)&&typeof t.name==='string'&&F.every(f=>H.test(t[f]))).map(t=>{const x={id:t.id,name:t.name.slice(0,20)};F.forEach(f=>x[f]=t[f]);return x}).slice(0,12)}
   if(Array.isArray(o.phrases))r.phrases=o.phrases.filter(x=>typeof x==='string'&&x.trim()).map(x=>x.trim().slice(0,200)).slice(0,40);
   if(Array.isArray(o.shortcuts)){const seen=new Set();r.shortcuts=o.shortcuts.filter(x=>x&&typeof x.k==='string'&&typeof x.v==='string'&&x.k&&x.v&&!/\s/.test(x.k)&&x.k.length<=30).map(x=>({k:x.k,v:x.v.slice(0,2000)})).filter(x=>!seen.has(x.k)&&seen.add(x.k)).slice(0,100)}
   if(Array.isArray(o.userWords)){r.userWords=[...new Set(o.userWords.filter(x=>typeof x==='string'&&x.length>=2&&x.length<=30&&!/\s/.test(x)))].slice(0,300)}
@@ -331,13 +358,9 @@ function bindGeneric(B){
 }
 function arm(btn,label,fn){let t,on=false;const orig=btn.innerHTML;btn.onclick=()=>{if(!on){on=true;btn.classList.add('arm');btn.textContent=label;t=setTimeout(()=>{on=false;btn.classList.remove('arm');btn.innerHTML=orig},3500)}else{clearTimeout(t);on=false;btn.classList.remove('arm');btn.innerHTML=orig;fn()}}}
 function accordion(root){root.querySelectorAll('.acc>button').forEach(b=>b.onclick=()=>b.parentElement.classList.toggle('open'))}
-const THEMES_MAP=Object.fromEntries(THEMES.map(t=>[t[0],t]));
-function applyTheme(){
-  if(!THEMES_MAP[D.theme])D.theme='tolqar';
-  document.documentElement.dataset.theme=D.theme;
-  const bg=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
-  try{A.setBars(bg,D.theme==='light')}catch(e){}
-}
+const findTheme=id=>THEMES.find(t=>t.id===id)||(D.customThemes||[]).find(t=>t.id===id);
+/* واجهة التطبيق ثابتة دائماً؛ الثيم المختار يخص لوحة المفاتيح فقط */
+function applyTheme(){document.documentElement.dataset.theme='tolqar';try{A.setBars('#0a0b0f',false)}catch(e){}}
 
 /* ---------- التبويبات ---------- */
 let tab='home';
@@ -365,17 +388,51 @@ $('#mainBtn').onclick=e=>{e.currentTarget.dataset.a==='enable'?A.openEnable():A.
 
 /* ---------- الثيمات في الرئيسية ---------- */
 const NORM=s=>String(s||'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي');
-let thFilter='all',thQ='';
-function renderThemes(){
-  const q=NORM(thQ.trim());
-  const list=THEMES.filter(t=>(thFilter==='all'||t[3]===thFilter)&&(!q||NORM(t[1]+' '+t[2]+' '+t[0]).includes(q)));
-  const g=$('#thGrid');if(!g)return;
-  g.innerHTML=list.length?list.map(([id,nm,tg,cat,kb,key,ac])=>{const on=D.theme===id;
-    return `<button class="tcard ${on?'on':''}" data-t="${id}"><span class="tprev" style="background:${kb};--k:${key};--a:${ac}">${'<i><b></b><b></b><b></b><b></b></i>'.repeat(2)}<i><b></b><b></b><b></b><b class="ac"></b></i></span><span class="tn">${nm}</span>${on?'<span class="ck">✓</span>':''}</button>`}).join(''):'<div class="empty" style="grid-column:1/-1">لا توجد ثيمات مطابقة</div>';
-  g.querySelectorAll('.tcard').forEach(b=>b.onclick=()=>{set('theme',b.dataset.t);renderThemes();if($('#chTheme'))renderCustom()});
+const hex2rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const rgb2hex=v=>'#'+v.map(x=>Math.round(Math.max(0,Math.min(255,x))).toString(16).padStart(2,'0')).join('');
+const mix=(a,b,t)=>{const A1=hex2rgb(a),B1=hex2rgb(b);return rgb2hex(A1.map((v,i)=>v+(B1[i]-v)*t))};
+const lum=h=>{const[r,g,b]=hex2rgb(h);return(.299*r+.587*g+.114*b)/255};
+function buildTheme(name,kb,ac){
+  const dark=lum(kb)<.55,key=dark?mix(kb,'#ffffff',.12):'#ffffff',kt=dark?'#f2f3f5':'#111418';
+  return{id:'c'+Date.now(),name,kb,key,key2:dark?mix(kb,'#000000',.25):mix(kb,'#000000',.15),act:dark?mix(key,'#ffffff',.2):mix(kb,'#000000',.08),
+    kt,ac,at:lum(ac)>.6?'#111418':'#ffffff',bg:dark?mix(kb,'#000000',.35):mix(kb,'#ffffff',.5),panel:dark?mix(kb,'#ffffff',.05):'#ffffff',
+    line:dark?mix(kb,'#ffffff',.1):mix(kb,'#000000',.12),muted:mix(kt,kb,.45)};
 }
+const ROWS=['ضصثقفغع','شسيبلات','ذءرىةو'];
+function kbPrev(t){
+  return `<span class="kp" style="background:${t.kb};--k:${t.key};--kt:${t.kt};--a:${t.ac};--at:${t.at}">`+
+   ROWS.map(r=>`<i>${[...r].map(c=>`<b>${c}</b>`).join('')}</i>`).join('')+
+   '<i class="bt"><b class="en">↵</b><b class="sp"></b><b class="n">123</b></i></span>';
+}
+function tcard(t,extra){const on=D.theme===t.id;
+  return `<button class="tcard ${on?'on':''}" data-t="${t.id}">${kbPrev(t)}<span class="tn">${esc(t.name)}</span>${on?'<span class="ck">✓</span>':''}${extra||''}</button>`}
+let thTab='ready',thQ='';
+function renderThemes(){
+  const q=NORM(thQ.trim()),B=$('#thBody');if(!B)return;
+  const hit=t=>!q||NORM(t.name+' '+(t.tags||'')+' '+t.id).includes(q);
+  const grid=l=>`<div class="card"><div class="themes3">${l.map(t=>tcard(t)).join('')}</div></div>`;
+  let h='';
+  if(thTab==='ready'){
+    [['جديدة — رسومات وزخارف','new'],['تدرجات','grad'],['هادئة','calm'],['ألوان','color'],['كلاسيكية ولمعان','more']].forEach(([n,s])=>{const l=THEMES.filter(t=>t.sec===s&&hit(t));if(l.length)h+=`<div class="tsec">${n}</div>`+grid(l)});
+  }else if(thTab==='star'){
+    const l=THEMES.filter(t=>t.star&&hit(t));if(l.length)h+=`<div class="tsec">ثيمات مميّزة بتأثيرات وألوان خاصة</div>`+grid(l);
+  }else{
+    h+=`<div class="card pad" style="margin-top:12px"><div style="font-size:13px;color:var(--muted);line-height:1.8;margin-bottom:12px">صمّم ثيماً بألوانك، ويُحفظ هنا ويُطبَّق على لوحة المفاتيح فقط.</div><button class="btn" id="newTheme">＋ ثيم جديد بألوانك</button></div>`;
+    const l=(D.customThemes||[]).filter(hit);
+    if(l.length)h+=`<div class="tsec">ثيماتي</div><div class="card"><div class="themes3">${l.map(t=>tcard(t,'<span class="del" data-d="'+t.id+'">✕</span>')).join('')}</div></div>`;
+  }
+  if(!h)h='<div class="empty" style="padding:30px 0">لا توجد ثيمات مطابقة</div>';
+  B.innerHTML=h;
+  B.querySelectorAll('.tcard').forEach(b=>b.onclick=e=>{
+    const d=e.target.closest('.del');
+    if(d){e.stopPropagation();if(!d.classList.contains('arm')){d.classList.add('arm');d.textContent='حذف؟';setTimeout(()=>{d.classList.remove('arm');d.textContent='✕'},2500)}
+      else{set('customThemes',(D.customThemes||[]).filter(x=>x.id!==d.dataset.d));if(D.theme===d.dataset.d)set('theme','tolqar');renderThemes();renderCustomIfOpen()}return}
+    set('theme',b.dataset.t);toast('تم تطبيق الثيم على الكيبورد');renderThemes();renderCustomIfOpen()});
+  const nt=$('#newTheme');if(nt)nt.onclick=()=>openPage('newtheme');
+}
+function renderCustomIfOpen(){if($('#chTheme'))renderCustom()}
 $('#tq').oninput=e=>{thQ=e.target.value;renderThemes()};
-document.querySelectorAll('#thTabs button').forEach(b=>b.onclick=()=>{thFilter=b.dataset.f;document.querySelectorAll('#thTabs button').forEach(x=>x.classList.toggle('on',x===b));renderThemes()});
+document.querySelectorAll('#thTabs button').forEach(b=>b.onclick=()=>{thTab=b.dataset.f;document.querySelectorAll('#thTabs button').forEach(x=>x.classList.toggle('on',x===b));renderThemes()});
 
 /* اسم التطبيق يتكيف مع لغة الجهاز */
 (function(){const EN=!/^ar/i.test(navigator.language||'ar');
@@ -387,7 +444,7 @@ document.querySelectorAll('#thTabs button').forEach(b=>b.onclick=()=>{thFilter=b
 function renderCustom(){
   $('#customBody').innerHTML=
   `<h2>المظهر</h2>
-   <div class="card"><div class="row"><div>الثيم الحالي<small>${esc((THEMES_MAP[D.theme]||THEMES[0])[1])}</small></div><button class="btn sm ghost" id="chTheme">تغيير الثيم</button></div>
+   <div class="card"><div class="row"><div>الثيم الحالي<small>${esc((findTheme(D.theme)||THEMES[0]).name)}</small></div><button class="btn sm ghost" id="chTheme">تغيير الثيم</button></div>
    ${range('kh','ارتفاع المفاتيح',34,72,'')}
    ${range('kw','عرض الكيبورد',60,100,'%')}
    ${range('fs','حجم الخط',80,150,'%')}
@@ -704,6 +761,27 @@ function imported(text){
 }
 
 /* ---------- الرجوع ودورة الحياة ---------- */
+/* صفحة: ثيم جديد بألوانك */
+const PAL_KB=['#101216','#0d1117','#1a0709','#14110a','#1a0a14','#06130c','#07131f','#110a1f','#2b130b','#1e1f22','#eaf7f1','#d3d7dd'];
+const PAL_AC=['#ff9f0a','#2fbf8f','#3aa0ff','#a66bff','#ff4d5e','#ff6bb5','#f5c542','#25d366','#4de1c1','#ff7a2f','#c4c9d4','#ffffff'];
+let ct={name:'',kb:PAL_KB[0],ac:PAL_AC[0]};
+const pal=(arr,key)=>`<div class="pal" data-pal="${key}">${arr.map(c=>`<button data-c="${c}" class="${ct[key]===c?'on':''}" style="background:${c}"></button>`).join('')}</div>`;
+PAGES.newtheme={title:'ثيم جديد بألوانك',
+ render(){const t=buildTheme(ct.name||'ثيمي',ct.kb,ct.ac);
+  return `<div class="card pad" style="margin-top:14px" id="ntPrev">${kbPrev(t)}</div>
+  <h2>لون الكيبورد</h2><div class="card pad">${pal(PAL_KB,'kb')}</div>
+  <h2>لون التمييز</h2><div class="card pad">${pal(PAL_AC,'ac')}</div>
+  <h2>الاسم</h2><div class="card pad"><input type="text" id="ntName" maxlength="20" placeholder="مثال: ثيمي الأزرق" value="${esc(ct.name)}"></div>
+  <button class="btn" id="ntSave" style="margin-top:6px">حفظ وتطبيق على الكيبورد</button>`},
+ bind(B){
+  const upd=()=>{const t=buildTheme(ct.name||'ثيمي',ct.kb,ct.ac);$('#ntPrev').innerHTML=kbPrev(t)};
+  B.querySelectorAll('.pal').forEach(p=>p.querySelectorAll('button').forEach(b=>b.onclick=()=>{ct[p.dataset.pal]=b.dataset.c;p.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));upd()}));
+  $('#ntName').oninput=e=>{ct.name=e.target.value;upd()};
+  $('#ntSave').onclick=()=>{const list=D.customThemes||[];if(list.length>=12){toast('وصلت للحد الأقصى ١٢ ثيماً');return}
+   const t=buildTheme((ct.name||'ثيمي').trim().slice(0,20),ct.kb,ct.ac);
+   set('customThemes',[...list,t]);set('theme',t.id);ct={name:'',kb:PAL_KB[0],ac:PAL_AC[0]};
+   closePage();thTab='mine';document.querySelectorAll('#thTabs button').forEach(x=>x.classList.toggle('on',x.dataset.f==='mine'));renderThemes();toast('تم حفظ الثيم وتطبيقه')}}};
+
 window.app={refresh,exported,imported,back:()=>{if(closePage())return true;if(tab!=='home'){go('home');return true}return false}};
 applyTheme();renderCustom();renderThemes();renderMore();refresh();
 })();
