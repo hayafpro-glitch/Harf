@@ -427,7 +427,7 @@ const THEMES=[
  {id:'aurora',name:'أورورا',tags:'تركوازي متحرك',sec:'more',kb:'linear-gradient(125deg,#0b1d3a,#2a0f4d,#07403a)',key:'rgba(255,255,255,.16)',kt:'#f2f6ff',ac:'#4de1c1',at:'#02201a',star:1},
  {id:'neon',name:'نيون',tags:'وردي متحرك توهج',sec:'more',kb:'#0a0a12',key:'#15151f',kt:'#f4f4ff',ac:'#ff3df0',at:'#16001a',star:1}
 ];
-const D={lang:'ar',digits:'western',sound:true,vibrate:true,preview:true,theme:'tolqar',kh:55,gx:-1,gy:-1,rw:[100,100,100,100,100],dblSpace:true,numRow:true,kw:100,fs:100,al:'center',tbMode:'auto',ti:2,fx:'pop',anim:true,
+const D={lang:'ar',digits:'western',sound:true,vibrate:true,preview:true,theme:'tolqar',kh:55,gx:-1,gy:-1,rw:[100,100,100,100,100],dblSpace:true,numRow:true,kw:100,fs:100,al:'center',tbMode:'auto',fx:'pop',anim:true,
   phrases:[],shortcuts:[],userWords:[],trChip:true,trFloat:false,trTo:'auto',trTarget:'auto',trSide:'right',trY:30,trSize:1,trHide:8,
   learn:true,incognito:false,sgWords:true,sgNext:true,sgEmoji:true,autoFix:true,autoCap:true,scOn:true,
   swipe:true,swipeTrail:true,swipeSens:1,spaceCursor:true,voiceKey:true,voiceLang:'auto',voiceSpace:true,appLang:'ar',customThemes:[],stat_words:0,stat_clips:0};
@@ -436,7 +436,7 @@ reloadD();
 function set(k,v){D[k]=v;try{A.saveSettings(JSON.stringify({[k]:v}))}catch(e){}if(k==='theme')applyTheme()}
 const SCHEMA={
  bool:['sound','vibrate','preview','dblSpace','numRow','anim','trChip','trFloat','learn','incognito','sgWords','sgNext','sgEmoji','autoFix','autoCap','scOn','swipe','swipeTrail','spaceCursor','voiceKey','voiceSpace'],
- num:{kh:[34,72],gx:[-1,16],gy:[-1,20],kw:[50,100],fs:[80,150],ti:[1,8],swipeSens:[.5,2],trSize:[.7,1.5],trY:[0,100],trHide:[3,20]},
+ num:{kh:[34,72],gx:[-1,16],gy:[-1,20],kw:[50,100],fs:[80,150],swipeSens:[.5,2],trSize:[.7,1.5],trY:[0,100],trHide:[3,20]},
  en:{lang:['ar','en'],digits:['western','arabic'],theme:THEMES.map(t=>t.id),al:['center','left','right'],tbMode:['auto','show','hide'],fx:['none','pop','ripple','glow'],trTo:['auto',...LANGS.map(x=>x[0])],trSide:['right','left','center'],voiceLang:VLANGS.map(x=>x[0]),trTarget:['auto','ar','en'],appLang:['ar']}
 };
 function sanitize(o){
@@ -715,8 +715,7 @@ function renderCustom(){
    ${toggle('numRow','صف الأرقام فوق الحروف')}
    ${seg('digits','شكل الأرقام',[['western','123'],['arabic','١٢٣']])}
    ${toggle('preview','تكبير الحرف عند الضغط')}
-   ${select('tbMode','شريط الأدوات',[['auto','يتبدّل مع الاقتراحات'],['show','الصفان ظاهران دائماً'],['hide','الاقتراحات فقط']])}
-   ${range('ti','عودة الشريط بعد التوقف',1,8,' ث')}</div>
+   ${select('tbMode','شريط الأدوات',[['auto','يتبدّل مع الاقتراحات'],['show','الصفان ظاهران دائماً'],['hide','الاقتراحات فقط']])}</div>
    <h2>الترجمة</h2>
    <button class="hero2" id="trHero">${ICO('tr')}<span class="t"><b>انسخ وترجم</b><small>انسخ أي نص في أي تطبيق فتظهر ترجمته فوراً. حدّد مكان الزر وحجمه وجرّبه.</small></span><span class="stbadge ${(D.trFloat||D.trChip)?'':'off'}">${(D.trFloat||D.trChip)?'مفعّل':'متوقف'}</span><svg class="ch" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
    <h2>عبارات سريعة</h2>
