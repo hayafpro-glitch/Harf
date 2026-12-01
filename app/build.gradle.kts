@@ -11,8 +11,8 @@ android {
         applicationId = "com.harf.keyboard"
         minSdk = 24
         targetSdk = 34
-        versionCode = 11
-        versionName = "6.4"
+        versionCode = 13
+        versionName = "13"
     }
 
     buildTypes {

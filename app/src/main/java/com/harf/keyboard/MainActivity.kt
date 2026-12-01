@@ -81,7 +81,9 @@ class MainActivity : Activity() {
             addJavascriptInterface(AppBridge(), "Android")
             webViewClient = object : WebViewClient() {
                 @Deprecated("Deprecated in Java")
-                override fun shouldOverrideUrlLoading(view: WebView?, url: String?): Boolean = true
+                // نسمح فقط بتحميل معاينة الكيبورد داخل محرّر الثيم، ونمنع أي تنقّل آخر
+                override fun shouldOverrideUrlLoading(view: WebView?, url: String?): Boolean =
+                    url?.startsWith("file:///android_asset/keyboard.html") != true
             }
             loadUrl("file:///android_asset/app.html")
         }

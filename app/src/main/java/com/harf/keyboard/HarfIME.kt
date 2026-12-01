@@ -204,6 +204,11 @@ class HarfIME : InputMethodService() {
         fun saveSettings(json: String) = Prefs.merge(this@HarfIME, json)
 
         @JavascriptInterface
+        fun isNight(): Boolean =
+            (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+                android.content.res.Configuration.UI_MODE_NIGHT_YES
+
+        @JavascriptInterface
         fun selected(): String = ic?.getSelectedText(0)?.toString() ?: ""
 
         @JavascriptInterface
