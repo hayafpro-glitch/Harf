@@ -7,8 +7,8 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.inputmethodservice.InputMethodService
-import android.media.AudioManager
-import android.media.ToneGenerator
+import android.media.AudioAttributes
+import android.media.SoundPool
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -41,9 +41,32 @@ class HarfIME : InputMethodService() {
     private var container: FrameLayout? = null
     private var pageReady = false
     private val main = Handler(Looper.getMainLooper())
-    private val audio by lazy { getSystemService(Context.AUDIO_SERVICE) as AudioManager }
-    @Volatile private var keyTone: ToneGenerator? = null
-    @Volatile private var keyToneLevel: Int = -1
+    @Volatile private var soundPool: SoundPool? = null
+    private val soundIds = mutableMapOf<String, Int>()
+    private val loadedSoundIds = mutableSetOf<Int>()
+    private val soundLock = Any()
+
+    private fun initKeySounds() {
+        if (soundPool != null) return
+        val attrs = AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+            .build()
+        val pool = SoundPool.Builder().setMaxStreams(8).setAudioAttributes(attrs).build()
+        pool.setOnLoadCompleteListener { _, sampleId, status ->
+            if (status == 0) synchronized(soundLock) { loadedSoundIds.add(sampleId) }
+        }
+        soundPool = pool
+        val styles = listOf("soft", "classic", "mechanical", "glass", "typewriter")
+        val kinds = listOf("char", "space", "bksp", "enter")
+        for (style in styles) for (kind in kinds) {
+            try {
+                assets.openFd("sounds/${style}_${kind}.wav").use { fd ->
+                    soundIds["$style:$kind"] = pool.load(fd, 1)
+                }
+            } catch (_: Exception) { }
+        }
+    }
     @Suppress("DEPRECATION")
     private val vibrator: Vibrator? by lazy {
         if (Build.VERSION.SDK_INT >= 31)
@@ -97,6 +120,7 @@ class HarfIME : InputMethodService() {
             (getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager)
                 .addPrimaryClipChangedListener(clipListener)
         } catch (e: Exception) { }
+        initKeySounds()
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -172,9 +196,10 @@ class HarfIME : InputMethodService() {
                 .removePrimaryClipChangedListener(clipListener)
         } catch (e: Exception) { }
         overlayObj?.destroy()
-        try { keyTone?.release() } catch (_: Exception) { }
-        keyTone = null
-        keyToneLevel = -1
+        try { soundPool?.release() } catch (_: Exception) { }
+        soundPool = null
+        synchronized(soundLock) { loadedSoundIds.clear() }
+        soundIds.clear()
         overlayObj = null
         webView?.destroy()
         webView = null
@@ -447,18 +472,16 @@ class HarfIME : InputMethodService() {
         @JavascriptInterface
         fun sound(kind: String, style: String, volume: Int) {
             if (style == "silent" || volume <= 0) return
-            val tone = when (style) {
-                "mechanical" -> when (kind) { "space" -> ToneGenerator.TONE_DTMF_2; "bksp" -> ToneGenerator.TONE_DTMF_8; "enter" -> ToneGenerator.TONE_DTMF_4; else -> ToneGenerator.TONE_DTMF_6 }
-                "glass" -> when (kind) { "space" -> ToneGenerator.TONE_PROP_ACK; "bksp" -> ToneGenerator.TONE_PROP_NACK; "enter" -> ToneGenerator.TONE_PROP_BEEP; else -> ToneGenerator.TONE_PROP_BEEP2 }
-                "typewriter" -> when (kind) { "space" -> ToneGenerator.TONE_CDMA_KEYPAD_VOLUME_KEY_LITE; "bksp" -> ToneGenerator.TONE_CDMA_ABBR_ALERT; "enter" -> ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD; else -> ToneGenerator.TONE_CDMA_KEYPAD_VOLUME_KEY_LITE }
-                "classic" -> when (kind) { "space" -> ToneGenerator.TONE_DTMF_0; "bksp" -> ToneGenerator.TONE_DTMF_9; "enter" -> ToneGenerator.TONE_DTMF_1; else -> ToneGenerator.TONE_DTMF_5 }
-                else -> when (kind) { "space" -> ToneGenerator.TONE_PROP_BEEP; "bksp" -> ToneGenerator.TONE_PROP_NACK; "enter" -> ToneGenerator.TONE_PROP_ACK; else -> ToneGenerator.TONE_PROP_BEEP2 }
-            }
+            val safeStyle = style.takeIf { it in listOf("soft", "classic", "mechanical", "glass", "typewriter") } ?: "soft"
+            val safeKind = kind.takeIf { it in listOf("char", "space", "bksp", "enter") } ?: "char"
             try {
-                val level = volume.coerceIn(0, 100)
-                if (keyTone == null || keyToneLevel != level) { try { keyTone?.release() } catch (_: Exception) { }; keyTone = ToneGenerator(AudioManager.STREAM_SYSTEM, level); keyToneLevel = level }
-                val gen = keyTone ?: return
-                gen.startTone(tone, if (kind == "enter") 75 else 32)
+                if (soundPool == null) initKeySounds()
+                val pool = soundPool ?: return
+                val id = soundIds["$safeStyle:$safeKind"] ?: return
+                val ready = synchronized(soundLock) { loadedSoundIds.contains(id) }
+                if (!ready) return
+                val gain = (volume.coerceIn(0, 100) / 100f).let { it * it }
+                pool.play(id, gain, gain, 1, 0, 1f)
             } catch (_: Exception) { }
         }
 
