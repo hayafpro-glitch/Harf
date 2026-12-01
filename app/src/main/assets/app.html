@@ -1467,7 +1467,7 @@ bind(B){
   syncAll();btns();
  }};
 
-window.app={refresh,exported,imported,back:()=>{if(closePage())return true;if(tab!=='home'){go('home');return true}return false}};
+window.app={refresh,exported,imported,open:id=>{if(PAGES[id])openPage(id)},back:()=>{if(closePage())return true;if(tab!=='home'){go('home');return true}return false}};
 applyTheme();renderCustom();renderThemes();renderMore();refresh();
 })();
 </script>

@@ -31,6 +31,29 @@ class MainActivity : Activity() {
     private val REQ_IMPORT = 72
     private val REQ_IMAGE = 73
     private var fileCb: ValueCallback<Array<Uri>>? = null
+    private var pendingPage: String? = null
+    private var pageLoaded = false
+
+    /** يفتح صفحة داخل التطبيق (مثلاً «الاختصارات») عند الطلب من لوحة المفاتيح. */
+    private fun pageFromIntent(i: Intent?) {
+        val p = i?.getStringExtra("page") ?: return
+        if (!Regex("[a-z]{1,20}").matches(p)) return
+        pendingPage = p
+        flushPage()
+    }
+
+    private fun flushPage() {
+        val p = pendingPage ?: return
+        if (!pageLoaded) return
+        pendingPage = null
+        web.evaluateJavascript("window.app && app.open && app.open(${jsq(p)})", null)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        pageFromIntent(intent)
+    }
 
     private fun jsq(s: String): String =
         JSONObject.quote(s).replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
@@ -118,6 +141,13 @@ class MainActivity : Activity() {
                 }
             }
             webViewClient = object : WebViewClient() {
+                override fun onPageFinished(view: WebView?, url: String?) {
+                    if (url?.startsWith("file:///android_asset/app.html") == true) {
+                        pageLoaded = true
+                        flushPage()
+                    }
+                }
+
                 @Deprecated("Deprecated in Java")
                 // نسمح فقط بتحميل معاينة الكيبورد داخل محرّر الثيم، ونمنع أي تنقّل آخر
                 override fun shouldOverrideUrlLoading(view: WebView?, url: String?): Boolean =
@@ -126,6 +156,7 @@ class MainActivity : Activity() {
             loadUrl("file:///android_asset/app.html")
         }
         setContentView(web)
+        pageFromIntent(intent)
     }
 
     override fun onResume() {

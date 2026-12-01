@@ -84,7 +84,7 @@ class HarfIME : InputMethodService() {
     private val clipListener = ClipboardManager.OnPrimaryClipChangedListener {
         val t = currentClipText()
         val own = t.isNotEmpty() && overlay.isOwn(t)
-        if (pageReady && !own) js("harf.clipChanged()")
+        if (pageReady && !own) js("harf.clipChanged(true)")
         if (!own) maybeFloat(t)
     }
 
@@ -280,6 +280,25 @@ class HarfIME : InputMethodService() {
             this@HarfIME.startActivity(chooser)
             true
         } catch (e: Exception) { false }
+
+        @JavascriptInterface
+        fun loadClips(): String = ClipStore.load(this@HarfIME)
+
+        @JavascriptInterface
+        fun saveClips(json: String) = ClipStore.save(this@HarfIME, json)
+
+        @JavascriptInterface
+        fun openApp(page: String): Boolean {
+            main.post {
+                try {
+                    val i = Intent(this@HarfIME, MainActivity::class.java)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                        .putExtra("page", page)
+                    startActivity(i)
+                } catch (e: Exception) { }
+            }
+            return true
+        }
 
         @JavascriptInterface
         fun clipSensitive(): Boolean = try {
