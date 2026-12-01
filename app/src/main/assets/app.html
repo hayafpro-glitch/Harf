@@ -84,12 +84,42 @@ input[type=checkbox]:checked{background:var(--accent)}input[type=checkbox]:check
 .themes3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:12px 0 6px}
 .kp{display:flex;flex-direction:column;gap:3px;border-radius:11px;padding:6px 5px;border:1px solid var(--line);margin-bottom:6px;direction:rtl;overflow:hidden}
 .kp i{display:flex;gap:2px;font-style:normal}
-.kp i b{flex:1;height:16px;border-radius:3px;background:var(--k);color:var(--kt);font-size:8.5px;font-weight:500;display:grid;place-items:center;min-width:0}
+.kp i b{flex:1;height:16px;border-radius:var(--r,3px);background:var(--k);color:var(--kt);font-size:8.5px;font-weight:500;display:grid;place-items:center;min-width:0;box-shadow:var(--sh,none)}
 .kp i.bt b.sp{flex:4}.kp i.bt b.n{flex:1.5;font-size:7px}.kp i.bt b.en{flex:1.6;background:var(--a);color:var(--at)}
 .tcard .del{position:absolute;top:6px;inset-inline-end:6px;border:0;background:rgba(0,0,0,.55);color:#fff;border-radius:10px;font:inherit;font-size:11px;padding:2px 7px;z-index:2}
 .tcard .del.arm{background:var(--danger)}
 .tsec{display:flex;align-items:center;gap:8px;margin:20px 8px 4px;font-size:13px;color:var(--muted)}
 .tsec::before{content:'';width:3px;height:14px;border-radius:2px;background:var(--accent)}
+/* ---------- محرّر الثيم ---------- */
+#subBody.nt{padding:0 16px 0}
+.pvw{position:sticky;top:0;z-index:6;background:var(--bg);padding:12px 0 8px}
+.kp.big{padding:7px 6px;gap:4px;border-radius:16px;margin:0;direction:ltr}
+.kp.big i{gap:4px}
+.kp.big i b{height:31px;font-size:16px;font-weight:500}
+.kp.big i.nr b{height:23px;font-size:13px}
+.kp.big i b.f,.kp.big i b.bk{background:var(--k2);font-size:12px}
+.kp.big i b.bk{flex:1.5;font-size:15px}
+.kp.big i.bt b.sp{flex:4.4;font-size:11px}.kp.big i.bt b.sp span{opacity:.7}
+.kp.big i.bt b.f{flex:1.3}.kp.big i.bt b.en{flex:1.7;font-size:18px}
+.chs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.ch{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);background:var(--key2);color:var(--text);font:inherit;font-size:12.5px;padding:8px 9px;border-radius:12px;text-align:start;min-width:0;white-space:nowrap}
+.ch i{width:20px;height:20px;border-radius:50%;border:1px solid rgba(255,255,255,.28);flex-shrink:0}
+.ch.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.sv{position:relative;height:170px;border-radius:14px;touch-action:none;background-image:linear-gradient(to top,#000,rgba(0,0,0,0)),linear-gradient(to right,#fff,rgba(255,255,255,0))}
+.sv i{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.5);pointer-events:none}
+input[type=range].hue{direction:ltr;width:100%;height:16px;margin:16px 0 4px;-webkit-appearance:none;appearance:none;border-radius:8px;background:linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)}
+input[type=range].hue::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.5),0 2px 5px rgba(0,0,0,.5)}
+.hx{display:flex;gap:10px;align-items:center;margin-top:12px}
+.hx .hs{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);flex-shrink:0}
+.hx input{direction:ltr;text-align:center;letter-spacing:1px}
+.pal2{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin-top:14px}
+.pal2 button{aspect-ratio:1;border-radius:50%;border:2px solid var(--line);padding:0}
+.pal2 button.on{border-color:var(--text);box-shadow:0 0 0 2px var(--accent)}
+.sbar{position:sticky;bottom:0;z-index:6;display:flex;gap:10px;align-items:center;background:var(--bg);padding:10px 0 14px;margin-top:6px}
+.sbar input{flex:1;min-width:0}.sbar .btn{width:auto;padding:13px 20px;white-space:nowrap}
+.tcard .ed{position:absolute;top:6px;inset-inline-end:38px;background:rgba(0,0,0,.55);color:#fff;border-radius:10px;font-size:12px;padding:2px 7px;z-index:2}
+.tbase .tcard{padding:3px}
+.hint2{font-size:12.5px;color:var(--muted);line-height:1.8;margin:2px 4px 10px}
 .pal{display:flex;flex-wrap:wrap;gap:10px;padding:12px 0}
 .pal button{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);padding:0}
 .pal button.on{border-color:var(--text);box-shadow:0 0 0 2px var(--accent)}
@@ -308,7 +338,7 @@ function sanitize(o){
   Object.entries(SCHEMA.en).forEach(([k,l])=>{if(l.includes(o[k]))r[k]=o[k]});
   if(typeof o.theme==='string'&&/^c\d{1,14}$/.test(o.theme))r.theme=o.theme;
   if(Array.isArray(o.customThemes)){const H=/^#[0-9a-f]{6}$/i,F=['kb','key','key2','act','kt','ac','at','bg','panel','line','muted'];
-    r.customThemes=o.customThemes.filter(t=>t&&/^c\d{1,14}$/.test(t.id)&&typeof t.name==='string'&&F.every(f=>H.test(t[f]))).map(t=>{const x={id:t.id,name:t.name.slice(0,20)};F.forEach(f=>x[f]=t[f]);return x}).slice(0,12)}
+    r.customThemes=o.customThemes.filter(t=>t&&/^c\d{1,14}$/.test(t.id)&&typeof t.name==='string'&&F.every(f=>H.test(t[f]))).map(t=>{const x={id:t.id,name:t.name.slice(0,20)};F.forEach(f=>x[f]=t[f]);x.rd=typeof t.rd==='number'?Math.min(18,Math.max(0,Math.round(t.rd))):8;x.gr=t.gr?1:0;x.bgr=t.bgr?1:0;x.sh=t.sh===0?0:1;x.br=t.br?1:0;return x}).slice(0,12)}
   if(Array.isArray(o.phrases))r.phrases=o.phrases.filter(x=>typeof x==='string'&&x.trim()).map(x=>x.trim().slice(0,200)).slice(0,40);
   if(Array.isArray(o.shortcuts)){const seen=new Set();r.shortcuts=o.shortcuts.filter(x=>x&&typeof x.k==='string'&&typeof x.v==='string'&&x.k&&x.v&&!/\s/.test(x.k)&&x.k.length<=30).map(x=>({k:x.k,v:x.v.slice(0,2000)})).filter(x=>!seen.has(x.k)&&seen.add(x.k)).slice(0,100)}
   if(Array.isArray(o.userWords)){r.userWords=[...new Set(o.userWords.filter(x=>typeof x==='string'&&x.length>=2&&x.length<=30&&!/\s/.test(x)))].slice(0,300)}
@@ -392,17 +422,47 @@ const hex2rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const rgb2hex=v=>'#'+v.map(x=>Math.round(Math.max(0,Math.min(255,x))).toString(16).padStart(2,'0')).join('');
 const mix=(a,b,t)=>{const A1=hex2rgb(a),B1=hex2rgb(b);return rgb2hex(A1.map((v,i)=>v+(B1[i]-v)*t))};
 const lum=h=>{const[r,g,b]=hex2rgb(h);return(.299*r+.587*g+.114*b)/255};
-function buildTheme(name,kb,ac){
-  const dark=lum(kb)<.55,key=dark?mix(kb,'#ffffff',.12):'#ffffff',kt=dark?'#f2f3f5':'#111418';
-  return{id:'c'+Date.now(),name,kb,key,key2:dark?mix(kb,'#000000',.25):mix(kb,'#000000',.15),act:dark?mix(key,'#ffffff',.2):mix(kb,'#000000',.08),
-    kt,ac,at:lum(ac)>.6?'#111418':'#ffffff',bg:dark?mix(kb,'#000000',.35):mix(kb,'#ffffff',.5),panel:dark?mix(kb,'#ffffff',.05):'#ffffff',
-    line:dark?mix(kb,'#ffffff',.1):mix(kb,'#000000',.12),muted:mix(kt,kb,.45)};
+const hsv2hex=(h,s,v)=>{const f=n=>{const k=(n+h/60)%6;return v-v*s*Math.max(0,Math.min(k,4-k,1))};return rgb2hex([f(5)*255,f(3)*255,f(1)*255])};
+const hex2hsv=hx=>{const[r,g,b]=hex2rgb(hx).map(x=>x/255),mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let h=0;if(d){h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h*=60;if(h<0)h+=360}return[h,mx?d/mx:0,mx]};
+const normHex=v=>{v=String(v).trim().replace(/^#/,'');if(/^[0-9a-f]{3}$/i.test(v))v=v.replace(/./g,'$&$&');return/^[0-9a-f]{6}$/i.test(v)?'#'+v.toLowerCase():null};
+const isHex=h=>/^#[0-9a-f]{6}$/i.test(h);
+const autoKey=kb=>lum(kb)<.55?mix(kb,'#ffffff',.12):'#ffffff';
+const autoKey2=kb=>mix(kb,'#000000',lum(kb)<.55?.25:.15);
+const readable=c=>lum(c)<.55?'#f2f3f5':'#111418';
+/* يكمّل الثيم المخصّص بالألوان المشتقّة (اللوحة، الخط، اللون المضغوط...) */
+function fillTheme(c){
+  const dark=lum(c.kb)<.55;
+  return{id:c.id||'c'+Date.now(),name:c.name,kb:c.kb,key:c.key,key2:c.key2,
+    act:lum(c.key)<.55?mix(c.key,'#ffffff',.2):mix(c.key,'#000000',.1),
+    kt:c.kt,ac:c.ac,at:lum(c.ac)>.6?'#111418':'#ffffff',
+    bg:dark?mix(c.kb,'#000000',.35):mix(c.kb,'#ffffff',.5),panel:dark?mix(c.kb,'#ffffff',.05):'#ffffff',
+    line:dark?mix(c.kb,'#ffffff',.1):mix(c.kb,'#000000',.12),muted:mix(c.kt,c.kb,.45),
+    rd:c.rd==null?8:c.rd,gr:c.gr?1:0,bgr:c.bgr?1:0,sh:c.sh===0?0:1,br:c.br?1:0};
 }
-const ROWS=['ضصثقفغع','شسيبلات','ذءرىةو'];
-function kbPrev(t){
-  return `<span class="kp" style="background:${t.kb};--k:${t.key};--kt:${t.kt};--a:${t.ac};--at:${t.at}">`+
+const gradKey=c=>lum(c)<.55?`linear-gradient(180deg,${mix(c,'#ffffff',.14)},${c})`:`linear-gradient(180deg,${c},${mix(c,'#000000',.12)})`;
+/* ألوان العرض الفعلية (تدرّج/ظل/إطار) — نفس المنطق موجود في keyboard.html */
+function tstyle(t){
+  const hx=isHex(t.key)&&isHex(t.key2||t.key)&&isHex(t.kb);
+  const ring=t.br&&hx?`inset 0 0 0 1px ${mix(t.key,t.kt,.28)}`:'',drop=t.sh===0?'':'0 1px 0 rgba(0,0,0,.5)';
+  return{
+    kk:t.gr&&hx?gradKey(t.key):t.key,
+    k2:t.gr&&hx?gradKey(t.key2||t.key):(t.key2||t.key),
+    bg:t.bgr&&hx?`linear-gradient(160deg,${mix(t.kb,'#ffffff',.12)},${mix(t.kb,'#000000',.3)})`:t.kb,
+    sh:[ring,drop].filter(Boolean).join(',')||'none'};
+}
+const ROWS=['ضصثقفغع','شسيبلاتن','ذءرىةو'];
+const BIG=['ضصثقفغعهخحج','شسيبلاتنمكط'],BIG3='ذءؤرىةوزظد';
+function kbPrev(t,big){
+  const s2=tstyle(t),r=t.rd==null?8:t.rd,at=t.at||(lum(t.ac)>.6?'#111418':'#ffffff');
+  const st=`background:${s2.bg};--k:${s2.kk};--k2:${s2.k2};--kt:${t.kt};--a:${t.ac};--at:${at};--r:${(r*(big?.75:.38)).toFixed(1)}px;--sh:${s2.sh}`;
+  if(!big)return `<span class="kp" style="${st}">`+
    ROWS.map(r=>`<i>${[...r].map(c=>`<b>${c}</b>`).join('')}</i>`).join('')+
    '<i class="bt"><b class="en">↵</b><b class="sp"></b><b class="n">123</b></i></span>';
+  return `<span class="kp big" style="${st}">`+
+   `<i class="nr">${[...'1234567890'].map(c=>`<b>${c}</b>`).join('')}</i>`+
+   BIG.map(r=>`<i>${[...r].map(c=>`<b>${c}</b>`).join('')}</i>`).join('')+
+   `<i>${[...BIG3].map(c=>`<b>${c}</b>`).join('')}<b class="bk">⌫</b></i>`+
+   '<i class="bt"><b class="f">?123</b><b class="f">،</b><b class="f">☺</b><b class="sp"><span>العربية</span></b><b class="f">.</b><b class="en">↵</b></i></span>';
 }
 function tcard(t,extra){const on=D.theme===t.id;
   return `<button class="tcard ${on?'on':''}" data-t="${t.id}">${kbPrev(t)}<span class="tn">${esc(t.name)}</span>${on?'<span class="ck">✓</span>':''}${extra||''}</button>`}
@@ -417,18 +477,20 @@ function renderThemes(){
   }else if(thTab==='star'){
     const l=THEMES.filter(t=>t.star&&hit(t));if(l.length)h+=`<div class="tsec">ثيمات مميّزة بتأثيرات وألوان خاصة</div>`+grid(l);
   }else{
-    h+=`<div class="card pad" style="margin-top:12px"><div style="font-size:13px;color:var(--muted);line-height:1.8;margin-bottom:12px">صمّم ثيماً بألوانك، ويُحفظ هنا ويُطبَّق على لوحة المفاتيح فقط.</div><button class="btn" id="newTheme">＋ ثيم جديد بألوانك</button></div>`;
+    h+=`<div class="card pad" style="margin-top:12px"><div style="font-size:13px;color:var(--muted);line-height:1.8;margin-bottom:12px">صمّم ثيمك بألوانك وشكل أزرارك، ويُحفظ هنا ويُطبَّق على لوحة المفاتيح.</div><button class="btn" id="newTheme">＋ ثيم جديد بألوانك</button></div>`;
     const l=(D.customThemes||[]).filter(hit);
-    if(l.length)h+=`<div class="tsec">ثيماتي</div><div class="card"><div class="themes3">${l.map(t=>tcard(t,'<span class="del" data-d="'+t.id+'">✕</span>')).join('')}</div></div>`;
+    if(l.length)h+=`<div class="tsec">ثيماتي</div><div class="card"><div class="themes3">${l.map(t=>tcard(t,'<span class="ed" data-e="'+t.id+'">✎</span><span class="del" data-d="'+t.id+'">✕</span>')).join('')}</div></div>`;
   }
   if(!h)h='<div class="empty" style="padding:30px 0">لا توجد ثيمات مطابقة</div>';
   B.innerHTML=h;
   B.querySelectorAll('.tcard').forEach(b=>b.onclick=e=>{
+    const ed=e.target.closest('.ed');
+    if(ed){e.stopPropagation();editTheme(ed.dataset.e);return}
     const d=e.target.closest('.del');
     if(d){e.stopPropagation();if(!d.classList.contains('arm')){d.classList.add('arm');d.textContent='حذف؟';setTimeout(()=>{d.classList.remove('arm');d.textContent='✕'},2500)}
       else{set('customThemes',(D.customThemes||[]).filter(x=>x.id!==d.dataset.d));if(D.theme===d.dataset.d)set('theme','tolqar');renderThemes();renderCustomIfOpen()}return}
     set('theme',b.dataset.t);toast('تم تطبيق الثيم على الكيبورد');renderThemes();renderCustomIfOpen()});
-  const nt=$('#newTheme');if(nt)nt.onclick=()=>openPage('newtheme');
+  const nt=$('#newTheme');if(nt)nt.onclick=()=>{ct=freshCt();pk='kb';PAGES.newtheme.title='ثيم جديد';openPage('newtheme')};
 }
 function renderCustomIfOpen(){if($('#chTheme'))renderCustom()}
 $('#tq').oninput=e=>{thQ=e.target.value;renderThemes()};
@@ -497,7 +559,7 @@ function openPage(id){
   $('#sub').classList.add('show');$('#subBody').scrollTop=0;
   const B=$('#subBody');bindGeneric(B);accordion(B);P.bind&&P.bind(B);
 }
-function closePage(){if(!subOpen)return false;subOpen=null;$('#sub').classList.remove('show');return true}
+function closePage(){if(!subOpen)return false;subOpen=null;$('#sub').classList.remove('show');$('#subBody').classList.remove('nt');return true}
 $('#subBack').onclick=closePage;
 const rerender=()=>{const y=$('#subBody').scrollTop;const id=subOpen;if(!id)return;const B=$('#subBody');B.innerHTML='<div>'+PAGES[id].render()+'</div>';bindGeneric(B);accordion(B);PAGES[id].bind&&PAGES[id].bind(B);B.scrollTop=y};
 
@@ -762,25 +824,83 @@ function imported(text){
 
 /* ---------- الرجوع ودورة الحياة ---------- */
 /* صفحة: ثيم جديد بألوانك */
-const PAL_KB=['#101216','#0d1117','#1a0709','#14110a','#1a0a14','#06130c','#07131f','#110a1f','#2b130b','#1e1f22','#eaf7f1','#d3d7dd'];
-const PAL_AC=['#ff9f0a','#2fbf8f','#3aa0ff','#a66bff','#ff4d5e','#ff6bb5','#f5c542','#25d366','#4de1c1','#ff7a2f','#c4c9d4','#ffffff'];
-let ct={name:'',kb:PAL_KB[0],ac:PAL_AC[0]};
-const pal=(arr,key)=>`<div class="pal" data-pal="${key}">${arr.map(c=>`<button data-c="${c}" class="${ct[key]===c?'on':''}" style="background:${c}"></button>`).join('')}</div>`;
-PAGES.newtheme={title:'ثيم جديد بألوانك',
- render(){const t=buildTheme(ct.name||'ثيمي',ct.kb,ct.ac);
-  return `<div class="card pad" style="margin-top:14px" id="ntPrev">${kbPrev(t)}</div>
-  <h2>لون الكيبورد</h2><div class="card pad">${pal(PAL_KB,'kb')}</div>
-  <h2>لون التمييز</h2><div class="card pad">${pal(PAL_AC,'ac')}</div>
-  <h2>الاسم</h2><div class="card pad"><input type="text" id="ntName" maxlength="20" placeholder="مثال: ثيمي الأزرق" value="${esc(ct.name)}"></div>
-  <button class="btn" id="ntSave" style="margin-top:6px">حفظ وتطبيق على الكيبورد</button>`},
+/* ---------- محرّر الثيم ---------- */
+const CH=[['kb','الخلفية'],['key','الأزرار'],['key2','أزرار خاصة'],['kt','لون الحروف'],['ac','زر الإدخال']];
+const PAL=['#000000','#1e1f22','#3a3d44','#8d93a0','#d3d7dd','#ffffff','#ff4d5e','#ff7a2f','#ff9f0a','#f5c542','#25d366','#2fbf8f','#3aa0ff','#6b7bff','#a66bff','#ff6bb5'];
+let ct,pk='kb',hsv=[0,0,0];
+function freshCt(){const b=THEMES.find(t=>t.id==='tolqar');return{id:null,name:'',kb:b.kb,key:b.key,key2:autoKey2(b.kb),kt:b.kt,ac:b.ac,rd:8,gr:0,bgr:0,sh:1,br:0,man:{}}}
+function fromTheme(t){return{id:t.id,name:t.name,kb:t.kb,key:t.key,key2:t.key2||autoKey2(t.kb),kt:t.kt,ac:t.ac,rd:t.rd==null?8:t.rd,gr:t.gr|0,bgr:t.bgr|0,sh:t.sh===0?0:1,br:t.br|0,man:{key:1,key2:1,kt:1}}}
+function editTheme(id){const t=(D.customThemes||[]).find(x=>x.id===id);if(!t)return;ct=fromTheme(t);pk='kb';PAGES.newtheme.title='تعديل الثيم';openPage('newtheme')}
+ct=freshCt();
+PAGES.newtheme={title:'ثيم جديد',
+ render(){
+  const bases=THEMES.filter(t=>isHex(t.kb)&&isHex(t.key));
+  return `<div class="pvw" id="ntPrev"></div>
+  <div class="seg full" id="ntTabs"><button data-p="c" class="on">الألوان</button><button data-p="s">الشكل</button><button data-p="b">ابدأ من ثيم</button></div>
+  <div data-pn="c"><div class="card pad" style="margin-top:12px">
+    <div class="chs" id="ntCh"></div>
+    <div class="sv" id="ntSV"><i></i></div>
+    <input type="range" class="hue" id="ntHue" min="0" max="360" step="1">
+    <div class="hx"><span class="hs" id="ntHS"></span><input type="text" id="ntHex" maxlength="7" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+    <div class="pal2" id="ntPal">${PAL.map(c=>`<button data-c="${c}" style="background:${c}"></button>`).join('')}</div>
+  </div></div>
+  <div data-pn="s" hidden><div class="card" style="margin-top:12px">
+    <div class="row"><span>استدارة الأزرار</span><span style="display:flex;align-items:center;gap:8px"><input type="range" id="ntRd" min="0" max="18" step="1"><span class="val" id="ntRdv"></span></span></div>
+    <div class="row"><span>تدرّج لون الأزرار</span><input type="checkbox" id="ntGr"></div>
+    <div class="row"><span>تدرّج الخلفية</span><input type="checkbox" id="ntBgr"></div>
+    <div class="row"><span>ظل الأزرار</span><input type="checkbox" id="ntSh"></div>
+    <div class="row"><span>إطار الأزرار</span><input type="checkbox" id="ntBr"></div>
+  </div></div>
+  <div data-pn="b" hidden><div class="hint2" style="margin-top:12px">اختر ثيماً كنقطة بداية، وبعدها عدّل ألوانه كما تحب.</div>
+    <div class="card"><div class="themes3 tbase">${bases.map(t=>`<button class="tcard" data-b="${t.id}">${kbPrev(t)}<span class="tn">${esc(t.name)}</span></button>`).join('')}</div></div></div>
+  <div class="sbar"><input type="text" id="ntName" maxlength="20" placeholder="اسم الثيم (مثال: ثيمي الأزرق)" value="${esc(ct.name)}"><button class="btn" id="ntSave">${ct.id?'حفظ التعديل':'حفظ وتطبيق'}</button></div>`},
  bind(B){
-  const upd=()=>{const t=buildTheme(ct.name||'ثيمي',ct.kb,ct.ac);$('#ntPrev').innerHTML=kbPrev(t)};
-  B.querySelectorAll('.pal').forEach(p=>p.querySelectorAll('button').forEach(b=>b.onclick=()=>{ct[p.dataset.pal]=b.dataset.c;p.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));upd()}));
-  $('#ntName').oninput=e=>{ct.name=e.target.value;upd()};
-  $('#ntSave').onclick=()=>{const list=D.customThemes||[];if(list.length>=12){toast('وصلت للحد الأقصى ١٢ ثيماً');return}
-   const t=buildTheme((ct.name||'ثيمي').trim().slice(0,20),ct.kb,ct.ac);
-   set('customThemes',[...list,t]);set('theme',t.id);ct={name:'',kb:PAL_KB[0],ac:PAL_AC[0]};
-   closePage();thTab='mine';document.querySelectorAll('#thTabs button').forEach(x=>x.classList.toggle('on',x.dataset.f==='mine'));renderThemes();toast('تم حفظ الثيم وتطبيقه')}}};
+  B.classList.add('nt');
+  const q=s=>B.querySelector(s);
+  const draw=()=>{q('#ntPrev').innerHTML=kbPrev(fillTheme(ct),true)};
+  const chips=()=>{q('#ntCh').innerHTML=CH.map(([k,l])=>`<button class="ch ${pk===k?'on':''}" data-ch="${k}"><i style="background:${ct[k]}"></i>${l}</button>`).join('');
+    q('#ntCh').querySelectorAll('.ch').forEach(b=>b.onclick=()=>{pk=b.dataset.ch;hsv=hex2hsv(ct[pk]);chips();picker()})};
+  const picker=(skipHex)=>{
+    const c=ct[pk];q('#ntSV').style.backgroundColor=hsv2hex(hsv[0],1,1);
+    const th=q('#ntSV i');th.style.left=hsv[1]*100+'%';th.style.top=(1-hsv[2])*100+'%';
+    q('#ntHue').value=hsv[0];q('#ntHS').style.background=c;
+    if(!skipHex)q('#ntHex').value=c.toUpperCase();
+    q('#ntPal').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.c===c))};
+  /* تغيير لون القناة الحالية + اشتقاق الباقي ما لم يعدّله المستخدم بنفسه */
+  const setColor=(hex,skipHex)=>{
+    ct[pk]=hex;
+    if(pk==='kb'){if(!ct.man.key)ct.key=autoKey(hex);if(!ct.man.key2)ct.key2=autoKey2(hex)}
+    else if(pk==='key'||pk==='key2'||pk==='kt')ct.man[pk]=1;
+    if(!ct.man.kt&&(pk==='kb'||pk==='key'))ct.kt=readable(ct.key);
+    draw();chips();picker(skipHex)};
+  const fromHsv=()=>setColor(hsv2hex(hsv[0],hsv[1],hsv[2]));
+  const sv=q('#ntSV'),moveSV=e=>{const r=sv.getBoundingClientRect();hsv[1]=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width));hsv[2]=1-Math.min(1,Math.max(0,(e.clientY-r.top)/r.height));fromHsv()};
+  sv.onpointerdown=e=>{sv.setPointerCapture(e.pointerId);sv._d=1;moveSV(e)};
+  sv.onpointermove=e=>{if(sv._d)moveSV(e)};
+  sv.onpointerup=sv.onpointercancel=()=>{sv._d=0};
+  q('#ntHue').oninput=e=>{hsv[0]=+e.target.value;fromHsv()};
+  q('#ntHex').oninput=e=>{const h=normHex(e.target.value);if(h){hsv=hex2hsv(h);setColor(h,true)}};
+  q('#ntPal').querySelectorAll('button').forEach(b=>b.onclick=()=>{hsv=hex2hsv(b.dataset.c);setColor(b.dataset.c)});
+  /* الشكل */
+  const rd=q('#ntRd');rd.value=ct.rd;q('#ntRdv').textContent=ct.rd;
+  rd.oninput=()=>{ct.rd=+rd.value;q('#ntRdv').textContent=ct.rd;draw()};
+  [['ntGr','gr'],['ntBgr','bgr'],['ntSh','sh'],['ntBr','br']].forEach(([id,k])=>{const i=q('#'+id);i.checked=!!ct[k];i.onchange=()=>{ct[k]=i.checked?1:0;draw()}});
+  /* التبويبات */
+  const tabs=q('#ntTabs');tabs.querySelectorAll('button').forEach(b=>b.onclick=()=>{tabs.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));B.querySelectorAll('[data-pn]').forEach(p=>p.hidden=p.dataset.pn!==b.dataset.p)});
+  /* ابدأ من ثيم */
+  B.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const t=THEMES.find(x=>x.id===b.dataset.b);if(!t)return;
+    Object.assign(ct,{kb:t.kb,key:t.key,key2:autoKey2(t.kb),kt:t.kt,ac:t.ac,man:{key:1,key2:1,kt:1}});
+    hsv=hex2hsv(ct[pk]);draw();chips();picker();tabs.querySelector('[data-p="c"]').click();$('#subBody').scrollTop=0});
+  /* الاسم والحفظ */
+  q('#ntName').oninput=e=>{ct.name=e.target.value};
+  q('#ntSave').onclick=()=>{const list=D.customThemes||[];
+   const t=fillTheme({...ct,name:(ct.name||'ثيمي').trim().slice(0,20)});
+   if(ct.id)set('customThemes',list.map(x=>x.id===ct.id?t:x));
+   else{if(list.length>=12){toast('وصلت للحد الأقصى ١٢ ثيماً');return}set('customThemes',[...list,t])}
+   set('theme',t.id);ct=freshCt();
+   closePage();thTab='mine';document.querySelectorAll('#thTabs button').forEach(x=>x.classList.toggle('on',x.dataset.f==='mine'));renderThemes();toast('تم حفظ الثيم وتطبيقه')};
+  hsv=hex2hsv(ct[pk]);draw();chips();picker();
+ }};
 
 window.app={refresh,exported,imported,back:()=>{if(closePage())return true;if(tab!=='home'){go('home');return true}return false}};
 applyTheme();renderCustom();renderThemes();renderMore();refresh();

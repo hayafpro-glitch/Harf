@@ -38,12 +38,12 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0}
-body{background:var(--kb);color:var(--text);font-family:'IBM Plex Sans Arabic',system-ui,'Noto Sans Arabic','Roboto',sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+body{background:var(--kbBg,var(--kb));color:var(--text);font-family:'IBM Plex Sans Arabic',system-ui,'Noto Sans Arabic','Roboto',sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 body.dev{background:var(--bg);display:flex;flex-direction:column;justify-content:flex-end;min-height:100vh;max-width:560px;margin:0 auto}
 #devta{margin:16px;min-height:140px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:12px;font:inherit;font-size:18px;outline:none;user-select:text;-webkit-user-select:text}
 
-.kbd{background:var(--kb);padding:4px 4px 8px;width:calc(var(--kw,100)*1%);margin-left:var(--ml,auto);margin-right:var(--mr,auto)}
-body:not(.dev){background:var(--kb)}
+.kbd{background:var(--kbBg,var(--kb));padding:4px 4px 8px;width:calc(var(--kw,100)*1%);margin-left:var(--ml,auto);margin-right:var(--mr,auto)}
+body:not(.dev){background:var(--kbBg,var(--kb))}
 .key{transition:transform .08s}
 .kbd[data-fx="pop"] .key.active{transform:scale(.92)}
 .kbd[data-fx="glow"] .key.active{box-shadow:0 0 14px var(--accent)}
@@ -118,9 +118,9 @@ select{background:var(--key);color:var(--text);border:0;border-radius:8px;paddin
 .row{display:flex;gap:5px;margin:0 0 9px;padding:0 2px}
 .row:last-child{margin-bottom:0}
 .row.inset{padding:0 5.2%}
-.key{flex:1 1 0;min-width:0;height:var(--kh);border-radius:8px;background:var(--key);color:var(--keyText);display:grid;place-items:center;font-size:21px;box-shadow:var(--shadow);position:relative;border:0;font-family:inherit;padding:0;touch-action:none}
+.key{flex:1 1 0;min-width:0;height:var(--kh);border-radius:var(--kr,8px);background:var(--keyBg,var(--key));color:var(--keyText);display:grid;place-items:center;font-size:21px;box-shadow:var(--shadow);position:relative;border:0;font-family:inherit;padding:0;touch-action:none}
 .key .lb{pointer-events:none;line-height:1}
-.key.fn{background:var(--key2);font-size:15px}
+.key.fn{background:var(--key2Bg,var(--key2));font-size:15px}
 .key.w15{flex-grow:1.45}
 .key.w08{flex-grow:.85}
 #trail{position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:45}
@@ -612,8 +612,19 @@ function render(){
   const root=document.documentElement;
   const CP={kb:'--kb',key:'--key',key2:'--key2',act:'--keyActive',kt:'--keyText',ac:'--accent',at:'--accentText',bg:'--bg',panel:'--panel',line:'--line',muted:'--muted'};
   const ct=(S.theme&&/^c\d+$/.test(S.theme))?(S.customThemes||[]).find(t=>t.id===S.theme):null;
-  if(ct){root.dataset.theme='custom';Object.keys(CP).forEach(f=>root.style.setProperty(CP[f],ct[f]));root.style.setProperty('--text',ct.kt)}
-  else{Object.values(CP).concat(['--text']).forEach(p=>root.style.removeProperty(p));root.dataset.theme=S.theme}
+  const XP=['--keyBg','--key2Bg','--kbBg','--kr','--shadow'];
+  if(ct){root.dataset.theme='custom';Object.keys(CP).forEach(f=>root.style.setProperty(CP[f],ct[f]));root.style.setProperty('--text',ct.kt);
+    /* شكل الثيم المخصّص: استدارة، تدرّج، ظل، إطار */
+    const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),mx=(a,b,t)=>{const A=hx(a),B=hx(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')},
+      lm=h=>{const[r,g,b]=hx(h);return(.299*r+.587*g+.114*b)/255},
+      gk=c=>lm(c)<.55?`linear-gradient(180deg,${mx(c,'#ffffff',.14)},${c})`:`linear-gradient(180deg,${c},${mx(c,'#000000',.12)})`,
+      ring=ct.br?`inset 0 0 0 1px ${mx(ct.key,ct.kt,.28)}`:'',drop=ct.sh===0?'':'0 1px 0 rgba(0,0,0,.5)';
+    const sp=(k,v)=>root.style.setProperty(k,v);
+    sp('--kr',(ct.rd==null?8:ct.rd)+'px');
+    sp('--keyBg',ct.gr?gk(ct.key):ct.key);sp('--key2Bg',ct.gr?gk(ct.key2):ct.key2);
+    sp('--kbBg',ct.bgr?`linear-gradient(160deg,${mx(ct.kb,'#ffffff',.12)},${mx(ct.kb,'#000000',.3)})`:ct.kb);
+    sp('--shadow',[ring,drop].filter(Boolean).join(',')||'none')}
+  else{Object.values(CP).concat(['--text'],XP).forEach(p=>root.style.removeProperty(p));root.dataset.theme=S.theme}
   root.style.setProperty('--kh',S.kh+'px');
   keysEl.innerHTML='';
   const dir=S.lang==='ar'?'rtl':'ltr';
