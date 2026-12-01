@@ -26,6 +26,7 @@ class MainActivity : Activity() {
 
     private lateinit var web: WebView
     private var pendingBackup = ""
+    private var previewOverlay: TranslateOverlay? = null
     private val REQ_EXPORT = 71
     private val REQ_IMPORT = 72
     private val REQ_IMAGE = 73
@@ -143,6 +144,8 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        try { previewOverlay?.destroy() } catch (e: Exception) { }
+        previewOverlay = null
         web.destroy()
         super.onDestroy()
     }
@@ -285,6 +288,19 @@ class MainActivity : Activity() {
                     } catch (e2: Exception) { }
                 }
             }
+        }
+
+        /** يعرض الزر العائم الحقيقي فوق الشاشة الآن، بإعداداتك (الجانب والارتفاع والحجم)، للتجربة. */
+        @JavascriptInterface
+        fun previewBubble(): Boolean {
+            if (!TranslateOverlay.canDraw(this@MainActivity)) return false
+            runOnUiThread {
+                try {
+                    val ov = previewOverlay ?: TranslateOverlay(this@MainActivity) { false }.also { previewOverlay = it }
+                    ov.showBubble("Hello! Can you give me a warranty on this phone?")
+                } catch (e: Exception) { }
+            }
+            return true
         }
 
         @JavascriptInterface
