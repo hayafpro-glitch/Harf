@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.Intent
 import android.graphics.Color
 import android.inputmethodservice.InputMethodService
 import android.media.AudioManager
@@ -35,6 +36,7 @@ import kotlin.math.abs
 class HarfIME : InputMethodService() {
 
     private var webView: WebView? = null
+    @Volatile private var voiceSpace = true
     private var container: FrameLayout? = null
     private var pageReady = false
     private val main = Handler(Looper.getMainLooper())
@@ -92,9 +94,24 @@ class HarfIME : InputMethodService() {
 
     override fun onEvaluateFullscreenMode(): Boolean = false
 
+    /** يُدرج نص الإملاء الصوتي المنتظر عند عودة الحقل للتركيز. */
+    private fun flushVoice() {
+        val t = VoiceBus.take() ?: return
+        val ic = currentInputConnection
+        if (ic == null) { VoiceBus.put(t); return }
+        ic.commitText(if (voiceSpace) "$t " else t, 1)
+        if (pageReady) js("harf.refresh()")
+    }
+
+    override fun onStartInput(attribute: EditorInfo?, restarting: Boolean) {
+        super.onStartInput(attribute, restarting)
+        main.postDelayed({ flushVoice() }, 250)
+    }
+
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
         if (pageReady) js("harf.start(${editorJson()})")
+        main.postDelayed({ flushVoice() }, 300)
     }
 
     override fun onFinishInputView(finishingInput: Boolean) {
@@ -156,7 +173,8 @@ class HarfIME : InputMethodService() {
             EditorInfo.IME_ACTION_DONE -> "done"
             else -> "enter"
         }
-        return JSONObject().put("kind", kind).put("enter", enter).toString()
+        val noPers = ei.imeOptions and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING != 0
+        return JSONObject().put("kind", kind).put("enter", enter).put("noPers", noPers).toString()
     }
 
     private fun lastGraphemeLength(text: String): Int {
@@ -207,6 +225,25 @@ class HarfIME : InputMethodService() {
             cm.setPrimaryClip(ClipData.newPlainText("hayaf", s))
             true
         } catch (e: Exception) { false }
+
+        @JavascriptInterface
+        fun clipSensitive(): Boolean = try {
+            val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+            cm.primaryClipDescription?.extras?.getBoolean("android.content.extra.IS_SENSITIVE", false) ?: false
+        } catch (e: Exception) { false }
+
+        @JavascriptInterface
+        fun voice(lang: String, space: Boolean) {
+            voiceSpace = space
+            main.post {
+                try {
+                    val i = Intent(this@HarfIME, VoiceActivity::class.java)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        .putExtra("lang", lang)
+                    startActivity(i)
+                } catch (e: Exception) { }
+            }
+        }
 
         @JavascriptInterface
         fun before(n: Int): String = ic?.getTextBeforeCursor(n, 0)?.toString() ?: ""

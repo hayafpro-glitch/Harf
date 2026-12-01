@@ -2,10 +2,13 @@ package com.harf.keyboard
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.view.View
@@ -14,16 +17,57 @@ import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import org.json.JSONObject
+import java.io.ByteArrayOutputStream
 
 /** تطبيق حرف: الرئيسية، الإعدادات، المطور (الواجهة في assets/app.html). */
 class MainActivity : Activity() {
 
     private lateinit var web: WebView
+    private var pendingBackup = ""
+    private val REQ_EXPORT = 71
+    private val REQ_IMPORT = 72
+
+    private fun jsq(s: String): String =
+        JSONObject.quote(s).replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        val uri = data?.data
+        if (requestCode == REQ_EXPORT) {
+            var ok = false
+            if (resultCode == RESULT_OK && uri != null) {
+                try {
+                    contentResolver.openOutputStream(uri, "wt")?.use { it.write(pendingBackup.toByteArray(Charsets.UTF_8)) }
+                    ok = true
+                } catch (e: Exception) { }
+            }
+            pendingBackup = ""
+            web.evaluateJavascript("window.app && app.exported($ok)", null)
+        } else if (requestCode == REQ_IMPORT) {
+            if (resultCode != RESULT_OK || uri == null) return
+            try {
+                val buf = ByteArrayOutputStream()
+                contentResolver.openInputStream(uri)?.use { ins ->
+                    val b = ByteArray(8192)
+                    while (true) {
+                        val n = ins.read(b)
+                        if (n < 0) break
+                        buf.write(b, 0, n)
+                        if (buf.size() > 1_000_000) throw Exception("big")
+                    }
+                }
+                web.evaluateJavascript("window.app && app.imported(${jsq(buf.toString("UTF-8"))})", null)
+            } catch (e: Exception) {
+                web.evaluateJavascript("window.app && app.imported(null)", null)
+            }
+        }
+    }
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val bg = Color.parseColor("#0D1117")
+        val bg = Color.parseColor("#0A0B0F")
         window.statusBarColor = bg
         window.navigationBarColor = bg
 
@@ -99,6 +143,90 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun saveSettings(json: String) = Prefs.merge(this@MainActivity, json)
+
+        @JavascriptInterface
+        fun share(text: String) {
+            runOnUiThread {
+                try {
+                    val i = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(Intent.EXTRA_TEXT, text)
+                    }
+                    startActivity(Intent.createChooser(i, null))
+                } catch (e: Exception) { }
+            }
+        }
+
+        @JavascriptInterface
+        fun mail(to: String, subject: String, body: String) {
+            runOnUiThread {
+                try {
+                    val i = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:")).apply {
+                        putExtra(Intent.EXTRA_EMAIL, arrayOf(to))
+                        putExtra(Intent.EXTRA_SUBJECT, subject)
+                        putExtra(Intent.EXTRA_TEXT, body)
+                    }
+                    startActivity(i)
+                } catch (e: Exception) { }
+            }
+        }
+
+        @JavascriptInterface
+        fun copy(text: String): Boolean = try {
+            (getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager)
+                .setPrimaryClip(ClipData.newPlainText("hayaf", text))
+            true
+        } catch (e: Exception) { false }
+
+        @JavascriptInterface
+        fun deviceInfo(): String = JSONObject()
+            .put("android", Build.VERSION.RELEASE ?: "")
+            .put("sdk", Build.VERSION.SDK_INT)
+            .put("model", Build.MODEL ?: "")
+            .put("brand", Build.MANUFACTURER ?: "")
+            .toString()
+
+        @JavascriptInterface
+        fun voiceAvailable(): Boolean = try {
+            packageManager.queryIntentActivities(
+                Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH), 0
+            ).isNotEmpty()
+        } catch (e: Exception) { false }
+
+        @JavascriptInterface
+        fun exportBackup(json: String, name: String) {
+            pendingBackup = json
+            runOnUiThread {
+                try {
+                    val i = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+                        addCategory(Intent.CATEGORY_OPENABLE)
+                        type = "application/json"
+                        putExtra(Intent.EXTRA_TITLE, name)
+                    }
+                    @Suppress("DEPRECATION")
+                    startActivityForResult(i, REQ_EXPORT)
+                } catch (e: Exception) {
+                    web.evaluateJavascript("window.app && app.exported(false)", null)
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun importBackup() {
+            runOnUiThread {
+                try {
+                    val i = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                        addCategory(Intent.CATEGORY_OPENABLE)
+                        type = "*/*"
+                        putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("application/json", "text/plain", "application/octet-stream"))
+                    }
+                    @Suppress("DEPRECATION")
+                    startActivityForResult(i, REQ_IMPORT)
+                } catch (e: Exception) {
+                    web.evaluateJavascript("window.app && app.imported(null)", null)
+                }
+            }
+        }
 
         @JavascriptInterface
         fun openUrl(url: String) {

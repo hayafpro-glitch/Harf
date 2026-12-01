@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-theme="dark">
+<html lang="ar" dir="rtl" data-theme="tolqar">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -8,96 +8,155 @@
 @font-face{font-family:'IBM Plex Sans Arabic';font-weight:400;src:url('fonts/IBMPlexSansArabic-Regular.ttf') format('truetype');font-display:swap}
 @font-face{font-family:'IBM Plex Sans Arabic';font-weight:500;src:url('fonts/IBMPlexSansArabic-Medium.ttf') format('truetype');font-display:swap}
 @font-face{font-family:'IBM Plex Sans Arabic';font-weight:700;src:url('fonts/IBMPlexSansArabic-Bold.ttf') format('truetype');font-display:swap}
-:root{--bg:#0d1117;--panel:#161b22;--key:#2d343e;--key2:#222831;--text:#e8ecf1;--muted:#8a94a3;--line:#2a313b;--accent:#2fbf8f;--accentText:#03130d}
-:root[data-theme="light"]{--bg:#eef1f5;--panel:#ffffff;--key:#e3e7ec;--key2:#d3d8df;--text:#111418;--muted:#5d6673;--line:#d0d5dc;--accent:#0f9d6e;--accentText:#ffffff}
+:root{--bg:#0a0b0f;--panel:#14161b;--key:#23262d;--key2:#1c1f25;--text:#f2f3f5;--muted:#8d93a0;--line:#23262d;--accent:#ff9f0a;--accentText:#1a0f00;--danger:#ff5a4f}
+:root[data-theme="dark"]{--bg:#0d1117;--panel:#161b22;--key:#2d343e;--key2:#222831;--text:#e8ecf1;--muted:#8a94a3;--line:#2a313b;--accent:#2fbf8f;--accentText:#03130d}
+:root[data-theme="light"]{--bg:#eef1f5;--panel:#ffffff;--key:#e3e7ec;--key2:#d3d8df;--text:#111418;--muted:#5d6673;--line:#d0d5dc;--accent:#d97f00;--accentText:#ffffff}
 :root[data-theme="desert"]{--bg:#17110a;--panel:#211a10;--key:#3d301e;--key2:#2f2416;--text:#f3e7d3;--muted:#b39d7c;--line:#3d3020;--accent:#d9a441;--accentText:#1a1206}
 :root[data-theme="emerald"]{--bg:#06130c;--panel:#0b2415;--key:#17562e;--key2:#114525;--text:#e6fff0;--muted:#8fcfa5;--line:#14502a;--accent:#25d366;--accentText:#02170a}
 :root[data-theme="violet"]{--bg:#110a1f;--panel:#1a1030;--key:#34205e;--key2:#2a1a4b;--text:#efe6ff;--muted:#a995cf;--line:#321f58;--accent:#a66bff;--accentText:#12072a}
 :root[data-theme="ocean"]{--bg:#07131f;--panel:#0c1d2e;--key:#183450;--key2:#12283d;--text:#e3f1ff;--muted:#7ea3c4;--line:#183552;--accent:#3aa0ff;--accentText:#001426}
 :root[data-theme="aurora"]{--bg:#070b1a;--panel:#0d1330;--key:#1d2750;--key2:#151d42;--text:#eef3ff;--muted:#9fb0d6;--line:#232e5c;--accent:#4de1c1;--accentText:#02201a}
 :root[data-theme="neon"]{--bg:#07070d;--panel:#0e0e18;--key:#15151f;--key2:#101018;--text:#f0f0ff;--muted:#9a9ac0;--line:#26263a;--accent:#ff3df0;--accentText:#16001a}
-
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}
 body{background:var(--bg);color:var(--text);font-family:'IBM Plex Sans Arabic',system-ui,'Noto Sans Arabic','Roboto',sans-serif;overflow:hidden}
-#scroll{height:100%;overflow-y:auto;padding:18px 16px 110px;-webkit-overflow-scrolling:touch}
-.page{display:none;max-width:560px;margin:0 auto}
-.page.show{display:block}
-h1{font-size:30px;margin:6px 4px 18px;font-weight:800}
-h2{font-size:13px;color:var(--muted);margin:22px 8px 8px;font-weight:600}
-
-.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:6px 16px;margin-bottom:12px}
-.card.pad{padding:16px}
+#scroll{height:100%;overflow-y:auto;padding:18px 16px 96px;-webkit-overflow-scrolling:touch}
+.page{display:none;max-width:560px;margin:0 auto}.page.show{display:block}
+h1{font-size:28px;margin:6px 4px 16px;font-weight:700}
+h2{font-size:13px;color:var(--muted);margin:22px 8px 8px;font-weight:500}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:4px 16px;margin-bottom:12px}
+.card.pad{padding:16px}.card.flat{padding:0;overflow:hidden}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--line);font-size:15px}
 .row:last-child{border-bottom:0}
-.row small{display:block;color:var(--muted);font-size:12px;margin-top:3px;line-height:1.5}
+.row small{display:block;color:var(--muted);font-size:12px;margin-top:3px;line-height:1.6;font-weight:400}
 .row>div:first-child{min-width:0}
-
+.val{color:var(--muted);font-size:13px;min-width:30px;text-align:center}
 .hero{display:flex;align-items:center;gap:14px;padding:6px 4px 18px}
-.logo{width:62px;height:62px;border-radius:18px;background:var(--accent);color:var(--accentText);display:grid;place-items:center;font-size:32px;font-weight:800;flex-shrink:0}
-.hero b{font-size:26px;display:block}
-.hero span{color:var(--muted);font-size:14px}
-
+.logo{width:62px;height:62px;border-radius:18px;background:var(--accent);color:var(--accentText);display:grid;place-items:center;font-size:32px;font-weight:700;flex-shrink:0}
+.hero b{font-size:26px;display:block}.hero span{color:var(--muted);font-size:14px}
 .step{display:flex;align-items:center;gap:12px;padding:10px 0;font-size:15px}
 .dot{width:28px;height:28px;border-radius:50%;background:var(--key2);color:var(--muted);display:grid;place-items:center;font-size:14px;flex-shrink:0}
-.step.done .dot{background:var(--accent);color:var(--accentText)}
-.step.done{color:var(--muted)}
+.step.done .dot{background:var(--accent);color:var(--accentText)}.step.done{color:var(--muted)}
 .state{color:var(--muted);font-size:13px;margin:6px 0 14px;line-height:1.7}
-.btn{width:100%;border:0;background:var(--accent);color:var(--accentText);font:inherit;font-weight:700;font-size:16px;padding:14px;border-radius:14px}
-.btn:active{filter:brightness(1.12)}
-.btn.off{background:var(--key2);color:var(--muted)}
+.btn{width:100%;border:0;background:var(--accent);color:var(--accentText);font:inherit;font-weight:700;font-size:16px;padding:14px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn:active{filter:brightness(1.12)}.btn.off{background:var(--key2);color:var(--muted)}
 .btn.sm{width:auto;font-size:14px;padding:9px 16px;border-radius:12px}
 .btn.ghost{background:var(--key2);color:var(--text)}
-
+.btn.danger{background:var(--key2);color:var(--danger)}.btn.danger.arm{background:var(--danger);color:#fff}
+.btn svg{width:20px;height:20px}
 textarea,input[type=text]{width:100%;background:var(--key2);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:11px 12px;font:inherit;font-size:15px;outline:none}
 textarea{min-height:96px;resize:none}
 input[type=text]:focus,textarea:focus{border-color:var(--accent)}
 .tips{margin:0;padding:0;list-style:none;font-size:13.5px;color:var(--muted);line-height:1.9}
-.tips li{padding:4px 0;display:flex;gap:10px}
-.tips li::before{content:'•';color:var(--accent)}
-
+.tips li{padding:4px 0;display:flex;gap:10px}.tips li::before{content:'•';color:var(--accent)}
 .themes{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:12px 0 14px}
 .th{border:2px solid transparent;background:transparent;color:var(--text);font:inherit;font-size:12px;padding:0;text-align:center}
 .th i{display:block;height:44px;border-radius:12px;margin-bottom:5px}
-.th.on{border-color:var(--accent);border-radius:14px}
-.th.on i{margin:3px 3px 5px}
-
+.th.on{border-color:var(--accent);border-radius:14px}.th.on i{margin:3px 3px 5px}
 .seg{display:flex;background:var(--key2);border-radius:11px;padding:3px;flex-shrink:0}
 .seg button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:13px;padding:6px 12px;border-radius:9px}
 .seg button.on{background:var(--accent);color:var(--accentText);font-weight:700}
-select{background:var(--key2);color:var(--text);border:0;border-radius:10px;padding:8px 10px;font:inherit;font-size:14px}
+select{background:var(--key2);color:var(--text);border:0;border-radius:10px;padding:8px 10px;font:inherit;font-size:14px;max-width:62%}
 input[type=range]{accent-color:var(--accent);width:130px}
-.val{color:var(--muted);font-size:12px;min-width:30px;text-align:center}
 input[type=checkbox]{appearance:none;-webkit-appearance:none;width:46px;height:27px;border-radius:20px;background:var(--key2);position:relative;margin:0;flex-shrink:0;transition:background .2s}
 input[type=checkbox]::after{content:'';position:absolute;top:3px;right:3px;width:21px;height:21px;border-radius:50%;background:#fff;transition:right .2s}
-input[type=checkbox]:checked{background:var(--accent)}
-input[type=checkbox]:checked::after{right:22px}
-
-.sc{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
-.sc b{background:var(--key2);color:var(--accent);padding:4px 10px;border-radius:9px;font-size:14px;flex-shrink:0;max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sc span{flex:1;min-width:0;font-size:14px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sc button{border:0;background:transparent;color:var(--muted);font-size:18px;padding:4px 8px}
-.empty{color:var(--muted);font-size:13px;padding:14px 0;text-align:center}
-.add{display:flex;flex-direction:column;gap:8px;padding:14px 0 12px}
-
-.dev{text-align:center;padding:26px 16px}
-.avatar{width:92px;height:92px;border-radius:50%;background:var(--accent);color:var(--accentText);display:grid;place-items:center;font-size:44px;font-weight:800;margin:0 auto 14px}
-.sig{font-size:20px;font-weight:700;line-height:1.6;word-break:break-word}
-.dev p{color:var(--muted);font-size:14px;margin:4px 0 0}
+input[type=checkbox]:checked{background:var(--accent)}input[type=checkbox]:checked::after{right:22px}
 .note{color:var(--muted);font-size:13px;line-height:1.9;padding:12px 0}
+.empty{color:var(--muted);font-size:13px;padding:14px 0;text-align:center}
 
-nav{position:fixed;bottom:12px;left:14px;right:14px;max-width:532px;margin:0 auto;height:66px;background:var(--panel);border:1px solid var(--line);border-radius:33px;display:flex;padding:6px;gap:4px;box-shadow:0 8px 24px rgba(0,0,0,.35);z-index:20}
-nav button{flex:1;border:0;background:transparent;color:var(--muted);font:inherit;font-size:12.5px;border-radius:27px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:background .2s,color .2s}
-nav button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-nav button.on{background:var(--accent);color:var(--accentText);font-weight:700}
-.toast{position:fixed;top:14px;left:50%;transform:translate(-50%,-10px);background:var(--panel);border:1px solid var(--line);padding:8px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:40}
+/* قائمة «المزيد» */
+.search{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:0 14px;margin:0 0 6px}
+.search svg{width:20px;height:20px;stroke:var(--muted);fill:none;stroke-width:2;stroke-linecap:round;flex-shrink:0}
+.search input{flex:1;background:transparent;border:0;color:var(--text);font:inherit;font-size:15px;padding:15px 0;outline:none;min-width:0}
+.li{display:flex;align-items:center;gap:14px;padding:13px 16px;border-bottom:1px solid var(--line);width:100%;background:transparent;border-left:0;border-right:0;border-top:0;color:var(--text);font:inherit;text-align:start}
+.li:last-child{border-bottom:0}.li:active{background:var(--key2)}
+.li .t{flex:1;min-width:0}.li .t b{display:block;font-size:16px;font-weight:600}
+.li .t small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li .ch{width:20px;height:20px;stroke:var(--muted);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.ico{width:44px;height:44px;border-radius:14px;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent);display:grid;place-items:center;flex-shrink:0}
+.ico svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ico.sm{width:36px;height:36px;border-radius:11px}.ico.sm svg{width:19px;height:19px}
+
+/* الصفحات الفرعية */
+#sub{position:fixed;inset:0;background:var(--bg);z-index:30;display:none;flex-direction:column}
+#sub.show{display:flex;animation:slin .22s ease-out}
+@keyframes slin{from{transform:translateX(-24px);opacity:0}to{transform:none;opacity:1}}
+.shd{display:flex;align-items:center;gap:8px;padding:14px 16px;border-bottom:1px solid var(--line);flex-shrink:0}
+.shd button{border:0;background:transparent;color:var(--text);width:36px;height:36px;display:grid;place-items:center;padding:0}
+.shd button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transform:scaleX(-1)}
+.shd b{font-size:19px;font-weight:600}
+.sbody{flex:1;overflow-y:auto;padding:6px 16px 40px;-webkit-overflow-scrolling:touch}
+.sbody>div{max-width:560px;margin:0 auto}
+.info{display:flex;gap:12px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin:14px 0 4px;font-size:13.5px;line-height:1.9;color:var(--muted)}
+.info svg{width:22px;height:22px;stroke:var(--accent);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;margin-top:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:12px 0}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--key2);color:var(--text);border-radius:20px;padding:7px 12px;font-size:14px;border:0;font-family:inherit}
+.chip button{border:0;background:transparent;color:var(--muted);font-size:15px;padding:0 2px;line-height:1}
+.chip.act{background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent)}
+.sc{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+.sc:last-child{border-bottom:0}
+.sc b{background:var(--key2);color:var(--accent);padding:4px 10px;border-radius:9px;font-size:14px;flex-shrink:0;max-width:38%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc span{flex:1;min-width:0;font-size:14px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc button{border:0;background:transparent;color:var(--muted);padding:6px;display:grid;place-items:center}
+.sc button svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.sc button.del{color:var(--danger)}
+.add{display:flex;flex-direction:column;gap:8px;padding:14px 0 12px}
+.acc{border-bottom:1px solid var(--line)}.acc:last-child{border-bottom:0}
+.acc>button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;border:0;background:transparent;color:var(--text);font:inherit;font-size:15.5px;font-weight:600;padding:16px 0;text-align:start}
+.acc>button svg{width:20px;height:20px;stroke:var(--muted);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s;flex-shrink:0}
+.acc.open>button svg{transform:rotate(180deg)}
+.acc .ab{max-height:0;overflow:hidden;color:var(--muted);font-size:13.5px;line-height:1.9;transition:max-height .25s ease}
+.acc.open .ab{max-height:460px;padding-bottom:14px}
+.acc .ab p{margin:0 0 6px}
+.badge{display:inline-block;background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent);font-size:11.5px;padding:2px 9px;border-radius:20px;font-weight:600;margin-inline-start:8px}
+.badge.off{background:var(--key2);color:var(--muted)}
+.ok{color:#34c759}.bad{color:var(--danger)}
+.diag .row span:last-child{font-size:13.5px;font-weight:600}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
+.kv:last-child{border-bottom:0}
+#abTech:empty{display:none}.kv span:last-child{color:var(--muted);font-size:13.5px;direction:ltr;text-align:left;word-break:break-all}
+.cnt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:14px 0}
+.cnt div{background:var(--key2);border-radius:14px;padding:12px 6px;text-align:center}
+.cnt b{display:block;font-size:22px;color:var(--accent)}.cnt span{font-size:12px;color:var(--muted)}
+.listc{margin:0;padding:0;list-style:none}
+.listc li{display:flex;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.listc li:last-child{border-bottom:0}.listc li i{font-style:normal;color:var(--accent)}
+.listc small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px;line-height:1.7}
+
+/* حول المطور */
+.aboutHero{text-align:center;padding:28px 10px 18px}
+.aboutHero .lg{position:relative;width:96px;height:96px;margin:0 auto 14px;border-radius:28px;background:var(--panel);border:1px solid var(--line);display:grid;place-items:center;font-size:48px;font-weight:700;color:var(--accent);animation:glow 3.2s ease-in-out infinite;user-select:none}
+.aboutHero .lg::after{content:'';position:absolute;inset:auto 28px 14px 28px;height:4px;border-radius:3px;background:var(--accent)}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 0%,transparent)}50%{box-shadow:0 0 34px 2px color-mix(in srgb,var(--accent) 32%,transparent)}}
+.aboutHero>b{font-size:23px;display:block;letter-spacing:.3px}
+.aboutHero>span{color:var(--muted);font-size:14px;display:block;margin-top:4px}
+.stats{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0 4px}
+.stats i{font-style:normal;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:6px 13px;font-size:12.5px;color:var(--muted)}
+.stats i b{color:var(--accent);font-weight:600}
+.sig{font-size:19px;font-weight:600;line-height:1.7;word-break:break-word;text-align:center;padding:6px 0 2px}
+.devnote{position:relative;border-radius:20px;padding:18px;margin:12px 0;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 22%,var(--panel)),var(--panel) 60%);border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line));font-size:14px;line-height:2}
+.devnote h3{margin:0 0 6px;font-size:16px;color:var(--accent)}
+.tl{position:relative;padding-inline-start:18px;margin:4px 0}
+.tl::before{content:'';position:absolute;inset-inline-start:4px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.tl .it{position:relative;padding:4px 0 12px}
+.tl .it::before{content:'';position:absolute;inset-inline-start:-18px;top:11px;width:10px;height:10px;border-radius:50%;background:var(--accent)}
+.tl .it b{font-size:14.5px}.tl .it small{display:block;color:var(--muted);font-size:13px;line-height:1.9;margin-top:2px}
+.demo{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:10px;margin:12px 0}
+.demo svg{width:100%;height:auto;display:block}
+.trail{stroke-dasharray:420;stroke-dashoffset:420;animation:draw 2.6s ease-in-out infinite}
+@keyframes draw{0%{stroke-dashoffset:420;opacity:1}65%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+
+nav{position:fixed;bottom:0;left:0;right:0;height:70px;background:var(--panel);border-top:1px solid var(--line);display:flex;z-index:20;padding-bottom:env(safe-area-inset-bottom,0)}
+nav button{flex:1;border:0;background:transparent;color:var(--muted);font:inherit;font-size:12.5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+nav button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--accent);font-weight:600}
+.toast{position:fixed;top:14px;left:50%;transform:translate(-50%,-10px);background:var(--panel);border:1px solid var(--line);padding:9px 18px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:60;max-width:90%;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 </style>
 </head>
 <body>
 <div id="scroll">
 
-<!-- الرئيسية -->
 <section class="page show" id="p-home">
   <div class="hero"><div class="logo">هـ</div><div><b>هياف برو</b><span>Keyboard Hayaf PRO</span></div></div>
   <div class="card pad">
@@ -107,117 +166,166 @@ nav button.on{background:var(--accent);color:var(--accentText);font-weight:700}
     <button class="btn" id="mainBtn"></button>
   </div>
   <h2>جرّب الكتابة</h2>
-  <div class="card pad"><textarea id="try" dir="auto" placeholder="اكتب أي شيء هنا…"></textarea></div>
+  <div class="card pad"><textarea id="try" dir="auto" placeholder="اكتب أو اسحب على الحروف أو اضغط الميكروفون…"></textarea></div>
   <h2>نصائح</h2>
   <div class="card pad"><ul class="tips">
-    <li>ضغط مطوّل على أي حرف يعرض أشكاله (أ إ آ، ئ ى، لا…).</li>
+    <li>اسحب إصبعك على الحروف دون رفعه لكتابة كلمة كاملة.</li>
+    <li>🎤 بجانب 🌐 للإملاء الصوتي بالعربية والإنجليزية.</li>
+    <li>انسخ نصاً أو حدّده فيظهر زر «ترجمه» أربع ثوانٍ لترجمته فوراً.</li>
+    <li>اكتب اختصارك ثم مسافة ليتحوّل إلى المحتوى الكامل.</li>
     <li>اسحب على المسافة لتحريك المؤشر، وضغطة مطوّلة عليها تبدّل الكيبورد.</li>
-    <li>زر «文A» في شريط الأدوات يترجم النص قبل المؤشر أو النص المحدد.</li>
-    <li>اكتب اختصارك ثم مسافة ليتحوّل إلى العبارة الكاملة.</li>
-    <li>🌐 للتبديل بين العربية والإنجليزية، وضغطة مطوّلة عليه لإعدادات سريعة.</li>
   </ul></div>
 </section>
 
-<!-- الإعدادات -->
-<section class="page" id="p-settings">
-  <h1>الإعدادات</h1>
-  <div id="settingsBody"></div>
+<section class="page" id="p-custom">
+  <h1>التخصيص</h1>
+  <div id="customBody"></div>
 </section>
 
-<!-- المطور -->
-<section class="page" id="p-dev">
-  <h1>المطور</h1>
-  <div class="card dev">
-    <div class="avatar">ه</div>
-    <div class="sig">『 هـيـاف | 𝙰𝙸𝚅𝙴𝚇 』𓄂¹•</div>
-    <p>مطوّر التطبيق</p>
-  </div>
-  <div class="card">
-    <div class="row"><div>منصة TOLQAR<small>tolqar.com</small></div><button class="btn sm" id="siteBtn">زيارة</button></div>
-  </div>
-  <h2>معلومات التطبيق</h2>
-  <div class="card">
-    <div class="row"><span>الإصدار</span><span class="val" id="ver">—</span></div>
-    <div class="row"><span>اسم الحزمة</span><span class="val">com.harf.keyboard</span></div>
-    <div class="row"><span>الحد الأدنى</span><span class="val">Android 7.0</span></div>
-  </div>
-  <h2>الخصوصية</h2>
-  <div class="card"><div class="note">كل ما تتعلّمه اللوحة من كلماتك يبقى على جهازك. الإنترنت يُستخدم فقط عند ضغط زر الترجمة، ولا تُرسَل نصوص حقول كلمات السر أبداً.</div></div>
+<section class="page" id="p-more">
+  <h1>المزيد</h1>
+  <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="text" placeholder="ابحث في الإعدادات…" autocomplete="off"></div>
+  <div id="moreBody"></div>
 </section>
 
 </div>
 
+<div id="sub"><div class="shd"><button id="subBack" aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><b id="subTitle"></b></div><div class="sbody" id="subBody"></div></div>
+
 <nav>
   <button data-tab="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>الرئيسية</span></button>
-  <button data-tab="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>الإعدادات</span></button>
-  <button data-tab="dev"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg><span>المطور</span></button>
+  <button data-tab="custom"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="8" cy="10" r="1.2"/><circle cx="12" cy="7.5" r="1.2"/><circle cx="16" cy="10" r="1.2"/><path d="M12 21c-1.5 0-2-1.2-1.3-2.2.8-1.1.1-2.3-1.2-2.3H8"/></svg><span>التخصيص</span></button>
+  <button data-tab="more"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg><span>المزيد</span></button>
 </nav>
 <div class="toast" id="toast"></div>
 
 <script>
 (()=>{
 const $=s=>document.querySelector(s);
-const A=window.Android||{
-  status:()=>JSON.stringify({enabled:false,selected:false,version:'3.0'}),
-  openEnable:()=>{},openPicker:()=>{},openUrl:u=>window.open(u),setBars:()=>{},
-  loadSettings:()=>localStorage.getItem('harf.app')||'{}',
-  saveSettings:j=>localStorage.setItem('harf.app',JSON.stringify(Object.assign(JSON.parse(localStorage.getItem('harf.app')||'{}'),JSON.parse(j))))
-};
+const SITE='https://tolqar.com',SUPPORT='support@tolqar.com';
+const SHARE_TEXT='جرّب «هياف برو»، لوحة مفاتيح عربية وإنجليزية ذكية: كتابة بالسحب، إملاء صوتي، ترجمة فورية، حافظة واختصارات، وخصوصية كاملة. '+SITE;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-/* ---------- settings store ---------- */
-const D={lang:'ar',digits:'western',sound:true,vibrate:true,preview:true,theme:'dark',kh:46,dblSpace:true,numRow:true,kw:100,fs:100,al:'center',tbMode:'auto',ti:2,fx:'pop',anim:true,phrases:[],shortcuts:[],trTarget:'auto'};
-try{Object.assign(D,JSON.parse(A.loadSettings()||'{}'))}catch(e){}
-function set(k,v){D[k]=v;try{A.saveSettings(JSON.stringify({[k]:v}))}catch(e){}if(k==='theme')applyTheme()}
+/* ---------- الجسر مع أندرويد (ونسخة تجريبية للمتصفح) ---------- */
+const A=window.Android||{
+  status:()=>JSON.stringify({enabled:true,selected:false,version:'6.0'}),
+  openEnable:()=>{},openPicker:()=>{},openUrl:u=>window.open(u),setBars:()=>{},
+  loadSettings:()=>localStorage.getItem('harf.app')||'{}',
+  saveSettings:j=>localStorage.setItem('harf.app',JSON.stringify(Object.assign(JSON.parse(localStorage.getItem('harf.app')||'{}'),JSON.parse(j)))),
+  share:t=>{try{navigator.share?navigator.share({text:t}):navigator.clipboard.writeText(t)}catch(e){}},
+  mail:(to,s,b)=>window.open('mailto:'+to+'?subject='+encodeURIComponent(s)+'&body='+encodeURIComponent(b)),
+  copy:t=>{try{navigator.clipboard.writeText(t)}catch(e){}return true},
+  deviceInfo:()=>JSON.stringify({android:'14',sdk:34,model:'Browser',brand:'Test'}),
+  voiceAvailable:()=>true,
+  exportBackup:(j,n)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([j],{type:'application/json'}));a.download=n;a.click();setTimeout(()=>window.app.exported(true),100)},
+  importBackup:()=>{const f=document.createElement('input');f.type='file';f.onchange=()=>f.files[0]&&f.files[0].text().then(t=>window.app.imported(t));f.click()}
+};
 
-const THEMES=[['dark','داكن','#2fbf8f','#1b2028'],['light','فاتح','#0f9d6e','#d3d7dd'],['desert','صحراوي','#d9a441','#2a2014'],['ocean','محيط','#3aa0ff','#0f2236'],['emerald','زمردي','#25d366','#0f3a1f'],['violet','بنفسجي','#a66bff','#241442'],['aurora','أورورا','#4de1c1','#0b1d3a'],['neon','نيون','#ff3df0','#0a0a12']];
+/* ---------- الإعدادات المشتركة مع الكيبورد ---------- */
+const LANGS=[['ar','العربية'],['en','English'],['fr','Français'],['es','Español'],['de','Deutsch'],['tr','Türkçe'],['ur','اردو'],['fa','فارسی'],['hi','हिन्दी'],['id','Indonesia'],['ru','Русский'],['it','Italiano'],['pt','Português'],['zh-CN','中文'],['ja','日本語'],['ko','한국어']];
+const VLANGS=[['auto','تلقائي (حسب لغة الكيبورد)'],['ar-SA','العربية — السعودية'],['ar-EG','العربية — مصر'],['ar-AE','العربية — الإمارات'],['ar-JO','العربية — الأردن'],['en-US','English — US'],['en-GB','English — UK']];
+const THEMES=[['tolqar','TOLQAR','#ff9f0a','#14161b'],['dark','داكن','#2fbf8f','#1b2028'],['light','فاتح','#d97f00','#d3d7dd'],['desert','صحراوي','#d9a441','#2a2014'],['ocean','محيط','#3aa0ff','#0f2236'],['emerald','زمردي','#25d366','#0f3a1f'],['violet','بنفسجي','#a66bff','#241442'],['aurora','أورورا','#4de1c1','#0b1d3a'],['neon','نيون','#ff3df0','#0a0a12']];
+const D={lang:'ar',digits:'western',sound:true,vibrate:true,preview:true,theme:'tolqar',kh:46,dblSpace:true,numRow:true,kw:100,fs:100,al:'center',tbMode:'auto',ti:2,fx:'pop',anim:true,
+  phrases:[],shortcuts:[],userWords:[],trChip:true,trTo:'auto',trTarget:'auto',
+  learn:true,incognito:false,sgWords:true,sgNext:true,sgEmoji:true,autoFix:true,autoCap:true,scOn:true,
+  swipe:true,swipeTrail:true,swipeSens:1,spaceCursor:true,voiceKey:true,voiceLang:'auto',voiceSpace:true,appLang:'ar',stat_words:0,stat_clips:0};
+function reloadD(){try{Object.assign(D,JSON.parse(A.loadSettings()||'{}'))}catch(e){}}
+reloadD();
+function set(k,v){D[k]=v;try{A.saveSettings(JSON.stringify({[k]:v}))}catch(e){}if(k==='theme')applyTheme()}
+const SCHEMA={
+ bool:['sound','vibrate','preview','dblSpace','numRow','anim','trChip','learn','incognito','sgWords','sgNext','sgEmoji','autoFix','autoCap','scOn','swipe','swipeTrail','spaceCursor','voiceKey','voiceSpace'],
+ num:{kh:[34,72],kw:[60,100],fs:[80,150],ti:[1,8],swipeSens:[.5,2]},
+ en:{lang:['ar','en'],digits:['western','arabic'],theme:THEMES.map(t=>t[0]),al:['center','left','right'],tbMode:['auto','show','hide'],fx:['none','pop','ripple','glow'],trTo:['auto',...LANGS.map(x=>x[0])],voiceLang:VLANGS.map(x=>x[0]),trTarget:['auto','ar','en'],appLang:['ar']}
+};
+function sanitize(o){
+  const r={};if(!o||typeof o!=='object')return r;
+  SCHEMA.bool.forEach(k=>{if(typeof o[k]==='boolean')r[k]=o[k]});
+  Object.entries(SCHEMA.num).forEach(([k,[a,b]])=>{const v=+o[k];if(typeof o[k]==='number'&&isFinite(v))r[k]=Math.min(b,Math.max(a,v))});
+  Object.entries(SCHEMA.en).forEach(([k,l])=>{if(l.includes(o[k]))r[k]=o[k]});
+  if(Array.isArray(o.phrases))r.phrases=o.phrases.filter(x=>typeof x==='string'&&x.trim()).map(x=>x.trim().slice(0,200)).slice(0,40);
+  if(Array.isArray(o.shortcuts)){const seen=new Set();r.shortcuts=o.shortcuts.filter(x=>x&&typeof x.k==='string'&&typeof x.v==='string'&&x.k&&x.v&&!/\s/.test(x.k)&&x.k.length<=30).map(x=>({k:x.k,v:x.v.slice(0,2000)})).filter(x=>!seen.has(x.k)&&seen.add(x.k)).slice(0,100)}
+  if(Array.isArray(o.userWords)){r.userWords=[...new Set(o.userWords.filter(x=>typeof x==='string'&&x.length>=2&&x.length<=30&&!/\s/.test(x)))].slice(0,300)}
+  return r;
+}
+
+/* ---------- أيقونات ---------- */
+const IC={
+ type:'<path d="M3 19 8.5 5 14 19M5.2 14.5h6.6"/><path d="M16.5 19v-5.5a2.5 2.5 0 0 1 5 0V19M16.5 17h5"/>',
+ swipe:'<path d="M4 18c3-9 6 3 9-6s4-6 7-6"/><circle cx="4" cy="18" r="1.8"/>',
+ mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+ bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+ shield:'<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
+ cloud:'<path d="M7 18a4 4 0 0 1-.5-8A5.5 5.5 0 0 1 17 8.5 4.5 4.5 0 0 1 17 18"/><path d="M12 11v8m0 0-3-3m3 3 3-3"/>',
+ globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+ help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7M12 17h.01"/>',
+ share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/>',
+ mail:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/>',
+ doc:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+ bug:'<rect x="8" y="7" width="8" height="12" rx="4"/><path d="M12 7V4M8 11H4M16 11h4M8 16H5M16 16h3M9 4l1.5 2M15 4l-1.5 2"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+ edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
+ trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+ up:'<path d="M12 16V4m0 0L8 8m4-4 4 4M4 15v4h16v-4"/>',
+ down:'<path d="M12 4v12m0 0-4-4m4 4 4-4M4 19h16"/>',
+ heart:'<path d="M12 20s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.5-9 9-9 9z"/>',
+ chev:'<path d="m6 9 6 6 6-6"/>',
+ copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>'
+};
+const I=n=>`<svg viewBox="0 0 24 24">${IC[n]}</svg>`;
+const ICO=n=>`<span class="ico">${I(n)}</span>`;
+
+/* ---------- أدوات واجهة ---------- */
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),1700)}
+function toggle(k,label,sub){return `<label class="row"><div>${label}${sub?`<small>${sub}</small>`:''}</div><input type="checkbox" data-k="${k}" ${D[k]?'checked':''}></label>`}
+function range(k,label,min,max,unit,step,fmt){return `<div class="row"><span>${label}</span><span style="display:flex;align-items:center;gap:8px"><input type="range" data-k="${k}" data-fmt="${fmt||''}" data-unit="${unit||''}" min="${min}" max="${max}" step="${step||1}" value="${D[k]}"><span class="val" id="v-${k}">${fmt==='x'?'×'+(+D[k]).toFixed(1):D[k]+(unit||'')}</span></span></div>`}
+function seg(k,label,opts){return `<div class="row"><span>${label}</span><div class="seg" data-seg="${k}">${opts.map(([v,t])=>`<button data-v="${v}" class="${D[k]===v?'on':''}">${t}</button>`).join('')}</div></div>`}
+function select(k,label,opts){return `<div class="row"><span>${label}</span><select data-sel="${k}">${opts.map(([v,t])=>`<option value="${v}" ${D[k]===v?'selected':''}>${t}</option>`).join('')}</select></div>`}
+function info(txt,ic){return `<div class="info">${I(ic||'info')}<div>${txt}</div></div>`}
+function tryBox(){return `<h2>جرّب هنا</h2><div class="card pad"><textarea dir="auto" style="min-height:70px" placeholder="اكتب هنا لتجربة الإعدادات مباشرة…"></textarea></div>`}
+function bindGeneric(B){
+  B.querySelectorAll('input[type=checkbox][data-k]').forEach(i=>i.onchange=()=>set(i.dataset.k,i.checked));
+  B.querySelectorAll('input[type=range][data-k]').forEach(i=>i.oninput=()=>{const k=i.dataset.k;set(k,+i.value);const e=$('#v-'+k);if(e)e.textContent=i.dataset.fmt==='x'?'×'+(+i.value).toFixed(1):i.value+(i.dataset.unit||'')});
+  B.querySelectorAll('.seg').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>{set(g.dataset.seg,b.dataset.v);g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))}));
+  B.querySelectorAll('select[data-sel]').forEach(s=>s.onchange=()=>set(s.dataset.sel,s.value));
+}
+function arm(btn,label,fn){let t,on=false;const orig=btn.innerHTML;btn.onclick=()=>{if(!on){on=true;btn.classList.add('arm');btn.textContent=label;t=setTimeout(()=>{on=false;btn.classList.remove('arm');btn.innerHTML=orig},3500)}else{clearTimeout(t);on=false;btn.classList.remove('arm');btn.innerHTML=orig;fn()}}}
+function accordion(root){root.querySelectorAll('.acc>button').forEach(b=>b.onclick=()=>b.parentElement.classList.toggle('open'))}
+const THEMES_MAP=Object.fromEntries(THEMES.map(t=>[t[0],t]));
 function applyTheme(){
+  if(!THEMES_MAP[D.theme])D.theme='tolqar';
   document.documentElement.dataset.theme=D.theme;
   const bg=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
   try{A.setBars(bg,D.theme==='light')}catch(e){}
 }
 
-/* ---------- toast ---------- */
-let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),1500)}
-
-/* ---------- tabs ---------- */
+/* ---------- التبويبات ---------- */
 let tab='home';
 function go(t){
-  tab=t;
+  tab=t;closePage();
   document.querySelectorAll('.page').forEach(p=>p.classList.toggle('show',p.id==='p-'+t));
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
   $('#scroll').scrollTop=0;
-  if(t==='dev')refresh();
 }
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.tab));
 
-/* ---------- home status ---------- */
+/* ---------- الرئيسية ---------- */
 let st={enabled:false,selected:false,version:''};
 function refresh(){
   try{st=JSON.parse(A.status())}catch(e){}
-  $('#s1').classList.toggle('done',st.enabled);
-  $('#s2').classList.toggle('done',st.selected);
-  $('#s1 .dot').textContent=st.enabled?'✓':'١';
-  $('#s2 .dot').textContent=st.selected?'✓':'٢';
-  const b=$('#mainBtn'),s=$('#state');
-  b.classList.remove('off');
+  $('#s1').classList.toggle('done',st.enabled);$('#s2').classList.toggle('done',st.selected);
+  $('#s1 .dot').textContent=st.enabled?'✓':'١';$('#s2 .dot').textContent=st.selected?'✓':'٢';
+  const b=$('#mainBtn'),s=$('#state');b.classList.remove('off');
   if(st.selected){s.textContent='هياف برو هي لوحة المفاتيح الحالية، وجاهزة في كل التطبيقات.';b.textContent='تبديل لوحة المفاتيح';b.classList.add('off');b.dataset.a='pick'}
   else if(st.enabled){s.textContent='تم التفعيل. الآن اختر «هياف برو» من القائمة.';b.textContent='اختر هياف برو كلوحة أساسية';b.dataset.a='pick'}
   else{s.textContent='اللوحة غير مفعّلة بعد. فعّل «هياف برو» من إعدادات النظام ثم ارجع هنا.';b.textContent='فعّل لوحة هياف برو';b.dataset.a='enable'}
-  $('#ver').textContent=st.version||'—';
+  if(subOpen&&PAGES[subOpen].live)PAGES[subOpen].live();
 }
 $('#mainBtn').onclick=e=>{e.currentTarget.dataset.a==='enable'?A.openEnable():A.openPicker()};
-$('#siteBtn').onclick=()=>A.openUrl('https://tolqar.com');
 
-/* ---------- settings page ---------- */
-function toggle(k,label,sub){return `<label class="row"><div>${label}${sub?`<small>${sub}</small>`:''}</div><input type="checkbox" data-k="${k}" ${D[k]?'checked':''}></label>`}
-function range(k,label,min,max,unit){return `<div class="row"><span>${label}</span><span style="display:flex;align-items:center;gap:8px"><input type="range" data-k="${k}" min="${min}" max="${max}" value="${D[k]}"><span class="val" id="v-${k}">${D[k]}${unit||''}</span></span></div>`}
-function seg(k,label,opts){return `<div class="row"><span>${label}</span><div class="seg" data-seg="${k}">${opts.map(([v,t])=>`<button data-v="${v}" class="${D[k]===v?'on':''}">${t}</button>`).join('')}</div></div>`}
-function select(k,label,opts){return `<div class="row"><span>${label}</span><select data-sel="${k}">${opts.map(([v,t])=>`<option value="${v}" ${D[k]===v?'selected':''}>${t}</option>`).join('')}</select></div>`}
-
-function renderSettings(){
-  const sc=D.shortcuts||[];
-  $('#settingsBody').innerHTML=
+/* ---------- التخصيص ---------- */
+function renderCustom(){
+  $('#customBody').innerHTML=
   `<h2>المظهر</h2>
    <div class="card"><div class="themes">${THEMES.map(([n,l,a,k])=>`<button class="th ${D.theme===n?'on':''}" data-theme="${n}"><i style="background:linear-gradient(135deg,${a} 50%,${k} 50%)"></i>${l}</button>`).join('')}</div>
    ${range('kh','ارتفاع المفاتيح',34,72,'')}
@@ -226,59 +334,318 @@ function renderSettings(){
    ${select('al','موضع الكيبورد',[['center','وسط'],['left','يسار'],['right','يمين']])}
    ${select('fx','حركة الضغط',[['none','بدون'],['pop','تصغير'],['ripple','موجة'],['glow','توهّج']])}
    ${toggle('anim','تحريك المظاهر الحيّة','أورورا ونيون')}</div>
-
    <h2>اللغات والكتابة</h2>
    <div class="card">
    ${toggle('numRow','صف الأرقام فوق الحروف')}
    ${seg('digits','شكل الأرقام',[['western','123'],['arabic','١٢٣']])}
-   ${toggle('dblSpace','مسافتان متتاليتان = نقطة')}
    ${toggle('preview','تكبير الحرف عند الضغط')}
    ${select('tbMode','شريط الأدوات',[['auto','يتبدّل مع الاقتراحات'],['show','الصفان ظاهران دائماً'],['hide','الاقتراحات فقط']])}
    ${range('ti','عودة الشريط بعد التوقف',1,8,' ث')}</div>
-
    <h2>الترجمة</h2>
    <div class="card">
-   ${seg('trTarget','الترجمة إلى',[['auto','تلقائي'],['ar','العربية'],['en','English']])}
-   <div class="note">تلقائي: النص العربي يُترجم للإنجليزية وغيره للعربية.</div></div>
-
-   <h2>الاختصارات</h2>
-   <div class="card">
-   <div id="scList">${sc.length?sc.map((x,i)=>`<div class="sc"><b>${esc(x.k)}</b><span>${esc(x.v)}</span><button data-del="${i}">✕</button></div>`).join(''):'<div class="empty">لا توجد اختصارات بعد</div>'}</div>
-   <div class="add">
-     <input type="text" id="scK" placeholder="الاختصار (مثال: سس)" autocomplete="off">
-     <input type="text" id="scV" placeholder="العبارة الكاملة" autocomplete="off">
-     <button class="btn sm" id="scAdd">إضافة اختصار</button>
-   </div></div>
-
+   ${toggle('trChip','زر «ترجمه» عند النسخ والتحديد','يظهر أربع ثوانٍ في شريط الاقتراحات')}
+   ${select('trTo','الترجمة إلى',[['auto','تلقائي (للعربية، والعربي للإنجليزية)'],...LANGS])}</div>
    <h2>عبارات سريعة</h2>
    <div class="card pad"><textarea id="ph" placeholder="سطر لكل عبارة، وتظهر في زر العبارات بالكيبورد">${esc((D.phrases||[]).join('\n'))}</textarea></div>
-
    <h2>الصوت والاهتزاز</h2>
    <div class="card">${toggle('sound','صوت النقر')}${toggle('vibrate','الاهتزاز')}</div>`;
-  bindSettings();
-}
-function bindSettings(){
-  const B=$('#settingsBody');
-  B.querySelectorAll('input[type=checkbox]').forEach(i=>i.onchange=()=>set(i.dataset.k,i.checked));
-  B.querySelectorAll('input[type=range]').forEach(i=>i.oninput=()=>{const k=i.dataset.k;set(k,+i.value);$('#v-'+k).textContent=i.value+(k==='kw'||k==='fs'?'%':k==='ti'?' ث':'')});
-  B.querySelectorAll('.seg').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>{set(g.dataset.seg,b.dataset.v);g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))}));
-  B.querySelectorAll('select').forEach(s=>s.onchange=()=>set(s.dataset.sel,s.value));
+  const B=$('#customBody');bindGeneric(B);
   B.querySelectorAll('.th').forEach(b=>b.onclick=()=>{set('theme',b.dataset.theme);B.querySelectorAll('.th').forEach(x=>x.classList.toggle('on',x===b))});
-  B.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const a=(D.shortcuts||[]).slice();a.splice(+b.dataset.del,1);set('shortcuts',a);renderSettings()});
-  $('#scAdd').onclick=()=>{
-    const k=$('#scK').value.trim(),v=$('#scV').value.trim();
-    if(!k||!v){toast('اكتب الاختصار والعبارة');return}
-    if(/\s/.test(k)){toast('الاختصار يجب أن يكون كلمة واحدة بدون مسافات');return}
-    const a=(D.shortcuts||[]).filter(x=>x.k!==k);
-    if(a.length>=60){toast('وصلت للحد الأقصى (60)');return}
-    a.push({k,v});set('shortcuts',a);renderSettings();toast('تمت الإضافة');
-  };
   let pt;$('#ph').oninput=e=>{clearTimeout(pt);const v=e.target.value;pt=setTimeout(()=>set('phrases',v.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,40)),400)};
 }
 
-/* ---------- back / lifecycle ---------- */
-window.app={refresh,back:()=>{if(tab!=='home'){go('home');return true}return false}};
-applyTheme();renderSettings();refresh();
+/* ---------- المزيد ---------- */
+const MORE=[
+ ['الكتابة',[['typing','type','الكتابة والاقتراحات','التنبؤ، التصحيح، قاموسي','اقتراحات تنبؤ تصحيح قاموس كلمات رموز تعبيرية'],['swipe','swipe','الكتابة بالسحب','السحب، الحساسية، الأثر','سحب تمرير gesture حساسية'],['voice','mic','الإدخال الصوتي','الميكروفون ولغة الصوت','صوت إملاء ميكروفون'],['shortcuts','bolt','الاختصارات','اختصارات وعبارات متكررة','اختصار عبارات نص لصق']]],
+ ['البيانات والخصوصية',[['privacy','shield','الخصوصية والأمان','التعلّم، وضع الخصوصية، مسح البيانات','خصوصية أمان حماية'],['backup','cloud','النسخ الاحتياطي','تصدير واستيراد محلي','نسخ احتياطي استيراد تصدير'],['lang','globe','لغة التطبيق','العربية · English قيد التطوير','لغة']]],
+ ['الدعم',[['help','help','المساعدة والدعم','الأسئلة الشائعة وحل المشكلات','مساعدة دعم مشكلة فحص'],['share','share','شارك التطبيق','أرسل هياف برو لأصدقائك','مشاركة رابط'],['about','user','حول المطور','الإصدار، التواصل، التراخيص','مطور حول إصدار تراخيص']]]
+];
+function renderMore(f){
+  f=(f||'').trim().toLowerCase();let out='';
+  MORE.forEach(([g,items])=>{
+    const m=items.filter(([id,ic,t,s,k])=>!f||(t+' '+s+' '+k).toLowerCase().includes(f));
+    if(!m.length)return;
+    out+=`<h2>${g}</h2><div class="card flat">${m.map(([id,ic,t,s])=>`<button class="li" data-p="${id}">${ICO(ic)}<span class="t"><b>${t}</b><small>${s}</small></span><svg class="ch" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>`).join('')}</div>`;
+  });
+  $('#moreBody').innerHTML=out||'<div class="empty">لا توجد نتائج</div>';
+  $('#moreBody').querySelectorAll('.li').forEach(b=>b.onclick=()=>openPage(b.dataset.p));
+}
+$('#q').oninput=e=>renderMore(e.target.value);
+
+/* ---------- الصفحات الفرعية ---------- */
+let subOpen=null;
+function openPage(id){
+  reloadD();subOpen=id;const P=PAGES[id];
+  $('#subTitle').textContent=P.title;$('#subBody').innerHTML='<div>'+P.render()+'</div>';
+  $('#sub').classList.add('show');$('#subBody').scrollTop=0;
+  const B=$('#subBody');bindGeneric(B);accordion(B);P.bind&&P.bind(B);
+}
+function closePage(){if(!subOpen)return false;subOpen=null;$('#sub').classList.remove('show');return true}
+$('#subBack').onclick=closePage;
+const rerender=()=>{const y=$('#subBody').scrollTop;const id=subOpen;if(!id)return;const B=$('#subBody');B.innerHTML='<div>'+PAGES[id].render()+'</div>';bindGeneric(B);accordion(B);PAGES[id].bind&&PAGES[id].bind(B);B.scrollTop=y};
+
+function diag(){
+  let d={};try{d=JSON.parse(A.deviceInfo())}catch(e){}
+  let v=false;try{v=!!A.voiceAvailable()}catch(e){}
+  return {st:st,d:d,v:v};
+}
+function diagText(){const x=diag();return `هياف برو ${st.version||''}\nأندرويد ${x.d.android||'?'} (SDK ${x.d.sdk||'?'}) — ${x.d.brand||''} ${x.d.model||''}\nمفعّل: ${st.enabled?'نعم':'لا'} | أساسي: ${st.selected?'نعم':'لا'} | التعرف على الصوت: ${x.v?'متوفر':'غير متوفر'}`}
+
+let aboutTaps=0,devOn=false,pendingImport=null;
+const PAGES={
+
+typing:{title:'الكتابة والاقتراحات',render:()=>`
+ ${tryBox()}
+ <h2>الاقتراحات</h2><div class="card">
+ ${toggle('sgWords','اقتراحات الكلمات','إكمال الكلمة أثناء الكتابة')}
+ ${toggle('sgNext','توقّع الكلمة التالية','يتعلّم من أزواج الكلمات التي تكتبها')}
+ ${toggle('sgEmoji','اقتراح الرموز التعبيرية','مثل ❤️ بعد «حب» و👍 بعد «تمام»')}
+ ${toggle('learn','تعلّم الكلمات','يحفظ كلماتك المتكررة على جهازك فقط')}</div>
+ <div class="note">تتم كل الاقتراحات على جهازك دون إنترنت. في حقول كلمات المرور تتوقف الاقتراحات والتعلّم تلقائياً.</div>
+ <h2>التصحيح والتنسيق</h2><div class="card">
+ ${toggle('autoFix','التصحيح التلقائي','يصحّح أخطاء شائعة عند المسافة، مثل «انشالله» ← «إن شاء الله» و«teh» ← «the»')}
+ ${toggle('autoCap','الأحرف الكبيرة تلقائياً','للإنجليزية في بداية الجمل')}
+ ${toggle('dblSpace','نقطة بمسافتين','مسافتان متتاليتان تضيفان نقطة')}</div>
+ <h2>قاموسي الشخصي <span class="badge" id="uwCount">${(D.userWords||[]).length}</span></h2>
+ <div class="card pad">
+  <div class="add" style="padding-top:0"><input type="text" id="uwIn" placeholder="أضف كلمة (اسم، مصطلح، علامة تجارية…)" autocomplete="off"><button class="btn sm" id="uwAdd">إضافة كلمة</button></div>
+  <div class="chips" id="uwList" style="padding-bottom:0"></div>
+ </div>
+ ${info('كلمات قاموسك تظهر في الاقتراحات أولاً، وتُستخدم أيضاً في الكتابة بالسحب.','info')}`,
+ bind:B=>{
+  const draw=()=>{const a=D.userWords||[];$('#uwCount').textContent=a.length;$('#uwList').innerHTML=a.length?a.map((w,i)=>`<span class="chip">${esc(w)}<button data-i="${i}">✕</button></span>`).join(''):'<div class="empty" style="width:100%">لا توجد كلمات بعد</div>';
+   $('#uwList').querySelectorAll('button').forEach(b=>b.onclick=()=>{const x=a.slice();x.splice(+b.dataset.i,1);set('userWords',x);draw()})};
+  draw();
+  $('#uwAdd').onclick=()=>{const w=$('#uwIn').value.trim();
+   if(w.length<2){toast('اكتب كلمة من حرفين على الأقل');return}
+   if(/\s/.test(w)||w.length>30){toast('أضف كلمة واحدة فقط (حتى 30 حرفاً)');return}
+   const a=D.userWords||[];if(a.includes(w)){toast('الكلمة موجودة');return}
+   if(a.length>=300){toast('وصلت للحد الأقصى (300)');return}
+   set('userWords',[w,...a]);$('#uwIn').value='';draw();toast('تمت الإضافة')};
+ }},
+
+swipe:{title:'الكتابة بالسحب',render:()=>`
+ <div class="demo"><svg viewBox="0 0 320 130" aria-hidden="true">
+  <g fill="var(--key)"><rect x="6" y="8" width="28" height="34" rx="6"/><rect x="38" y="8" width="28" height="34" rx="6"/><rect x="70" y="8" width="28" height="34" rx="6"/><rect x="102" y="8" width="28" height="34" rx="6"/><rect x="134" y="8" width="28" height="34" rx="6"/><rect x="166" y="8" width="28" height="34" rx="6"/><rect x="198" y="8" width="28" height="34" rx="6"/><rect x="230" y="8" width="28" height="34" rx="6"/><rect x="262" y="8" width="28" height="34" rx="6"/>
+  <rect x="22" y="48" width="28" height="34" rx="6"/><rect x="54" y="48" width="28" height="34" rx="6"/><rect x="86" y="48" width="28" height="34" rx="6"/><rect x="118" y="48" width="28" height="34" rx="6"/><rect x="150" y="48" width="28" height="34" rx="6"/><rect x="182" y="48" width="28" height="34" rx="6"/><rect x="214" y="48" width="28" height="34" rx="6"/><rect x="246" y="48" width="28" height="34" rx="6"/></g>
+  <g fill="var(--muted)" font-size="13" text-anchor="middle" font-family="sans-serif"><text x="84" y="31">e</text><text x="132" y="71">h</text><text x="260" y="71">l</text><text x="276" y="31">o</text></g>
+  <path class="trail" d="M132 66 C120 40 100 30 84 26 C110 60 220 70 260 66 C270 50 274 40 276 28" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="132" cy="66" r="6" fill="var(--accent)"/>
+  <text x="160" y="116" fill="var(--text)" font-size="14" text-anchor="middle" font-family="sans-serif">h → e → l → o  =  hello</text></svg></div>
+ <div class="card">
+ ${toggle('swipe','الكتابة بالسحب','اسحب عبر الحروف دون رفع إصبعك')}
+ ${toggle('swipeTrail','إظهار أثر السحب')}
+ ${range('swipeSens','الحساسية',.5,2,'',.1,'x')}</div>
+ <h2>الإيماءات</h2><div class="card">
+ ${toggle('spaceCursor','تحريك المؤشر بمفتاح المسافة','اسحب يميناً أو يساراً على المسافة')}</div>
+ ${tryBox()}
+ ${info('تطابق الكتابة بالسحب مساركَ مع كلمات قاموس اللوحة وكلماتك المتعلَّمة وقاموسك الشخصي، فتتحسّن كلما كتبت أكثر. بعد السحب تظهر بدائل في شريط الاقتراحات لتصحيح الكلمة بلمسة. تعمل في حقول النص العادية على الحروف العربية والإنجليزية.','swipe')}
+ <div class="card pad"><ul class="tips"><li>ابدأ بالحرف الأول وانتهِ عند الأخير مروراً بحروف الكلمة.</li><li>إن لم تُعرف الكلمة أضفها إلى «قاموسي الشخصي» ثم اسحب مجدداً.</li><li>قلّل الحساسية إن حسبت اللمسات العادية سحباً، وزِدها إن أردت بدء السحب بحركة أقصر.</li></ul></div>`},
+
+voice:{title:'الإدخال الصوتي',live:()=>{const e=$('#vStat');if(e)vFill()},render:()=>`
+ <div class="card diag" style="margin-top:14px"><div class="row"><span>خدمة التعرف على الصوت</span><span id="vStat">—</span></div></div>
+ <div class="card">
+ ${toggle('voiceKey','إظهار مفتاح الميكروفون','🎤 بجانب مفتاح 🌐 في الكيبورد')}
+ ${select('voiceLang','لغة الإملاء',VLANGS)}
+ ${toggle('voiceSpace','مسافة بعد الإملاء','تُضاف مسافة بعد النص المُملى')}</div>
+ ${tryBox()}
+ ${info('اضغط 🎤 وتكلّم، وسيُدرج النص في الحقل. يعالج صوتَك خدمةُ التعرف على الكلام في نظامك (غالباً Google) وقد تتطلب إنترنت، ولا يمر عبر خوادم هياف برو. غير متاح في حقول كلمات المرور.','mic')}`,
+ bind:()=>vFill()},
+
+shortcuts:{title:'الاختصارات',render:()=>`
+ ${info('اكتب الاختصار ثم مسافة (أو اضغط الاقتراح) ليتحوّل إلى المحتوى كاملاً: نص طويل، أسطر متعددة، رابط، رقم حساب، أو أي شيء تلصقه كثيراً.','bolt')}
+ <div class="card" style="margin-top:12px">${toggle('scOn','تفعيل الاختصارات','تحويل الاختصار إلى محتواه عند المسافة')}</div>
+ <h2><span id="scTitle">إضافة اختصار</span></h2>
+ <div class="card pad"><div class="add" style="padding:0">
+  <input type="text" id="scK" placeholder="الاختصار — كلمة واحدة (مثال: ايميل)" autocomplete="off" maxlength="30">
+  <textarea id="scV" placeholder="المحتوى الكامل (حتى 2000 حرف)" maxlength="2000"></textarea>
+  <div style="display:flex;gap:8px"><button class="btn" id="scSave">إضافة</button><button class="btn ghost" id="scCancel" style="display:none;width:40%">إلغاء</button></div>
+ </div>
+ <div class="chips" id="scTpl"></div></div>
+ <h2>اختصاراتك <span class="badge" id="scCount"></span></h2>
+ <div class="card"><div id="scList"></div></div>
+ ${tryBox()}`,
+ bind:B=>{
+  let edit=-1;
+  const tpl=[['ايميل','example@email.com'],['رقمي','05xxxxxxxx'],['سس','السلام عليكم ورحمة الله وبركاته'],['شكرا','شكراً لتواصلك، يسعدنا خدمتك دائماً 🌹']];
+  $('#scTpl').innerHTML=tpl.map(([k,v],i)=>`<button class="chip act" data-i="${i}">+ ${k}</button>`).join('');
+  $('#scTpl').querySelectorAll('button').forEach(b=>b.onclick=()=>{const t=tpl[+b.dataset.i];$('#scK').value=t[0];$('#scV').value=t[1];$('#scV').focus()});
+  const reset=()=>{edit=-1;$('#scK').value='';$('#scV').value='';$('#scSave').textContent='إضافة';$('#scTitle').textContent='إضافة اختصار';$('#scCancel').style.display='none'};
+  const draw=()=>{const a=D.shortcuts||[];$('#scCount').textContent=a.length+'/100';
+   $('#scList').innerHTML=a.length?a.map((x,i)=>`<div class="sc"><b>${esc(x.k)}</b><span>${esc(x.v.replace(/\s+/g,' '))}</span><button data-e="${i}" aria-label="تعديل">${I('edit')}</button><button class="del" data-d="${i}" aria-label="حذف">${I('trash')}</button></div>`).join(''):'<div class="empty">لا توجد اختصارات بعد</div>';
+   $('#scList').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{const x=a[+b.dataset.e];edit=+b.dataset.e;$('#scK').value=x.k;$('#scV').value=x.v;$('#scSave').textContent='حفظ التعديل';$('#scTitle').textContent='تعديل اختصار';$('#scCancel').style.display='';$('#subBody').scrollTop=0});
+   $('#scList').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const x=a.slice();x.splice(+b.dataset.d,1);set('shortcuts',x);if(edit>=0)reset();draw()})};
+  draw();$('#scCancel').onclick=reset;
+  $('#scSave').onclick=()=>{
+   const k=$('#scK').value.trim(),v=$('#scV').value.replace(/\s+$/,'');
+   if(!k||!v.trim()){toast('اكتب الاختصار والمحتوى');return}
+   if(/\s/.test(k)){toast('الاختصار كلمة واحدة بدون مسافات');return}
+   let a=(D.shortcuts||[]).slice();
+   const dup=a.findIndex((x,i)=>x.k===k&&i!==edit);if(dup>=0){toast('هذا الاختصار موجود، عدّله من القائمة');return}
+   if(edit>=0)a[edit]={k,v};else{if(a.length>=100){toast('وصلت للحد الأقصى (100)');return}a.unshift({k,v})}
+   set('shortcuts',a);toast(edit>=0?'تم حفظ التعديل':'تمت الإضافة');reset();draw();
+  };
+ }},
+
+privacy:{title:'الخصوصية والأمان',live:()=>{},render:()=>`
+ ${info('هياف برو لا يرسل ولا يسجّل ما تكتبه. الاقتراحات والتعلّم وسجل الحافظة تبقى على جهازك. الميزتان اللتان تعتمدان على خدمة خارجية: الترجمة (عند طلبك فقط) والإملاء الصوتي (تعالجه خدمة الكلام في نظامك).','shield')}
+ <h2>التخصيص</h2><div class="card">
+ ${toggle('learn','تعلّم الكلمات','يحفظ الكلمات المتكررة على جهازك لتحسين الاقتراحات')}
+ ${toggle('incognito','وضع الخصوصية','يوقف الاقتراحات والتعلّم وسجل الحافظة وزر الترجمة التلقائي في كل مكان')}</div>
+ <h2>الحماية التلقائية</h2><div class="card pad"><ul class="listc">
+  <li><i>•</i><div>حقول كلمات المرور<small>لا اقتراحات، لا تعلّم، لا حافظة، لا ترجمة، لا إملاء صوتي، ولا كتابة بالسحب.</small></div></li>
+  <li><i>•</i><div>التطبيقات التي تطلب «بدون تعلّم» (مثل التصفح الخفي)<small>تُحترم، فلا يُحفظ شيء مما تكتبه فيها.</small></div></li>
+  <li><i>•</i><div>النصوص المنسوخة المعلَّمة حساسة (أندرويد 13+)<small>لا تُحفظ في سجل الحافظة ولا يظهر لها زر الترجمة.</small></div></li>
+  <li><i>•</i><div>سجل الحافظة<small>العناصر غير المثبّتة تُحذف تلقائياً بعد ساعة.</small></div></li></ul></div>
+ <h2>بياناتك على هذا الجهاز</h2>
+ <div class="card pad">
+  <div class="cnt"><div><b id="cW">0</b><span>كلمة متعلَّمة</span></div><div><b id="cC">0</b><span>في الحافظة</span></div><div><b id="cS">0</b><span>اختصار وكلمة</span></div></div>
+  <div style="display:flex;flex-direction:column;gap:8px">
+   <button class="btn danger" id="clW">${I('trash')}مسح الكلمات المتعلَّمة</button>
+   <button class="btn danger" id="clC">${I('trash')}مسح سجل الحافظة</button>
+   <button class="btn danger" id="clD">${I('trash')}مسح قاموسي والاختصارات</button>
+  </div>
+  <div class="note" style="padding-bottom:0">يُنفَّذ المسح عند فتح الكيبورد في المرة التالية. اضغط الزر مرتين للتأكيد.</div>
+ </div>
+ <h2>سياسة الخصوصية</h2>
+ <div class="card">
+  <div class="acc"><button>ما الذي نجمعه؟${I('chev')}</button><div class="ab"><p>لا شيء. لا حسابات ولا تحليلات ولا إعلانات ولا تتبّع، ولا يرسل هياف برو نصوصك إلى خوادمنا.</p></div></div>
+  <div class="acc"><button>ما الذي يُخزَّن على جهازك؟${I('chev')}</button><div class="ab"><p>إعداداتك، اختصاراتك، قاموسك الشخصي، عباراتك، الكلمات المتعلَّمة، وسجل الحافظة المؤقت. كلها محلية، وتستطيع مسحها من هذه الصفحة أو بحذف التطبيق.</p></div></div>
+  <div class="acc"><button>الخدمات الخارجية${I('chev')}</button><div class="ab"><p><b>الترجمة:</b> عند ضغطك «ترجمه» يُرسَل النص الذي تترجمه فقط إلى خدمة ترجمة عبر الإنترنت (واجهة Google Translate العامة، وMyMemory كبديل)، وتسري عليها سياسة خصوصية مزوّدها.</p><p><b>الإملاء الصوتي:</b> تعالجه خدمة التعرف على الكلام في نظامك، وليس هياف برو.</p></div></div>
+  <div class="acc"><button>الأذونات${I('chev')}</button><div class="ab"><p>الإنترنت (للترجمة فقط) والاهتزاز (لاستجابة المفاتيح). لا يطلب التطبيق إذن الميكروفون ولا الموقع ولا جهات الاتصال.</p></div></div>
+ </div>`,
+ bind:B=>{
+  $('#cW').textContent=D.stat_words||0;$('#cC').textContent=D.stat_clips||0;$('#cS').textContent=(D.shortcuts||[]).length+(D.userWords||[]).length;
+  arm($('#clW'),'اضغط مرة أخرى للتأكيد',()=>{set('clearLearnAt',Date.now());set('stat_words',0);$('#cW').textContent=0;toast('سيُمسح عند فتح الكيبورد')});
+  arm($('#clC'),'اضغط مرة أخرى للتأكيد',()=>{set('clearClipAt',Date.now());set('stat_clips',0);$('#cC').textContent=0;toast('سيُمسح عند فتح الكيبورد')});
+  arm($('#clD'),'اضغط مرة أخرى للتأكيد',()=>{set('shortcuts',[]);set('userWords',[]);$('#cS').textContent=0;toast('تم مسح القاموس والاختصارات')});
+ }},
+
+backup:{title:'النسخ الاحتياطي',render:()=>`
+ ${info('النسخ الاحتياطي محلي ومجاني بالكامل: ملف JSON تحفظه أينما تريد. لا حساب ولا سحابة.','mail')}
+ <h2>ما يتم حفظه</h2>
+ <div class="card pad"><ul class="listc">
+  <li><i>•</i><div>كل الإعدادات والتفضيلات<small>المظهر، الأحجام، الصوت، الترجمة، الكتابة بالسحب، الإملاء…</small></div></li>
+  <li><i>•</i><div>الاختصارات: ${(D.shortcuts||[]).length}</div></li>
+  <li><i>•</i><div>القاموس الشخصي: ${(D.userWords||[]).length}</div></li>
+  <li><i>•</i><div>العبارات السريعة: ${(D.phrases||[]).length}</div></li></ul>
+  <div class="note" style="padding-bottom:0">لا تتضمّن النسخة الكلمات المتعلَّمة أو سجل الحافظة، حمايةً لخصوصيتك.</div></div>
+ <div style="display:flex;flex-direction:column;gap:10px;margin-top:6px">
+  <button class="btn" id="bkOut">${I('up')}تصدير التفضيلات</button>
+  <button class="btn ghost" id="bkIn">${I('down')}استيراد من ملف</button></div>
+ <div id="bkPrev"></div>`,
+ bind:()=>{
+  $('#bkOut').onclick=()=>{
+   const n=new Date(),p=x=>String(x).padStart(2,'0');
+   const name=`hayaf-backup-${n.getFullYear()}${p(n.getMonth()+1)}${p(n.getDate())}.json`;
+   const data=sanitize(D);
+   A.exportBackup(JSON.stringify({app:'hayaf-pro',format:1,exportedAt:n.toISOString(),appVersion:st.version||'',data},null,1),name);
+  };
+  $('#bkIn').onclick=()=>A.importBackup();
+ }},
+
+lang:{title:'لغة التطبيق',render:()=>`
+ <div class="card" style="margin-top:14px">
+  <div class="row"><div>العربية<small>اللغة الحالية لواجهة التطبيق</small></div><span class="ok" style="font-size:22px">✓</span></div>
+  <div class="row" style="opacity:.6"><div>English<span class="badge off">قيد التطوير</span><small>واجهة التطبيق بالإنجليزية قادمة قريباً</small></div></div>
+ </div>
+ ${info('هذا الخيار يخص واجهة التطبيق فقط. الكيبورد نفسه يدعم الكتابة بالعربية والإنجليزية بالفعل، بدّل بينهما بمفتاح 🌐.','globe')}`},
+
+help:{title:'المساعدة والدعم',render:()=>`
+ <h2>فحص سريع</h2>
+ <div class="card pad"><div class="diag" id="dg"></div><div style="display:flex;gap:8px;margin-top:8px"><button class="btn" id="dgRun">تشغيل الفحص</button><button class="btn ghost" id="dgCp" style="width:44%">${I('copy')}نسخ</button></div></div>
+ <h2>حل المشكلات</h2>
+ <div class="card">
+  <div class="acc"><button>الإعدادات لا تُطبَّق${I('chev')}</button><div class="ab"><p>تُحمَّل الإعدادات كلما فتحت الكيبورد. أغلقه وافتحه من جديد، وتأكد أن «هياف برو» هي اللوحة المختارة من الصفحة الرئيسية.</p></div></div>
+  <div class="acc"><button>الكتابة الصوتية لا تعمل${I('chev')}</button><div class="ab"><p>تحتاج خدمة التعرف على الكلام في جهازك (Google). اضغط «تشغيل الفحص» أعلاه للتأكد من توفرها، وتحقق من الإنترنت ولغة الإملاء. لا تعمل في حقول كلمات المرور.</p></div></div>
+  <div class="acc"><button>الترجمة لا تعمل${I('chev')}</button><div class="ab"><p>تحتاج إنترنت. انسخ النص أو حدّده ثم اضغط «ترجمه». لا تعمل في حقول كلمات المرور.</p></div></div>
+  <div class="acc"><button>لا يظهر زر «ترجمه» عند النسخ${I('chev')}</button><div class="ab"><p>تأكد أنه مفعّل من «التخصيص ← الترجمة». لا يظهر مع النصوص المعلَّمة حساسة، ولا في وضع الخصوصية أو حقول كلمات المرور.</p></div></div>
+  <div class="acc"><button>لا تظهر اقتراحات${I('chev')}</button><div class="ab"><p>الاقتراحات معطّلة في حقول كلمات المرور ووضع الخصوصية. تأكد أن «اقتراحات الكلمات» مفعّلة من «الكتابة والاقتراحات».</p></div></div>
+  <div class="acc"><button>الكتابة بالسحب لا تتعرف على الكلمة${I('chev')}</button><div class="ab"><p>أضف الكلمة إلى «قاموسي الشخصي» ثم اسحب مجدداً مروراً بحروفها. تعمل على الحروف العادية فقط وفي حقول النص العادية.</p></div></div>
+  <div class="acc"><button>الكيبورد لا يظهر${I('chev')}</button><div class="ab"><p>من الصفحة الرئيسية فعّل «هياف برو» في إعدادات النظام، ثم اختَرها كلوحة أساسية.</p></div></div>
+ </div>
+ <h2>تواصل معنا</h2>
+ <div class="card flat">
+  <button class="li" id="hBug">${ICO('bug')}<span class="t"><b>الإبلاغ عن مشكلة</b><small>لا ترسل كلمات مرور أو بيانات حساسة</small></span><svg class="ch" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+  <button class="li" id="hMail">${ICO('mail')}<span class="t"><b>مراسلة الدعم</b><small style="direction:ltr;text-align:right">${SUPPORT}</small></span><svg class="ch" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+ </div>`,
+ bind:()=>{
+  const run=()=>{reloadD();try{st=JSON.parse(A.status())}catch(e){}const x=diag();
+   const r=(l,ok,t)=>`<div class="row"><span>${l}</span><span class="${ok?'ok':'bad'}">${t}</span></div>`;
+   $('#dg').innerHTML=r('الكيبورد مفعّل',st.enabled,st.enabled?'نعم ✓':'لا ✗')+r('الكيبورد الأساسي',st.selected,st.selected?'نعم ✓':'لا ✗')+r('التعرف على الصوت',x.v,x.v?'متوفر ✓':'غير متوفر ✗')+`<div class="row"><span>الجهاز</span><span class="val" style="direction:ltr">Android ${esc(x.d.android||'?')} · ${esc((x.d.brand||'')+' '+(x.d.model||''))}</span></div>`;};
+  run();$('#dgRun').onclick=()=>{run();toast('تم الفحص')};
+  $('#dgCp').onclick=()=>{A.copy(diagText());toast('تم نسخ التقرير')};
+  $('#hBug').onclick=()=>A.mail(SUPPORT,'بلاغ مشكلة — هياف برو',`وصف المشكلة:\n\n\n—— معلومات تقنية ——\n${diagText()}`);
+  $('#hMail').onclick=()=>A.mail(SUPPORT,'استفسار — هياف برو','');
+ }},
+
+share:{title:'شارك التطبيق',render:()=>`
+ <div class="aboutHero"><div class="lg">${I('share').replace('<svg','<svg style="width:46px;height:46px;stroke:var(--accent);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round"')}</div><b>شارك هياف برو</b><span>ساعد أصدقاءك على كتابة أذكى وأسرع</span></div>
+ <div class="card pad"><div class="note" style="padding:0;color:var(--text)" id="shTxt"></div></div>
+ <div style="display:flex;flex-direction:column;gap:10px"><button class="btn" id="shGo">${I('share')}مشاركة</button><button class="btn ghost" id="shCp">${I('copy')}نسخ الرابط</button></div>`,
+ bind:()=>{$('#shTxt').textContent=SHARE_TEXT;$('#shGo').onclick=()=>A.share(SHARE_TEXT);$('#shCp').onclick=()=>{A.copy(SITE);toast('تم نسخ الرابط')}}},
+
+about:{title:'حول المطور',render:()=>`
+ <div class="aboutHero"><div class="lg" id="abLogo">هـ</div><b>هياف برو</b><span>اكتب بذكاء. عبّر بلا حدود.</span>
+  <div class="stats"><i>الإصدار <b>${esc(st.version||'6.0')}</b></i><i><b>بلا إعلانات</b></i><i>Android <b>7+</b></i></div></div>
+ <h2>التطبيق</h2>
+ <div class="card"><div class="kv" id="abVer"><span>الإصدار</span><span>${esc(st.version||'—')}</span></div>
+  <div class="kv"><span>المطوّر</span><span style="direction:rtl">TOLQAR</span></div>
+  <div id="abTech"></div></div>
+ <div class="devnote"><h3>ملاحظة المطوّر</h3>هياف برو صُنع ليكون كيبوردًا عربيًا أولًا: سريعًا، خفيفًا، ويحترم خصوصيتك. كل قسم في «المزيد» يتطوّر خطوة بخطوة، وملاحظاتك هي ما يحدّد القادم. شكرًا لأنك تكتب به.<div class="sig" style="margin-top:8px">『 هـيـاف | 𝙰𝙸𝚅𝙴𝚇 』𓄂¹•</div></div>
+ <h2>ما الجديد</h2>
+ <div class="card"><div class="tl" style="padding:10px 18px 2px">
+  <div class="it"><b>6.0 — مركز «المزيد»</b><small>عشرة أقسام جديدة: كتابة بالسحب، إملاء صوتي، اختصارات متقدمة، قاموس شخصي، اقتراح رموز، تصحيح تلقائي، وضع الخصوصية، نسخ احتياطي واستيراد، مساعدة بفحص سريع، ومظهر TOLQAR البرتقالي.</small></div>
+  <div class="it"><b>5.0 — زر الترجمة</b><small>«ترجمه» عند النسخ والتحديد مع كشف تلقائي للغة واختيار أي لغة.</small></div>
+  <div class="it"><b>4.0 — الحافظة والأرقام</b><small>لوحة أرقام جديدة، حافظة بتبويبات، وخط IBM Plex Sans Arabic.</small></div></div></div>
+ <h2>تواصل</h2>
+ <div class="card flat">
+  <button class="li" data-u="${SITE}">${ICO('globe')}<span class="t"><b>الموقع</b><small style="direction:ltr;text-align:right">tolqar.com</small></span><svg class="ch" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+  <button class="li" id="abMail">${ICO('mail')}<span class="t"><b>التواصل</b><small style="direction:ltr;text-align:right">${SUPPORT}</small></span><svg class="ch" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+  <button class="li" id="abPriv">${ICO('shield')}<span class="t"><b>سياسة الخصوصية</b><small>ما نخزّنه وما لا نجمعه</small></span><svg class="ch" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+ </div>
+ <h2>تراخيص المصادر المفتوحة</h2>
+ <div class="card">
+  <div class="acc"><button>IBM Plex Sans Arabic${I('chev')}</button><div class="ab"><p>خط الواجهة، من IBM، بترخيص SIL Open Font License 1.1 (OFL). يُسمح باستخدامه وتضمينه وتوزيعه بحرية مع الإبقاء على إشعار الترخيص.</p></div></div>
+  <div class="acc"><button>خدمات الترجمة${I('chev')}</button><div class="ab"><p>تستخدم الترجمة واجهة Google Translate العامة، وMyMemory كبديل، عبر الإنترنت. هذه خدمات خارجية وليست مكتبات مضمّنة في التطبيق، وتخضع لشروط مزوّديها.</p></div></div>
+ </div>
+ <div class="info" style="margin-top:16px">${I('heart')}<div>الشكر: صُمم وطُوّر بواسطة TOLQAR. الخط: IBM Plex Sans Arabic من IBM. الأيقونات مرسومة خصيصاً للتطبيق.</div></div>`,
+ bind:B=>{
+  B.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>A.openUrl(b.dataset.u));
+  $('#abMail').onclick=()=>A.mail(SUPPORT,'تواصل — هياف برو','');
+  $('#abPriv').onclick=()=>openPage('privacy');
+  const tap=()=>{aboutTaps++;if(aboutTaps>=7&&!devOn){devOn=true;showTech();toast('تم إظهار المعلومات التقنية')}else if(aboutTaps>=3&&!devOn)toast('باقي '+(7-aboutTaps)+' نقرات')};
+  function showTech(){let d={};try{d=JSON.parse(A.deviceInfo())}catch(e){}
+   $('#abTech').innerHTML=`<div class="kv"><span>الحزمة</span><span>com.harf.keyboard</span></div><div class="kv"><span>النظام</span><span>Android ${esc(d.android||'?')} / SDK ${esc(d.sdk||'?')}</span></div><div class="kv"><span>الجهاز</span><span>${esc((d.brand||'')+' '+(d.model||''))}</span></div>`}
+  $('#abLogo').onclick=tap;$('#abVer').onclick=tap;aboutTaps=0;if(devOn)showTech();
+ }}
+};
+
+function vFill(){
+  const e=$('#vStat');if(!e)return;let ok=false;try{ok=!!A.voiceAvailable()}catch(x){}
+  e.textContent=ok?'متوفرة ✓':'غير متوفرة ✗';e.className=ok?'ok':'bad';
+}
+
+/* ---------- نتائج الحفظ والاستيراد (تُستدعى من أندرويد) ---------- */
+function exported(ok){toast(ok?'تم حفظ النسخة الاحتياطية':'لم يتم الحفظ')}
+function imported(text){
+  if(subOpen!=='backup')return;
+  const box=$('#bkPrev');if(!box)return;
+  let obj=null;try{obj=JSON.parse(text)}catch(e){}
+  if(!obj||obj.app!=='hayaf-pro'||!obj.data){box.innerHTML='';toast('ملف غير صالح: ليس نسخة من هياف برو');return}
+  const d=sanitize(obj.data),n=Object.keys(d).length;
+  if(!n){box.innerHTML='';toast('الملف لا يحتوي إعدادات صالحة');return}
+  pendingImport=d;
+  box.innerHTML=`<div class="info" style="margin-top:14px">${I('info')}<div>ملف صالح: ${n} عنصراً، منها ${(d.shortcuts||[]).length} اختصار و${(d.userWords||[]).length} كلمة في القاموس. سيحل محل إعداداتك الحالية.</div></div><button class="btn danger" id="bkApply" style="margin-top:10px">${I('down')}تطبيق الاستيراد</button>`;
+  arm($('#bkApply'),'اضغط مرة أخرى للتأكيد',()=>{
+    Object.assign(D,pendingImport);try{A.saveSettings(JSON.stringify(pendingImport))}catch(e){}
+    pendingImport=null;applyTheme();renderCustom();box.innerHTML='';toast('تم استيراد التفضيلات');rerender();
+  });
+}
+
+/* ---------- الرجوع ودورة الحياة ---------- */
+window.app={refresh,exported,imported,back:()=>{if(closePage())return true;if(tab!=='home'){go('home');return true}return false}};
+applyTheme();renderCustom();renderMore();refresh();
 })();
 </script>
 </body>
