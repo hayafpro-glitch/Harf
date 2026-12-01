@@ -48,8 +48,44 @@ class HarfIME : InputMethodService() {
         else getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
     }
 
+    // «انسخ للترجمة»: الزر العائم ونافذة الترجمة فوق التطبيقات
+    private var overlayObj: TranslateOverlay? = null
+    private val overlay: TranslateOverlay
+        get() = overlayObj ?: TranslateOverlay(this) { t -> insertFromOverlay(t) }.also { overlayObj = it }
+
+    private fun insertFromOverlay(t: String): Boolean {
+        val c = currentInputConnection ?: return false
+        c.commitText(t, 1)
+        return true
+    }
+
+    private fun currentClipText(): String = try {
+        val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        cm.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(this)?.toString()?.trim() ?: ""
+    } catch (e: Exception) { "" }
+
+    private fun maybeFloat(t: String) {
+        if (t.length < 2 || t.length > 4000) return
+        val st = try { JSONObject(Prefs.load(this)) } catch (e: Exception) { return }
+        if (!st.optBoolean("trFloat", false) || st.optBoolean("incognito", false)) return
+        if (!TranslateOverlay.canDraw(this)) return
+        try {
+            val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+            val sensitive = cm.primaryClipDescription?.extras?.getBoolean("android.content.extra.IS_SENSITIVE", false)
+            if (sensitive == true) return
+        } catch (e: Exception) { }
+        if (isInputViewShown && currentInputEditorInfo != null) {
+            val ed = try { JSONObject(editorJson()) } catch (e: Exception) { null }
+            if (ed != null && (ed.optString("kind") == "password" || ed.optBoolean("noPers"))) return
+        }
+        overlay.showBubble(t)
+    }
+
     private val clipListener = ClipboardManager.OnPrimaryClipChangedListener {
-        if (pageReady) js("harf.clipChanged()")
+        val t = currentClipText()
+        val own = t.isNotEmpty() && overlay.isOwn(t)
+        if (pageReady && !own) js("harf.clipChanged()")
+        if (!own) maybeFloat(t)
     }
 
     override fun onCreate() {
@@ -132,6 +168,8 @@ class HarfIME : InputMethodService() {
             (getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager)
                 .removePrimaryClipChangedListener(clipListener)
         } catch (e: Exception) { }
+        overlayObj?.destroy()
+        overlayObj = null
         webView?.destroy()
         webView = null
         super.onDestroy()
@@ -226,6 +264,7 @@ class HarfIME : InputMethodService() {
 
         @JavascriptInterface
         fun copyText(s: String): Boolean = try {
+            overlay.ignore(s)
             val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
             cm.setPrimaryClip(ClipData.newPlainText("hayaf", s))
             true

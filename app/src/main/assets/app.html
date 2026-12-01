@@ -247,13 +247,14 @@ nav button.on{color:var(--accent);font-weight:600}
     <li>اسحب إصبعك على الحروف دون رفعه لكتابة كلمة كاملة.</li>
     <li>🎤 بجانب 🌐 للإملاء الصوتي بالعربية والإنجليزية.</li>
     <li>انسخ نصاً أو حدّده فيظهر زر «ترجمه» أربع ثوانٍ لترجمته فوراً.</li>
+    <li>فعّل «انسخ للترجمة» من «المميزات» ليظهر زر «ترجمه» فوق أي تطبيق عند النسخ.</li>
     <li>اكتب اختصارك ثم مسافة ليتحوّل إلى المحتوى الكامل.</li>
     <li>اسحب على المسافة لتحريك المؤشر، وضغطة مطوّلة عليها تبدّل الكيبورد.</li>
   </ul></div>
 </section>
 
 <section class="page" id="p-custom">
-  <h1>التخصيص</h1>
+  <h1>المميزات</h1>
   <div id="customBody"></div>
 </section>
 
@@ -269,7 +270,7 @@ nav button.on{color:var(--accent);font-weight:600}
 
 <nav>
   <button data-tab="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>الرئيسية</span></button>
-  <button data-tab="custom"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="8" cy="10" r="1.2"/><circle cx="12" cy="7.5" r="1.2"/><circle cx="16" cy="10" r="1.2"/><path d="M12 21c-1.5 0-2-1.2-1.3-2.2.8-1.1.1-2.3-1.2-2.3H8"/></svg><span>التخصيص</span></button>
+  <button data-tab="custom"><svg viewBox="0 0 24 24"><path d="M10 3.5 12 9l5.5 2L12 13l-2 5.5L8 13l-5.5-2L8 9z"/><path d="M18.5 3v4M16.5 5h4M18 16.5v4M16 18.5h4"/></svg><span>المميزات</span></button>
   <button data-tab="more"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg><span>المزيد</span></button>
 </nav>
 <div class="toast" id="toast"></div>
@@ -291,7 +292,7 @@ const A=window.Android||{
   mail:(to,s,b)=>window.open('mailto:'+to+'?subject='+encodeURIComponent(s)+'&body='+encodeURIComponent(b)),
   copy:t=>{try{navigator.clipboard.writeText(t)}catch(e){}return true},
   deviceInfo:()=>JSON.stringify({android:'14',sdk:34,model:'Browser',brand:'Test'}),
-  voiceAvailable:()=>true,
+  voiceAvailable:()=>true,overlayGranted:()=>true,openOverlaySettings:()=>{},
   exportBackup:(j,n)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([j],{type:'application/json'}));a.download=n;a.click();setTimeout(()=>window.app.exported(true),100)},
   importBackup:()=>{const f=document.createElement('input');f.type='file';f.onchange=()=>f.files[0]&&f.files[0].text().then(t=>window.app.imported(t));f.click()}
 };
@@ -330,14 +331,14 @@ const THEMES=[
  {id:'neon',name:'نيون',tags:'وردي متحرك توهج',sec:'more',kb:'#0a0a12',key:'#15151f',kt:'#f4f4ff',ac:'#ff3df0',at:'#16001a',star:1}
 ];
 const D={lang:'ar',digits:'western',sound:true,vibrate:true,preview:true,theme:'tolqar',kh:46,dblSpace:true,numRow:true,kw:100,fs:100,al:'center',tbMode:'auto',ti:2,fx:'pop',anim:true,
-  phrases:[],shortcuts:[],userWords:[],trChip:true,trTo:'auto',trTarget:'auto',
+  phrases:[],shortcuts:[],userWords:[],trChip:true,trFloat:false,trTo:'auto',trTarget:'auto',
   learn:true,incognito:false,sgWords:true,sgNext:true,sgEmoji:true,autoFix:true,autoCap:true,scOn:true,
   swipe:true,swipeTrail:true,swipeSens:1,spaceCursor:true,voiceKey:true,voiceLang:'auto',voiceSpace:true,appLang:'ar',customThemes:[],stat_words:0,stat_clips:0};
 function reloadD(){try{Object.assign(D,JSON.parse(A.loadSettings()||'{}'))}catch(e){}}
 reloadD();
 function set(k,v){D[k]=v;try{A.saveSettings(JSON.stringify({[k]:v}))}catch(e){}if(k==='theme')applyTheme()}
 const SCHEMA={
- bool:['sound','vibrate','preview','dblSpace','numRow','anim','trChip','learn','incognito','sgWords','sgNext','sgEmoji','autoFix','autoCap','scOn','swipe','swipeTrail','spaceCursor','voiceKey','voiceSpace'],
+ bool:['sound','vibrate','preview','dblSpace','numRow','anim','trChip','trFloat','learn','incognito','sgWords','sgNext','sgEmoji','autoFix','autoCap','scOn','swipe','swipeTrail','spaceCursor','voiceKey','voiceSpace'],
  num:{kh:[34,72],kw:[50,100],fs:[80,150],ti:[1,8],swipeSens:[.5,2]},
  en:{lang:['ar','en'],digits:['western','arabic'],theme:THEMES.map(t=>t.id),al:['center','left','right'],tbMode:['auto','show','hide'],fx:['none','pop','ripple','glow'],trTo:['auto',...LANGS.map(x=>x[0])],voiceLang:VLANGS.map(x=>x[0]),trTarget:['auto','ar','en'],appLang:['ar']}
 };
@@ -439,6 +440,7 @@ function refresh(){
   else if(st.enabled){s.textContent='تم التفعيل. الآن اختر «كيبورد هياف برو» من القائمة.';b.textContent='اختر كيبورد هياف برو كلوحة أساسية';b.dataset.a='pick'}
   else{s.textContent='اللوحة غير مفعّلة بعد. فعّل «كيبورد هياف برو» من إعدادات النظام ثم ارجع هنا.';b.textContent='فعّل لوحة كيبورد هياف برو';b.dataset.a='enable'}
   if(subOpen&&PAGES[subOpen].live)PAGES[subOpen].live();
+  trPermUI();
 }
 $('#mainBtn').onclick=e=>{e.currentTarget.dataset.a==='enable'?A.openEnable():A.openPicker()};
 
@@ -541,7 +543,9 @@ document.querySelectorAll('#thTabs button').forEach(b=>b.onclick=()=>{thTab=b.da
   $('#appSub').textContent=EN?'كيبورد هياف برو':'Keyboard Hayaf PRO';
   document.title=EN?'Keyboard Hayaf PRO':'كيبورد هياف برو';})();
 
-/* ---------- التخصيص ---------- */
+/* ---------- المميزات ---------- */
+function ovOK(){try{return A.overlayGranted?!!A.overlayGranted():true}catch(e){return true}}
+function trPermUI(){const r=$('#trPerm');if(r)r.hidden=!(D.trFloat&&!ovOK())}
 function renderCustom(){
   $('#customBody').innerHTML=
   `<h2>المظهر</h2>
@@ -562,12 +566,18 @@ function renderCustom(){
    <h2>الترجمة</h2>
    <div class="card">
    ${toggle('trChip','زر «ترجمه» عند النسخ والتحديد','يظهر أربع ثوانٍ في شريط الاقتراحات')}
-   ${select('trTo','الترجمة إلى',[['auto','تلقائي (للعربية، والعربي للإنجليزية)'],...LANGS])}</div>
+   ${select('trTo','الترجمة إلى',[['auto','تلقائي (للعربية، والعربي للإنجليزية)'],...LANGS])}
+   ${toggle('trFloat','انسخ للترجمة (زر عائم)','انسخ نصاً في أي تطبيق فيظهر زر «ترجمه» على حافة الشاشة. لا يُرسل شيء قبل أن تضغطه')}
+   <div class="row" id="trPerm" hidden><div>يلزم إذن «الظهور فوق التطبيقات»<small>اضغط، فعّل الإذن لهياف، ثم ارجع</small></div><button class="btn sm" id="trPermBtn">منح الإذن</button></div></div>
    <h2>عبارات سريعة</h2>
    <div class="card pad"><textarea id="ph" placeholder="سطر لكل عبارة، وتظهر في زر العبارات بالكيبورد">${esc((D.phrases||[]).join('\n'))}</textarea></div>
    <h2>الصوت والاهتزاز</h2>
    <div class="card">${toggle('sound','صوت النقر')}${toggle('vibrate','الاهتزاز')}</div>`;
   const B=$('#customBody');bindGeneric(B);
+  const tf=B.querySelector('input[data-k="trFloat"]');
+  if(tf)tf.onchange=()=>{set('trFloat',tf.checked);if(tf.checked&&!ovOK()){try{A.openOverlaySettings()}catch(e){}toast('فعّل «السماح بالظهور فوق التطبيقات» لهياف ثم ارجع')}trPermUI()};
+  $('#trPermBtn').onclick=()=>{try{A.openOverlaySettings()}catch(e){}};
+  trPermUI();
   $('#chTheme').onclick=()=>{go('home');setTimeout(()=>{const g=$('#thGrid');if(g)g.scrollIntoView({behavior:'smooth',block:'start'})},60)};
   let pt;$('#ph').oninput=e=>{clearTimeout(pt);const v=e.target.value;pt=setTimeout(()=>set('phrases',v.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,40)),400)};
 }
@@ -707,7 +717,7 @@ shortcuts:{title:'الاختصارات',render:()=>`
 
 privacy:{title:'الخصوصية والأمان',live:()=>{},render:()=>`
  ${info('كيبورد هياف برو لا يرسل ولا يسجّل ما تكتبه. الاقتراحات والتعلّم وسجل الحافظة تبقى على جهازك. الميزتان اللتان تعتمدان على خدمة خارجية: الترجمة (عند طلبك فقط) والإملاء الصوتي (تعالجه خدمة الكلام في نظامك).','shield')}
- <h2>التخصيص</h2><div class="card">
+ <h2>الخيارات</h2><div class="card">
  ${toggle('learn','تعلّم الكلمات','يحفظ الكلمات المتكررة على جهازك لتحسين الاقتراحات')}
  ${toggle('incognito','وضع الخصوصية','يوقف الاقتراحات والتعلّم وسجل الحافظة وزر الترجمة التلقائي في كل مكان')}</div>
  <h2>الحماية التلقائية</h2><div class="card pad"><ul class="listc">
@@ -777,7 +787,8 @@ help:{title:'المساعدة والدعم',render:()=>`
   <div class="acc"><button>الإعدادات لا تُطبَّق${I('chev')}</button><div class="ab"><p>تُحمَّل الإعدادات كلما فتحت الكيبورد. أغلقه وافتحه من جديد، وتأكد أن «كيبورد هياف برو» هي اللوحة المختارة من الصفحة الرئيسية.</p></div></div>
   <div class="acc"><button>الكتابة الصوتية لا تعمل${I('chev')}</button><div class="ab"><p>تحتاج خدمة التعرف على الكلام في جهازك (Google). اضغط «تشغيل الفحص» أعلاه للتأكد من توفرها، وتحقق من الإنترنت ولغة الإملاء. لا تعمل في حقول كلمات المرور.</p></div></div>
   <div class="acc"><button>الترجمة لا تعمل${I('chev')}</button><div class="ab"><p>تحتاج إنترنت. انسخ النص أو حدّده ثم اضغط «ترجمه». لا تعمل في حقول كلمات المرور.</p></div></div>
-  <div class="acc"><button>لا يظهر زر «ترجمه» عند النسخ${I('chev')}</button><div class="ab"><p>تأكد أنه مفعّل من «التخصيص ← الترجمة». لا يظهر مع النصوص المعلَّمة حساسة، ولا في وضع الخصوصية أو حقول كلمات المرور.</p></div></div>
+  <div class="acc"><button>الزر العائم «ترجمه» لا يظهر فوق التطبيقات${I('chev')}</button><div class="ab"><p>فعّل «انسخ للترجمة (زر عائم)» من «المميزات ← الترجمة»، وامنح هياف إذن «الظهور فوق التطبيقات» من إعدادات النظام، وتأكد أن «كيبورد هياف برو» هي لوحة المفاتيح المختارة. لا يظهر مع النصوص الحساسة ولا في وضع الخصوصية.</p></div></div>
+  <div class="acc"><button>لا يظهر زر «ترجمه» عند النسخ${I('chev')}</button><div class="ab"><p>تأكد أنه مفعّل من «المميزات ← الترجمة». لا يظهر مع النصوص المعلَّمة حساسة، ولا في وضع الخصوصية أو حقول كلمات المرور.</p></div></div>
   <div class="acc"><button>لا تظهر اقتراحات${I('chev')}</button><div class="ab"><p>الاقتراحات معطّلة في حقول كلمات المرور ووضع الخصوصية. تأكد أن «اقتراحات الكلمات» مفعّلة من «الكتابة والاقتراحات».</p></div></div>
   <div class="acc"><button>الكتابة بالسحب لا تتعرف على الكلمة${I('chev')}</button><div class="ab"><p>أضف الكلمة إلى «قاموسي الشخصي» ثم اسحب مجدداً مروراً بحروفها. تعمل على الحروف العادية فقط وفي حقول النص العادية.</p></div></div>
   <div class="acc"><button>الكيبورد لا يظهر${I('chev')}</button><div class="ab"><p>من الصفحة الرئيسية فعّل «كيبورد هياف برو» في إعدادات النظام، ثم اختَرها كلوحة أساسية.</p></div></div>

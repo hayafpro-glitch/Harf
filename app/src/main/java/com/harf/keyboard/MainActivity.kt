@@ -268,6 +268,26 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
+        fun overlayGranted(): Boolean = try {
+            Settings.canDrawOverlays(this@MainActivity)
+        } catch (e: Exception) { false }
+
+        @JavascriptInterface
+        fun openOverlaySettings() {
+            runOnUiThread {
+                try {
+                    startActivity(
+                        Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))
+                    )
+                } catch (e: Exception) {
+                    try {
+                        startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION))
+                    } catch (e2: Exception) { }
+                }
+            }
+        }
+
+        @JavascriptInterface
         fun openUrl(url: String) {
             if (!url.startsWith("https://")) return
             runOnUiThread {
