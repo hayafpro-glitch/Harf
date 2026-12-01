@@ -271,6 +271,17 @@ class HarfIME : InputMethodService() {
         } catch (e: Exception) { false }
 
         @JavascriptInterface
+        fun shareText(s: String): Boolean = try {
+            val send = Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_TEXT, s)
+            }
+            val chooser = Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            this@HarfIME.startActivity(chooser)
+            true
+        } catch (e: Exception) { false }
+
+        @JavascriptInterface
         fun clipSensitive(): Boolean = try {
             val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
             cm.primaryClipDescription?.extras?.getBoolean("android.content.extra.IS_SENSITIVE", false) ?: false

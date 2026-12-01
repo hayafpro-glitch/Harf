@@ -259,6 +259,29 @@ input[type=range]{accent-color:var(--accent);width:140px}
 .tips.num li{counter-increment:t;display:flex;gap:10px;align-items:flex-start;padding:3px 0}
 .tips.num li::before{content:counter(t,arabic-indic);flex:0 0 22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent);margin-top:1px}
 .tips.num li>span{flex:1}
+/* ---------- الحافظة: تبويبات علوية + شريط الأيقونات + محرّر ---------- */
+.emo-grid.cl{height:calc(var(--kh)*3 + 18px - 42px)}
+.cl-tabs{display:flex;direction:rtl;gap:2px;padding:0 6px 4px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x}
+.cl-tabs::-webkit-scrollbar{display:none}
+.cl-tab{flex:1 0 auto;border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;color:var(--muted);font:inherit;font-size:14px;padding:7px 12px;white-space:nowrap}
+.cl-tab.on{color:var(--keyText);border-bottom-color:var(--accent);font-weight:700}
+.cl-tab.press{background:var(--key2)}
+.cl-i.open{background:color-mix(in srgb,var(--key2) 55%,transparent);border-radius:10px}
+.cl-a{flex:0 0 100%;display:flex;direction:ltr;gap:4px;margin:2px 8px 8px;padding:4px;border-radius:14px;background:var(--key2);border:1px solid var(--line)}
+.cl-a button{flex:1;height:38px;padding:0;border:0;border-radius:10px;background:transparent;color:var(--keyText);display:flex;align-items:center;justify-content:center}
+.cl-a button.on{color:var(--accent)}
+.cl-a button.press{background:var(--key)}
+.cl-a button .ki{width:20px;height:20px;margin:0}
+.cl-edit{display:flex;flex-direction:column;gap:6px;padding:2px 6px 8px}
+.cl-eh{display:flex;align-items:center;gap:8px;direction:rtl}
+.cl-eh b{flex:1;text-align:center;font-size:14px;font-weight:600;color:var(--muted)}
+.cl-eh button{display:flex;align-items:center;gap:4px;height:34px;padding:0 14px;border:0;border-radius:10px;background:var(--key);color:var(--keyText);font:inherit;font-size:14px}
+.cl-eh button.ok{background:var(--accent);color:var(--accentText,#fff)}
+.cl-eh button.press{filter:brightness(1.15)}
+.cl-eh .ki{width:16px;height:16px}
+.cl-ev{min-height:54px;max-height:84px;overflow-y:auto;background:var(--key);border:1px solid var(--line);border-radius:10px;padding:8px 10px;color:var(--keyText);font-size:16px;line-height:1.5;white-space:pre-wrap;word-break:break-word;unicode-bidi:plaintext;text-align:start}
+.cr{display:inline-block;width:2px;height:1.15em;margin:0 1px;background:var(--accent);vertical-align:text-bottom;animation:crb 1s steps(1) infinite}
+@keyframes crb{50%{opacity:0}}
 </style>
 </head>
 <body>
@@ -359,7 +382,9 @@ const MARKS=/[\u064B-\u0653\u0670]/;
 /* وضع المعاينة: يُحمَّل داخل محرّر الثيم في التطبيق ويعرض الكيبورد الحقيقي دون أن يكتب شيئاً */
 const PREVIEW=/[?&]preview=1/.test(location.search);
 let CUR=null,PV_SEL='';
-const A=PREVIEW?makePreviewBridge():(window.Android||makeMock());
+let EDIT=null;
+const RA=PREVIEW?makePreviewBridge():(window.Android||makeMock());
+const A=new Proxy({},{get:(_,k)=>{const e=EDIT&&typeof k==='string'&&Object.prototype.hasOwnProperty.call(EBR,k)&&EBR[k],o=e||RA[k];return typeof o==='function'?(...a)=>o.apply(e?null:RA,a):o}});
 function makePreviewBridge(){
   document.documentElement.classList.add('pv');
   const f={editorInfo:()=>'{"kind":"text","enter":"enter"}',loadSettings:()=>'{}',
@@ -382,6 +407,7 @@ function makeMock(){
     selected:()=>t.value.slice(t.selectionStart,t.selectionEnd),
     translate:(id,s,to)=>setTimeout(()=>window.harf.translated(id,true,'(تجريبي) '+s,/[\u0600-\u06FF]/.test(s)?'ar':'en'),300),
     copyText:s=>{try{navigator.clipboard.writeText(s)}catch(e){}return true},
+    shareText:s=>{try{if(navigator.share)navigator.share({text:s});else navigator.clipboard.writeText(s)}catch(e){}return true},
     before:n=>t.value.slice(Math.max(0,t.selectionStart-n),t.selectionStart),
     commit:s=>set(s,t.selectionStart,t.selectionEnd),
     del:n=>set('',Math.max(0,t.selectionStart-n),t.selectionStart),
@@ -624,7 +650,9 @@ const KP={
  hijri:'<path d="M19 14.5A8 8 0 0 1 9.5 5 8 8 0 1 0 19 14.5z"/><path d="M17.5 3v4M15.5 5h4"/>',
  x:'<path d="M6 6l12 12M18 6 6 18"/>',
  trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
- bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>'
+ bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+ share:'<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.9l7.6-4.4M8.2 13.1l7.6 4.4"/>',
+ edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'
 };
 const LI={'⌫':'bksp','⇧':'shift','🌐':'globe','🎤':'mic','↵':'enter','➤':'send','⌕':'search','✓':'check','←':'arrL','→':'arrR','⇤':'tabL','⇥':'tabR','␣':'space','↩':'back','☺':'smile','＋':'plus','📌':'pin','⋮':'more','🕘':'clock','😀':'smile','👍':'thumb','❤️':'heart','🌿':'leaf','☕':'cup','⚽':'ball','🇾🇪':'flag','🕒':'clock','📅':'calendar','☪':'hijri'};
 const kic=n=>'<svg class="ki" viewBox="0 0 24 24">'+KP[n]+'</svg>';
@@ -888,6 +916,7 @@ function render(){
   kbdEl.classList.toggle('bgimg',!!(ct&&ct.bi&&/^data:image\//.test(ct.bi)));
   keysEl.innerHTML='';
   const dir=S.lang==='ar'?'rtl':'ltr';
+  if(EDIT)keysEl.appendChild(edPanel());
   if(S.mode==='emoji'){renderEmoji();reportHeight();return}
   if(S.mode==='phrases'){renderPhrases();reportHeight();return}
   if(S.mode==='clip'){renderClip();reportHeight();return}
@@ -1140,7 +1169,8 @@ document.querySelectorAll('.tb').forEach(b=>tap(b,()=>{
   if(a==='right')A.move(S.lang==='ar'?-1:1);
   if(a==='delword'){(tbAuto(true),A.deleteWord());setTimeout(updateSugg,60)}
   if(a==='harakat'&&S.lang==='ar'){S.shift=S.shift?0:1;render()}
-  if(a==='clip'){grabClip();S.mode=S.mode==='clip'?'letters':'clip';clOpen=-1;render()}
+  if(a==='clip'&&EDIT){clEditEnd(false)}
+  else if(a==='clip'){grabClip();S.mode=S.mode==='clip'?'letters':'clip';clOpen=null;render()}
   if(a==='phrases'){S.mode=S.mode==='phrases'?'letters':'phrases';render()}
   if(a==='picker')A.picker();
   if(a==='langen'||a==='langar'){const t=a==='langen'?'en':'ar';if(S.lang!==t)switchLang()}
@@ -1303,18 +1333,18 @@ document.querySelectorAll('#oDig button').forEach(b=>b.onclick=()=>{S.digits=b.d
 
 
 /* ---------- numpad + clipboard ---------- */
-const CLIP_TTL=60*60*1000;
+const CLIP_MAX=100;
 let CL=store.get('harf.cl',{});
 function saveCL(){store.set('harf.cl',CL);try{A.saveSettings(JSON.stringify({stat_clips:(CL['الحافظة']||[]).length}))}catch(e){}}
 function clList(c){return CL[c]||(CL[c]=[])}
 if(!CL.__seed){CL.__seed=1;if((S.phrases||[]).length)CL['جملي']=S.phrases.map(v=>({t:'',v,ts:Date.now()}));saveCL()}
-function pruneClips(){const l=clList('الحافظة'),n=Date.now(),k=l.filter(x=>x.p||n-x.ts<CLIP_TTL);if(k.length!==l.length){CL['الحافظة']=k;saveCL()}}
+function trimClips(l){let n=0;for(let i=0;i<l.length;i++){if(!l[i].p&&++n>CLIP_MAX){l.splice(i,1);i--}}}
 const CPRE={
  'مزخرفة':[['بسملة','﷽'],['سلام','✦ السلام عليكم ورحمة الله وبركاته ✦'],['صباح','☆•°°•☆ صباح الخير ☆•°°•☆'],['شكر','❁ شكراً لك ❁'],['دعاء','﴿ رَبِّ زِدْنِي عِلْمًا ﴾'],['فاصل','• ━━━━ ✦ ━━━━ •'],['هياف برو','꧁ هياف برو ꧂'],['ترحيب','✧･ﾟ: *✧･ﾟ:* مرحباً بك *:･ﾟ✧*:･ﾟ✧']],
  'حب':[['','أحبك ❤️'],['','أحبك أكثر مما تتخيل 💕'],['','وجودك يكمل أيامي 🌹'],['','اشتقت لك كثير'],['','يا نور عيني ✨'],['','قلبي معك أينما كنت ❤️'],['','أنت أجمل ما في حياتي 💖'],['','صباح الورد على أغلى الناس 🌸']]
 };
-let clCat=store.get('harf.clcat','الحافظة'),clOpen=-1,lastClip=store.get('harf.lastclip','');
-function addClip(cat,v,t){v=(v||'').trim();if(!v||v.length>2000)return false;const l=clList(cat),i=l.findIndex(x=>x.v===v);if(i>=0){l[i].ts=Date.now();saveCL();return false}l.unshift({t:t||'',v,ts:Date.now()});if(l.length>60)l.length=60;saveCL();return true}
+let clCat=store.get('harf.clcat','الحافظة'),clOpen=null,clScroll=0,lastClip=store.get('harf.lastclip','');
+function addClip(cat,v,t){v=(v||'').trim();if(!v||v.length>2000)return false;const l=clList(cat),i=l.findIndex(x=>x.v===v);if(i>=0){l[i].ts=Date.now();saveCL();return false}l.unshift({t:t||'',v,ts:Date.now()});trimClips(l);saveCL();return true}
 function sensitiveClip(){try{return !!(A.clipSensitive&&A.clipSensitive())}catch(e){return false}}
 function grabClip(){if(priv()||sensitiveClip())return;let t='';try{t=(A.clipText&&A.clipText())||''}catch(e){}t=t.trim();if(!t||t===lastClip)return;lastClip=t;store.set('harf.lastclip',t);addClip('الحافظة',t);if(S.mode==='clip')render()}
 function addCur(){let t='';try{t=(A.selected()||'').trim()}catch(e){}if(!t){try{t=(A.clipText&&A.clipText()||'').trim()}catch(e){}}if(!t){toast('حدّد نصاً أو انسخه ثم اضغط زر الإضافة');return}addClip(clCat,t);toast('تمت الإضافة');render()}
@@ -1329,40 +1359,113 @@ function renderNum(){
   cells.forEach(c=>g.appendChild(makeKey(typeof c==='string'?specOf(c,9,9):c)));
   wrap.appendChild(g);keysEl.appendChild(wrap);
 }
-function renderClip(){
-  pruneClips();
+const CTABS=['الحافظة','الاختصارات','جملي','مزخرفة','حب'];
+if(!CTABS.includes(clCat))clCat='الحافظة';
+function clRows(){
+  if(clCat==='الاختصارات')return(S.shortcuts||[]).filter(x=>x&&x.k&&x.v).map(x=>({t:x.k,v:x.v,pre:1}));
   const own=clList(clCat).slice().sort((a,b)=>(b.p?1:0)-(a.p?1:0)||b.ts-a.ts);
-  const list=[...own,...(CPRE[clCat]||[]).map(([t,v])=>({t,v,pre:1}))];
+  return[...own,...(CPRE[clCat]||[]).map(([t,v])=>({t,v,pre:1}))];
+}
+function clDel(it){CL[clCat]=clList(clCat).filter(x=>x!==it);if(it.v===lastClip){lastClip='';store.set('harf.lastclip','')}toast('تم الحذف')}
+function clMenu(it){
+  const act=document.createElement('div');act.className='cl-a';
+  [['trash','حذف',()=>clDel(it)],
+   ['share','مشاركة',()=>{if(A.shareText)A.shareText(it.v);else toast('المشاركة غير متاحة')}],
+   ['edit','تعديل',()=>clEditStart(it)],
+   ['pin',it.p?'إلغاء التثبيت':'تثبيت',()=>{it.p=!it.p}],
+   ['send','إدراج',()=>{insert(it.v);updateSugg()}]
+  ].forEach(([ic,lab,fn])=>{
+    const b=document.createElement('button');b.type='button';b.title=lab;b.setAttribute('aria-label',lab);b.innerHTML=kic(ic);
+    if(ic==='pin'&&it.p)b.classList.add('on');
+    tap(b,()=>{fn();if(!EDIT){clOpen=null;saveCL();render()}});act.appendChild(b)});
+  return act;
+}
+function renderClip(){
+  const list=clRows();
+  const top=document.createElement('div');top.className='cl-tabs';
+  CTABS.forEach(c=>{const b=document.createElement('button');b.type='button';b.className='cl-tab'+(c===clCat?' on':'');b.textContent=c;
+    tap(b,()=>{clCat=c;clOpen=null;clScroll=0;store.set('harf.clcat',c);render()});top.appendChild(b)});
+  keysEl.appendChild(top);
   const grid=document.createElement('div');grid.className='emo-grid cl';grid.style.direction='rtl';
-  if(!list.length)grid.innerHTML='<div class="emo-empty" style="grid-column:1/-1">'+(clCat==='الحافظة'?'انسخ نصاً وسيظهر هنا، أو اضغط '+kic('plus'):'اضغط '+kic('plus')+' لحفظ النص المحدد أو المنسوخ')+'</div>';
-  list.forEach((it,i)=>{
-    const row=document.createElement('div');row.className='cl-i'+(it.p?' pin':'');
+  grid.addEventListener('scroll',()=>{clScroll=grid.scrollTop},{passive:true});
+  if(!list.length)grid.innerHTML='<div class="emo-empty" style="grid-column:1/-1">'+(clCat==='الحافظة'?'انسخ نصاً وسيظهر هنا، أو اضغط '+kic('plus'):clCat==='الاختصارات'?'لا توجد اختصارات بعد، أضفها من تطبيق هياف برو':'اضغط '+kic('plus')+' لحفظ النص المحدد أو المنسوخ')+'</div>';
+  let openRow=null;
+  list.forEach(it=>{
+    const row=document.createElement('div');row.className='cl-i'+(it.p?' pin':'')+(clOpen===it?' open':'');
     const body=document.createElement('button');body.type='button';body.className='cl-b';
     body.innerHTML=(it.t?'<span class="cl-t">'+esc(it.t)+'</span>':'')+'<span class="cl-v">'+esc(it.v.length>160?it.v.slice(0,160)+'…':it.v)+'</span>';
-    let y0=0;
-    body.addEventListener('pointerdown',e=>{y0=e.clientY;body.classList.add('press')});
-    body.addEventListener('pointercancel',()=>body.classList.remove('press'));
-    body.addEventListener('pointerup',e=>{body.classList.remove('press');if(Math.abs(e.clientY-y0)>8)return;tick('char');insert(it.v);updateSugg()});
+    let y0=0,lp=0,fired=false;
+    const stop=()=>{clearTimeout(lp);body.classList.remove('press')};
+    body.addEventListener('pointerdown',e=>{y0=e.clientY;fired=false;body.classList.add('press');
+      if(!it.pre)lp=setTimeout(()=>{fired=true;body.classList.remove('press');tick('char');clOpen=clOpen===it?null:it;render()},420)});
+    body.addEventListener('pointermove',e=>{if(Math.abs(e.clientY-y0)>8)stop()});
+    body.addEventListener('pointercancel',stop);
+    body.addEventListener('contextmenu',e=>e.preventDefault());
+    body.addEventListener('pointerup',e=>{clearTimeout(lp);body.classList.remove('press');if(fired||Math.abs(e.clientY-y0)>8)return;tick('char');insert(it.v);updateSugg()});
     row.appendChild(body);
     if(!it.pre){
       const m=document.createElement('button');m.type='button';m.className='cl-m';m.innerHTML=kic(it.p?'pin':'more');
-      m.addEventListener('click',()=>{clOpen=clOpen===i?-1:i;render()});
+      m.addEventListener('click',()=>{clOpen=clOpen===it?null:it;render()});
       row.appendChild(m);
-      if(clOpen===i){
-        const act=document.createElement('div');act.className='cl-a';
-        [[it.p?'إلغاء التثبيت':kic('pin')+' تثبيت',()=>{it.p=!it.p}],[kic('trash')+' حذف',()=>{CL[clCat]=clList(clCat).filter(x=>x!==it)}]].forEach(([lab,fn])=>{const b=document.createElement('button');b.type='button';b.innerHTML=lab;b.addEventListener('click',()=>{fn();clOpen=-1;saveCL();render()});act.appendChild(b)});
-        row.appendChild(act);
-      }
+      if(clOpen===it){row.appendChild(clMenu(it));openRow=row}
     }
     grid.appendChild(row);
   });
-  keysEl.appendChild(grid);
+  keysEl.appendChild(grid);grid.scrollTop=clScroll;
+  if(openRow)openRow.scrollIntoView({block:'nearest'});
   const tabs=document.createElement('div');tabs.className='row';tabs.dir='ltr';
   tabs.appendChild(makeKey({type:'mode',to:'letters',label:S.lang==='ar'?'أبج':'ABC',cls:'fn w15'}));
-  ['الحافظة','جملي','مزخرفة','حب'].forEach(c=>{const b=document.createElement('button');b.type='button';b.className='key cat t'+(c===clCat?' on':'');b.innerHTML='<span class="lb">'+c+'</span>';tap(b,()=>{clCat=c;clOpen=-1;store.set('harf.clcat',c);render()});tabs.appendChild(b)});
   tabs.appendChild(makeKey({type:'clipadd',label:'＋',cls:'fn w15'}));
   tabs.appendChild(makeKey({type:'bksp',label:'⌫',cls:'fn w15'}));
   keysEl.appendChild(tabs);
+}
+
+/* ---------- تعديل عنصر الحافظة داخل الكيبورد ---------- */
+const SEG=window.Intl&&Intl.Segmenter?new Intl.Segmenter(undefined,{granularity:'grapheme'}):null;
+function edHtml(){return esc(EDIT.v.slice(0,EDIT.a))+'<i class="cr"></i>'+esc(EDIT.v.slice(EDIT.a))}
+function edDraw(){const v=$('#clEv');if(!v||!EDIT)return;v.innerHTML=edHtml();const c=v.querySelector('.cr');if(c&&c.scrollIntoView)c.scrollIntoView({block:'nearest'})}
+function edPut(s,from,to){const E=EDIT;E.v=E.v.slice(0,from)+s+E.v.slice(to);E.a=from+s.length;edDraw()}
+const EBR={
+  commit:s=>edPut(s,EDIT.a,EDIT.a),
+  del:n=>{const a=EDIT.a;edPut('',Math.max(0,a-n),a)},
+  backspace:()=>{const a=EDIT.a;if(!a)return;const s=EDIT.v.slice(Math.max(0,a-24),a);let n=1;
+    if(!MARKS.test(s.slice(-1))&&SEG){const g=[...SEG.segment(s)];n=g[g.length-1].segment.length}edPut('',a-n,a)},
+  deleteWord:()=>{const a=EDIT.a,m=EDIT.v.slice(0,a).match(/(\s*\S+|\s+)$/);edPut('',a-(m?m[0].length:0),a)},
+  before:n=>EDIT.v.slice(Math.max(0,EDIT.a-n),EDIT.a),
+  selected:()=>'',
+  move:n=>{EDIT.a=Math.max(0,Math.min(EDIT.v.length,EDIT.a+n));edDraw()},
+  enter:()=>edPut('\n',EDIT.a,EDIT.a),
+  selectAll:()=>true,
+  copy:()=>false,
+  paste:()=>{let t='';try{t=RA.clipText()||''}catch(e){}if(t)edPut(t,EDIT.a,EDIT.a);return true},
+  voice:()=>toast('الإملاء غير متاح أثناء التعديل')
+};
+function clEditStart(it){
+  EDIT={it,cat:clCat,v:it.v,a:it.v.length,lang:S.lang};
+  S.lang=/[\u0600-\u06FF]/.test(it.v)?'ar':'en';S.mode='letters';S.shift=0;clOpen=null;
+  render();updateSugg();
+}
+function clEditEnd(save){
+  const E=EDIT;if(!E)return;
+  if(save){
+    const v=E.v.trim();if(!v){toast('النص فارغ');return}
+    const l=clList(E.cat),d=l.find(x=>x!==E.it&&x.v===v);
+    if(d)CL[E.cat]=l.filter(x=>x!==d);
+    E.it.v=v;saveCL();toast('تم الحفظ');
+  }
+  S.lang=E.lang;EDIT=null;S.mode='clip';clCat=E.cat;clOpen=null;render();updateSugg();
+}
+function edPanel(){
+  const w=document.createElement('div');w.className='cl-edit';
+  const h=document.createElement('div');h.className='cl-eh';
+  const mk=(cls,ic,lab,fn)=>{const b=document.createElement('button');b.type='button';b.className=cls;b.innerHTML=kic(ic)+'<span>'+lab+'</span>';tap(b,fn);return b};
+  h.appendChild(mk('','x','إلغاء',()=>clEditEnd(false)));
+  const t=document.createElement('b');t.textContent='تعديل النص';h.appendChild(t);
+  h.appendChild(mk('ok','check','حفظ',()=>clEditEnd(true)));
+  const v=document.createElement('div');v.className='cl-ev';v.id='clEv';v.dir='auto';v.innerHTML=edHtml();
+  w.appendChild(h);w.appendChild(v);
+  requestAnimationFrame(edDraw);
+  return w;
 }
 
 /* ---------- lifecycle hooks called from Android ---------- */
