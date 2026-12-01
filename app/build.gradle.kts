@@ -12,8 +12,8 @@ android {
         minSdk = 24
         targetSdk = 34
         // Higher than v32 so Android accepts this as an in-place update.
-        versionCode = 34
-        versionName = "Hayaf.v21"
+        versionCode = 35
+        versionName = "Hayaf.v22"
     }
 
     // Keep the original signing identity so this build can update the installed app.

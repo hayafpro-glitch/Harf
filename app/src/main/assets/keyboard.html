@@ -449,18 +449,18 @@ function makeMock(){
     copy:()=>{try{navigator.clipboard.writeText(t.value.slice(t.selectionStart,t.selectionEnd)||t.value)}catch(e){}return true},
     paste:()=>{navigator.clipboard&&navigator.clipboard.readText().then(s=>{set(s,t.selectionStart,t.selectionEnd);refresh()}).catch(()=>{});return true},
     vibrate:ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}},
-    sound:(k,style,volume)=>{try{if(window.Harf&&typeof window.Harf.sound==='function'){window.Harf.sound(k,style,volume);return}ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),c=ac.currentTime;const f={space:style==='glass'?1200:950,bksp:style==='mechanical'?520:720,enter:style==='typewriter'?420:620}[k]||({mechanical:1150,glass:2100,typewriter:1450,classic:1650}[style]||1350);o.type=style==='glass'?'sine':style==='mechanical'?'square':'triangle';o.frequency.setValueAtTime(f,c);g.gain.setValueAtTime(Math.max(.001,(volume||60)/100*.035),c);g.gain.exponentialRampToValueAtTime(.0001,c+(style==='typewriter'?.065:.045));o.connect(g).connect(ac.destination);o.start(c);o.stop(c+.07)}catch(e){}},
+    sound:(k,style,volume)=>{try{if(window.Harf&&typeof window.Harf.sound==='function'){window.Harf.sound(k,style,volume);return}ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),c=ac.currentTime;const f={space:style==='glass'?1200:950,bksp:style==='mechanical'?520:720,enter:style==='typewriter'?420:620}[k]||({mechanical:1150,glass:2100,typewriter:1450,classic:1650,iphone:1900,android:2300,bubble:760}[style]||1350);o.type=(style==='glass'||style==='iphone'||style==='bubble')?'sine':style==='mechanical'||style==='android'?'square':'triangle';o.frequency.setValueAtTime(f,c);g.gain.setValueAtTime(Math.max(.001,(volume||60)/100*.035),c);g.gain.exponentialRampToValueAtTime(.0001,c+(style==='typewriter'?.065:.045));o.connect(g).connect(ac.destination);o.start(c);o.stop(c+.07)}catch(e){}},
     setHeight:()=>{},hide:()=>toast('إخفاء اللوحة'),picker:()=>toast('قائمة لوحات المفاتيح'),nextKeyboard:()=>{}
   };
 }
 
 /* ---------- state ---------- */
-const S={lang:'ar',mode:'letters',shift:0,digits:'western',sound:true,soundStyle:'soft',soundVolume:65,soundLetters:true,soundSpace:true,soundDelete:true,soundEnter:true,vibrate:true,preview:true,theme:'tolqar',kh:55,dblSpace:true,numRow:true,kw:100,fs:100,al:'center',tbMode:'auto',fx:'pop',anim:true,trChip:true,trTo:'auto',phrases:[],shortcuts:[],userWords:[],trTarget:'auto',kind:'text',enter:'enter'};
+const S={lang:'ar',mode:'letters',shift:0,digits:'western',sound:true,soundStyle:'iphone',soundStyleLetters:'inherit',soundStyleSpace:'inherit',soundStyleDelete:'inherit',soundStyleEnter:'inherit',soundVolume:65,soundLetters:true,soundSpace:true,soundDelete:true,soundEnter:true,vibrate:true,preview:true,theme:'tolqar',kh:55,dblSpace:true,numRow:true,kw:100,fs:100,al:'center',tbMode:'auto',fx:'pop',anim:true,trChip:true,trTo:'auto',phrases:[],shortcuts:[],userWords:[],trTarget:'auto',kind:'text',enter:'enter'};
 const store={get:(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set:(k,v)=>{if(PREVIEW)return;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 function loadPrefs(){try{Object.assign(S,JSON.parse(A.loadSettings()||'{}'))}catch(e){}}
 loadPrefs();
 S.mode='letters';S.shift=0;
-function save(){const o={};['lang','digits','sound','soundStyle','soundVolume','soundLetters','soundSpace','soundDelete','soundEnter','vibrate','preview','theme','kh','dblSpace','numRow','kw','fs','al','tbMode','fx','anim','trChip','trTo','phrases'].forEach(k=>o[k]=S[k]);try{A.saveSettings(JSON.stringify(o))}catch(e){}}
+function save(){const o={};['lang','digits','sound','soundStyle','soundStyleLetters','soundStyleSpace','soundStyleDelete','soundStyleEnter','soundVolume','soundLetters','soundSpace','soundDelete','soundEnter','vibrate','preview','theme','kh','dblSpace','numRow','kw','fs','al','tbMode','fx','anim','trChip','trTo','phrases'].forEach(k=>o[k]=S[k]);try{A.saveSettings(JSON.stringify(o))}catch(e){}}
 
 /* ---------- layouts ---------- */
 const L={
@@ -671,7 +671,7 @@ function syncLangBtns(){
 /* ---------- feedback ---------- */
 function tick(kind,quiet){
   if(S.vibrate&&!quiet)A.vibrate(kind==='char'?8:12);
-  if(S.sound&&!quiet&&((kind==='char'&&S.soundLetters!==false)||(kind==='space'&&S.soundSpace!==false)||(kind==='bksp'&&S.soundDelete!==false)||(kind==='enter'&&S.soundEnter!==false)))A.sound(kind,S.soundStyle||'soft',S.soundVolume==null?65:S.soundVolume);
+  if(S.sound&&!quiet&&((kind==='char'&&S.soundLetters!==false)||(kind==='space'&&S.soundSpace!==false)||(kind==='bksp'&&S.soundDelete!==false)||(kind==='enter'&&S.soundEnter!==false))){const key={char:'soundStyleLetters',space:'soundStyleSpace',bksp:'soundStyleDelete',enter:'soundStyleEnter'}[kind];const style=(S[key]&&S[key]!=='inherit')?S[key]:(S.soundStyle||'iphone');A.sound(kind,style,S.soundVolume==null?65:S.soundVolume);}
 }
 let toastT;
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),1300)}

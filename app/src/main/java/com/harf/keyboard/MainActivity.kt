@@ -8,6 +8,8 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.net.Uri
+import android.media.AudioAttributes
+import android.media.SoundPool
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
@@ -33,6 +35,42 @@ class MainActivity : Activity() {
     private var fileCb: ValueCallback<Array<Uri>>? = null
     private var pendingPage: String? = null
     private var pageLoaded = false
+    private val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
+    @Volatile private var previewSoundPool: SoundPool? = null
+    private val previewSoundIds = mutableMapOf<String, Int>()
+    private val previewLoadedIds = java.util.Collections.synchronizedSet(mutableSetOf<Int>())
+
+    private fun initPreviewSounds() {
+        if (previewSoundPool != null) return
+        val attrs = AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+            .build()
+        val pool = SoundPool.Builder().setMaxStreams(6).setAudioAttributes(attrs).build()
+        pool.setOnLoadCompleteListener { _, id, status -> if (status == 0) previewLoadedIds.add(id) }
+        previewSoundPool = pool
+        val styles = listOf("soft", "classic", "mechanical", "glass", "typewriter", "iphone", "android", "bubble")
+        val kinds = listOf("char", "space", "bksp", "enter")
+        for (style in styles) for (kind in kinds) {
+            try { assets.openFd("sounds/${style}_${kind}.wav").use { fd -> previewSoundIds["$style:$kind"] = pool.load(fd, 1) } }
+            catch (_: Exception) { }
+        }
+    }
+
+    private fun playPreviewSound(kind: String, style: String, volume: Int, attempt: Int = 0) {
+        if (volume <= 0 || style == "silent") return
+        if (previewSoundPool == null) initPreviewSounds()
+        val safeStyle = style.takeIf { it in listOf("soft", "classic", "mechanical", "glass", "typewriter", "iphone", "android", "bubble") } ?: "soft"
+        val safeKind = kind.takeIf { it in listOf("char", "space", "bksp", "enter") } ?: "char"
+        val id = previewSoundIds["$safeStyle:$safeKind"] ?: return
+        if (!previewLoadedIds.contains(id)) {
+            // SoundPool loads asynchronously; retry for a short window so an early preview tap is not lost.
+            if (attempt < 5) mainHandler.postDelayed({ playPreviewSound(safeKind, safeStyle, volume, attempt + 1) }, 100L)
+            return
+        }
+        val gain = (volume.coerceIn(0, 100) / 100f)
+        try { previewSoundPool?.play(id, gain, gain, 1, 0, 1f) } catch (_: Exception) { }
+    }
 
     /** يفتح صفحة داخل التطبيق (مثلاً «الاختصارات») عند الطلب من لوحة المفاتيح. */
     private fun pageFromIntent(i: Intent?) {
@@ -156,6 +194,7 @@ class MainActivity : Activity() {
             loadUrl("file:///android_asset/app.html")
         }
         setContentView(web)
+        initPreviewSounds()
         pageFromIntent(intent)
     }
 
@@ -177,6 +216,10 @@ class MainActivity : Activity() {
     override fun onDestroy() {
         try { previewOverlay?.destroy() } catch (e: Exception) { }
         previewOverlay = null
+        try { previewSoundPool?.release() } catch (_: Exception) { }
+        previewSoundPool = null
+        previewSoundIds.clear()
+        previewLoadedIds.clear()
         web.destroy()
         super.onDestroy()
     }
@@ -216,6 +259,10 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun saveSettings(json: String) = Prefs.merge(this@MainActivity, json)
+
+        /** معاينة صوت فعلية من ملفات الصوت المحلية نفسها المستخدمة في لوحة المفاتيح. */
+        @JavascriptInterface
+        fun sound(kind: String, style: String, volume: Int) = playPreviewSound(kind, style, volume)
 
         @JavascriptInterface
         fun share(text: String) {
