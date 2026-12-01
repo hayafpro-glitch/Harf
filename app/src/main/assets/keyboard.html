@@ -486,8 +486,20 @@ const DICT={
 };
 const BIGRAM={'السلام':['عليكم'],'عليكم':['ورحمة','السلام'],'ورحمة':['الله'],'الله':['وبركاته','يسعدك','يعطيك'],'إن':['شاء'],'ان':['شاء'],'شاء':['الله'],'ما':['شاء'],'الحمد':['لله'],'صباح':['الخير','النور'],'مساء':['الخير','النور'],'كيف':['حالك','الحال','حالكم'],'جزاك':['الله'],'يعطيك':['العافية'],'رمضان':['كريم'],'عيد':['مبارك','سعيد'],'لوحة':['المفاتيح'],'كلمة':['المرور'],'تسجيل':['الدخول'],'أهلا':['وسهلا'],'شكرا':['جزيلا','لك'],'thank':['you'],'how':['are','is'],'are':['you'],'good':['morning','night','luck'],'see':['you'],'you':['soon','too'],'i':['am','will','think']};
 let freq=store.get('harf.freq',{}), learnedBi=store.get('harf.bi',{});
-let saveT;function saveLearn(){clearTimeout(saveT);saveT=setTimeout(()=>{store.set('harf.freq',freq);store.set('harf.bi',learnedBi);try{A.saveSettings(JSON.stringify({stat_words:Object.keys(freq).length}))}catch(e){}},800)}
+/* حفظ التعلّم: يُؤخَّر قليلاً ثم يُكتب، ويُكتب فوراً عند إخفاء الكيبورد حتى لا تضيع آخر كلماتك */
+let saveT;
+function pruneLearn(){
+  let ks=Object.keys(freq);
+  if(ks.length>6000){ks.forEach(k=>{if(freq[k]<=1)delete freq[k]});ks=Object.keys(freq);if(ks.length>6000)ks.forEach(k=>{if(freq[k]<=2)delete freq[k]})}
+  const bk=Object.keys(learnedBi);
+  if(bk.length>3000)bk.forEach(k=>{const o=learnedBi[k];if(Object.values(o).reduce((a,b)=>a+b,0)<=1.2)delete learnedBi[k]});
+}
+function flushLearn(){clearTimeout(saveT);pruneLearn();store.set('harf.freq',freq);store.set('harf.bi',learnedBi);try{A.saveSettings(JSON.stringify({stat_words:Object.keys(freq).length}))}catch(e){}}
+function saveLearn(){clearTimeout(saveT);saveT=setTimeout(flushLearn,400)}
+addEventListener('pagehide',flushLearn);document.addEventListener('visibilitychange',()=>{if(document.hidden)flushLearn()});
 const norm=w=>w.replace(/[\u064B-\u0652\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').toLowerCase();
+/* ترقية بيانات الأزواج القديمة (قوائم) إلى أعداد، وتوحيد المفاتيح */
+(function(){const n={};for(const k in learnedBi){const nk=norm(k),v=learnedBi[k],o=n[nk]=n[nk]||{};if(Array.isArray(v))v.forEach(x=>o[x]=(o[x]||0)+1);else for(const x in v)o[x]=(o[x]||0)+v[x]}learnedBi=n})();
 const BREAK='\\s.,!?؟،؛:;"\'()«»\\[\\]{}';
 const priv=()=>S.kind==='password'||S.incognito===true||S.noPers===true;
 const noLearn=()=>priv();
@@ -500,14 +512,32 @@ function charAt(back,b){b=b??before();return b[b.length-back]}
 function curWord(b){const m=(b??before()).match(new RegExp('[^'+BREAK+']+$'));return m?m[0]:''}
 function prevWord(b){const m=(b??before()).match(new RegExp('([^'+BREAK+']+)\\s+$'));return m?m[1]:''}
 
-function learn(w,pw){
-  if(noLearn()||S.learn===false||!w||w.length<2||/^\d+$/.test(w))return;
-  freq[w]=(freq[w]||0)+1;
-  if(pw){const k=pw.toLowerCase();const a=learnedBi[k]=learnedBi[k]||[];const i=a.indexOf(w);if(i>-1)a.splice(i,1);a.unshift(w);a.length=Math.min(a.length,5)}
+/* الكلمات الإنجليزية تُحفظ بحروف صغيرة (Hello = hello) وتُرجَّع كبيرة حسب ما تكتب */
+function canon(w){return /^[A-Za-z'’-]+$/.test(w)&&(w===w.toLowerCase()||w===w[0].toUpperCase()+w.slice(1).toLowerCase())?w.toLowerCase():w}
+function matchCase(x,w){
+  if(x!==x.toLowerCase()||!/^[A-Za-z]/.test(x)||!/^[A-Za-z]/.test(w))return x;
+  if(w.length>1&&w===w.toUpperCase())return x.toUpperCase();
+  if(w[0]===w[0].toUpperCase())return x[0].toUpperCase()+x.slice(1);
+  return x;
+}
+function learnable(w){return !!w&&w.length>=2&&w.length<=24&&/\p{L}/u.test(w)&&!/[\d@#\/\\_=]/.test(w)&&!/(.)\1{3,}/u.test(w)&&!/^(https?|www)/i.test(w)}
+function learn(w,pw,boost){
+  if(noLearn()||S.learn===false||!learnable(w))return;
+  boost=boost||1;w=canon(w);
+  freq[w]=(freq[w]||0)+boost;
+  if(pw&&learnable(pw)){
+    const k=norm(pw),o=learnedBi[k]=learnedBi[k]||{};
+    for(const x in o)o[x]*=0.97;            /* الأحدث أثقل: القديم يخفّ تدريجياً */
+    o[w]=(o[w]||0)+boost;
+    const ks=Object.keys(o);
+    if(ks.length>8){ks.sort((a,b)=>o[a]-o[b]);delete o[ks[0]]}
+  }
   saveLearn();
 }
+function learnCur(){const b=before(),w=curWord(b);if(w)learn(w,prevWord(b.slice(0,-w.length)))}
 let dictPool=null;
-function pool(){if(!dictPool){const L=window.LEX||{};dictPool=[...new Set([...DICT.ar,...DICT.en,...(L.ar||'').split(/\s+/),...(L.en||'').split(/\s+/)])].filter(Boolean)}return dictPool}
+let poolSet=null;const NZ=new Map();const nz=x=>{let v=NZ.get(x);if(v===undefined){v=norm(x);if(NZ.size>20000)NZ.clear();NZ.set(x,v)}return v};
+function pool(){if(!dictPool){const L=window.LEX||{};dictPool=[...new Set([...DICT.ar,...DICT.en,...(L.ar||'').split(/\s+/),...(L.en||'').split(/\s+/)])].filter(Boolean);poolSet=new Set(dictPool)}return dictPool}
 /* اقتراح الإيموجي: القاموس من emoji.js (EMO_KW) — كلمة عربية أو إنجليزية => رمز أو رمزان */
 const EMO_SG=(()=>{const m=new Map();String(window.EMO_KW||'').split('\n').forEach(l=>{const k=l.indexOf('|');if(k<1)return;const e=l.slice(0,k);l.slice(k+1).split(' ').forEach(w=>{if(!w)return;w=norm(w);const a=m.get(w)||[];if(!a.includes(e))a.push(e);m.set(w,a)})});return m})();
 function emoFor(w){
@@ -537,10 +567,13 @@ function updateSugg(){
     const b=before(),w=curWord(b);
     if(w){
       if(S.sgWords!==false){
-        const nw=norm(w),uw=new Set(S.userWords||[]);
-        const cand=new Set([...Object.keys(freq),...uw,...pool()]);
-        const sc=x=>(freq[x]||0)+(uw.has(x)?5:0);
-        const list=[...cand].filter(x=>x!==w&&norm(x).startsWith(nw)).sort((a,c)=>sc(c)-sc(a)||a.length-c.length).slice(0,2);
+        const nw=norm(w),uw=new Set(S.userWords||[]),lw=w.toLowerCase();
+        pool();
+        const cand=new Set([...Object.keys(freq),...uw,...dictPool]);
+        /* الكلمة المتعلَّمة لا تظهر قبل أن تتكرر مرتين (حماية من أخطائك الإملائية)، وقاموسك الشخصي دائماً */
+        const sc=x=>(uw.has(x)?50:0)+(freq[x]||0)*3+(poolSet.has(x)?1:0);
+        const ok=x=>x!==w&&x!==lw&&nz(x).startsWith(nw)&&(uw.has(x)||poolSet.has(x)||(freq[x]||0)>=2);
+        const list=[...cand].filter(ok).sort((a,c)=>sc(c)-sc(a)||a.length-c.length).slice(0,2).map(x=>matchCase(x,w));
         slots=list.length?[{w,q:1},{w:list[0],main:1},{w:list[1]}]:[{},{w,q:1},{}];
       }else slots=[{},{w,q:1},{}];
       const ex=findShortcut(w);
@@ -549,8 +582,12 @@ function updateSugg(){
     }else{
       const pw=prevWord(b),k=pw.toLowerCase();
       if(S.sgNext!==false){
-        let nx=[...new Set([...(learnedBi[k]||[]),...(BIGRAM[k]||[]),...(BIGRAM[norm(pw)]||[])])];
-        if(!nx.length&&!b.trim())nx=S.lang==='ar'?['السلام','أهلا','شكرا']:['I','Hi','Thanks'];
+        const lo=learnedBi[norm(pw)]||{};
+        let nx=[...new Set([...Object.keys(lo).sort((a,c)=>lo[c]-lo[a]),...(BIGRAM[k]||[]),...(BIGRAM[norm(pw)]||[])])];
+        if(nx.length<3&&!b.trim())nx=[...new Set([...nx,...(S.lang==='ar'?['السلام','أهلا','شكرا']:['I','Hi','Thanks'])])];
+        /* لو ما عندنا ما يكفي، نكمل بأكثر كلماتك استخداماً بلغة الكيبورد الحالية */
+        if(nx.length<3){const isA=x=>/[\u0600-\u06FF]/.test(x)===(S.lang==='ar');nx=[...new Set([...nx,...Object.keys(freq).filter(x=>freq[x]>=3&&isA(x)&&x!==pw).sort((a,c)=>freq[c]-freq[a]).slice(0,3)])]}
+        nx=nx.map(x=>S.lang==='en'&&S.shift&&x===x.toLowerCase()&&/^[a-z]/.test(x)?x[0].toUpperCase()+x.slice(1):x).slice(0,3);
         slots=[{w:nx[1]},{w:nx[0],main:1},{w:nx[2]}];
       }
       emojiSlot(slots,pw);
@@ -567,7 +604,7 @@ function applySugg(word){
   const w=curWord();
   if(w)deleteBack(w.length);
   const ctx=prevWord();
-  insert(word+' ');autoSpace=true;learn(word,ctx);
+  insert(word+' ');autoSpace=true;learn(word,ctx,2);
   if(S.shift===1)S.shift=0;
   afterInput(true);
 }
@@ -578,6 +615,7 @@ function autoFix(w){if(S.autoFix===false||S.kind!=='text'||!w)return null;if(S.l
 let autoSpace=false,lastSpace=0,lastShift=0,swHold=null;
 const PUNCT=/^[.,!?؟،؛:;]$/;
 function typeChar(ch){tbAuto(false);swHold=null;
+  if(PUNCT.test(ch))learnCur();
   if(autoSpace&&PUNCT.test(ch)&&charAt(1)===' ')deleteBack(1);
   insert(ch);
   if(autoSpace&&PUNCT.test(ch))insert(' ');
@@ -1168,7 +1206,7 @@ function finish(p,commit){
     case'clipadd':addCur();break;
     case'mic':doVoice();break;
     case'cat':emoCat=sp.cat;render();break;
-    case'enter':tbAuto(true);A.enter();autoSpace=false;afterInput();break;
+    case'enter':learnCur();tbAuto(true);A.enter();autoSpace=false;afterInput();break;
     case'bksp':autoSpace=false;afterInput();break;
   }
 }
