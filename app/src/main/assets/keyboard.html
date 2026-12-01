@@ -349,7 +349,7 @@ input[type=range]{accent-color:var(--accent);width:140px}
     <div class="opt" style="display:block"><span>عباراتك المخصصة (سطر لكل عبارة)</span><textarea class="ph-ta" id="oPh"></textarea></div>
     <div class="opt"><span>الكلمات المتعلَّمة</span><button class="btn ghost" id="oForget">مسح</button></div>
     <div class="grp">اللمس والصوت</div>
-    <label class="opt"><span>صوت النقر</span><input type="checkbox" id="oSound"></label><div class="opt"><span>النمط الصوتي</span><select id="oSoundStyle"><option value="soft">ناعم</option><option value="classic">كلاسيكي</option><option value="mechanical">ميكانيكي</option><option value="glass">زجاجي</option><option value="typewriter">آلة كاتبة</option><option value="silent">صامت</option></select></div><div class="opt"><span>مستوى الصوت</span><input type="range" min="0" max="100" id="oSoundVolume"></div>
+    <label class="opt"><span>صوت النقر</span><input type="checkbox" id="oSound"></label><div class="opt"><span>النمط الصوتي</span><select id="oSoundStyle"><option value="click">نقرة</option><option value="typewriter">كاتبة</option><option value="bubble">فقاعة</option><option value="wood">خشبي</option><option value="system">النظام</option><option value="iphone">آيفون</option></select></div><div class="opt"><span>مستوى الصوت</span><input type="range" min="0" max="100" id="oSoundVolume"></div>
     <label class="opt"><span>الاهتزاز</span><input type="checkbox" id="oVib"></label>
     <label class="opt"><span>تكبير الحرف عند الضغط</span><input type="checkbox" id="oPrev"></label>
     <div class="grp">شريط الأدوات والترجمة</div>
@@ -1425,7 +1425,7 @@ function openSettings(){
   const th=$('#themes');th.innerHTML='';
   THEMES.forEach(([n,a,k])=>{const b=document.createElement('button');b.className='sw'+(S.theme===n?' on':'');b.style.background=`linear-gradient(135deg,${a} 50%,${k} 50%)`;
     b.onclick=()=>{S.theme=n;save();render();openSettings()};th.appendChild(b)});
-  $('#oSound').checked=S.sound;$('#oSoundStyle').value=S.soundStyle||'soft';$('#oSoundVolume').value=S.soundVolume==null?65:S.soundVolume;$('#oVib').checked=S.vibrate;$('#oPrev').checked=S.preview;$('#oDbl').checked=S.dblSpace;$('#oNum').checked=S.numRow;$('#oKh').value=S.kh;$('#oKw').value=S.kw;$('#oFs').value=S.fs;$('#oAl').value=S.al;$('#oTb').value=S.tbMode;$('#oFx').value=S.fx;$('#oAn').checked=S.anim;$('#oPh').value=(S.phrases||[]).join('\n');
+  $('#oSound').checked=S.sound;$('#oSoundStyle').value=S.soundStyle||'iphone';$('#oSoundVolume').value=S.soundVolume==null?65:S.soundVolume;$('#oVib').checked=S.vibrate;$('#oPrev').checked=S.preview;$('#oDbl').checked=S.dblSpace;$('#oNum').checked=S.numRow;$('#oKh').value=S.kh;$('#oKw').value=S.kw;$('#oFs').value=S.fs;$('#oAl').value=S.al;$('#oTb').value=S.tbMode;$('#oFx').value=S.fx;$('#oAn').checked=S.anim;$('#oPh').value=(S.phrases||[]).join('\n');
   document.querySelectorAll('#oDig button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.digits));
   fillLangSelect($('#oTrTo'),true);$('#oTrTo').value=S.trTo||'auto';$('#oTrChip').checked=S.trChip!==false;
   $('#sheet').classList.add('show');

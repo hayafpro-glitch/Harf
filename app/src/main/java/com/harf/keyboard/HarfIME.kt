@@ -59,10 +59,10 @@ class HarfIME : InputMethodService() {
         soundPool = pool
         val styles = listOf("click", "typewriter", "bubble", "wood", "system", "iphone")
         val kinds = listOf("char", "space", "bksp", "enter")
-        // Each style has its own four real PCM samples; do not alias every style to iPhone.
+        val iphoneFiles = mapOf("char" to "ios_standard", "space" to "ios_space", "bksp" to "ios_delete", "enter" to "ios_enter")
         for (style in styles) for (kind in kinds) {
             try {
-                assets.openFd("key_sounds/${style}_${kind}.wav").use { fd ->
+                assets.openFd("key_sounds/${if (style == "iphone") iphoneFiles.getValue(kind) else "${style}_$kind"}.mp3").use { fd ->
                     soundIds["$style:$kind"] = pool.load(fd, 1)
                 }
             } catch (_: Exception) { }
