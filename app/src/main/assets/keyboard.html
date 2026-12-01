@@ -224,6 +224,25 @@ input[type=range]{accent-color:var(--accent);width:140px}
 .tr-out{flex:1;min-height:0;overflow-y:auto;font-size:20px;line-height:1.6;color:var(--accent);unicode-bidi:plaintext;text-align:start;font-weight:500;touch-action:pan-y}
 .tr-acts{display:flex;gap:8px}
 .tr-acts .btn{flex:1}
+/* أيقونات المفاتيح */
+.ki{width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;display:inline-block;vertical-align:-.2em;flex-shrink:0}
+.key .lb .ki{display:block;margin:auto}
+.key.cat .ki{width:1.1em;height:1.1em}
+.key .hint .ki{width:1em;height:1em;vertical-align:-.15em}
+.x .ki{width:16px;height:16px}
+.tb[data-act="convert"]{display:flex;align-items:center;justify-content:center;gap:2px}.tb[data-act="convert"] .ki{width:14px;height:14px}
+.popup span .ki{width:1.1em;height:1.1em}
+.cl-m .ki{width:20px;height:20px}
+.cl-a button .ki{margin-inline-end:4px;width:16px;height:16px}
+.sugg button .ki{margin-inline-end:6px}
+/* مجموعات الإعدادات مرقّمة بالتسلسل */
+.card{counter-reset:g}
+.grp{counter-increment:g;display:flex;align-items:center;gap:8px;margin:18px 0 2px;font-size:13.5px;font-weight:700;color:var(--accent)}
+.grp::before{content:counter(g,arabic-indic);width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.tips.num ol{margin:0;padding:0;list-style:none;counter-reset:t}
+.tips.num li{counter-increment:t;display:flex;gap:10px;align-items:flex-start;padding:3px 0}
+.tips.num li::before{content:counter(t,arabic-indic);flex:0 0 22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent);margin-top:1px}
+.tips.num li>span{flex:1}
 </style>
 </head>
 <body>
@@ -245,7 +264,7 @@ input[type=range]{accent-color:var(--accent);width:140px}
       <button class="tb" data-act="emoji" title="رموز"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg></button>
       <button class="tb" data-act="phrases" title="عبارات وأذكار"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.5A8 8 0 1 1 21 12z"/></svg></button>
       <button class="tb" data-act="harakat" title="التشكيل"><b>ع ً</b></button>
-      <button class="tb" data-act="convert" title="تحويل لغة الكتابة"><b>a→أ</b></button>
+      <button class="tb" data-act="convert" title="تحويل لغة الكتابة"><b>a</b><svg class="ki" viewBox="0 0 24 24"><path d="M5 12h14m0 0-6-6m6 6-6 6"/></svg><b>أ</b></button>
       <button class="tb" data-act="translate" title="ترجمة"><b>文A</b></button>
       <button class="tb" data-act="picker" title="تبديل الكيبورد"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></button>
       <button class="tb" data-act="langen" title="English"><b>En</b></button>
@@ -260,7 +279,7 @@ input[type=range]{accent-color:var(--accent);width:140px}
 <div class="toast" id="toast"></div>
 
 <div class="sheet" id="trSheet">
-  <div class="card-h"><b>ترجمة</b><button class="x" id="trX">✕</button></div>
+  <div class="card-h"><b>ترجمة</b><button class="x" id="trX"><svg class="ki" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="tr-box">
     <div class="tr-lab"><span id="trDet">الكشف عن اللغة…</span><span>النص الأصلي</span></div>
     <div class="tr-src" id="trSrc"></div>
@@ -271,37 +290,42 @@ input[type=range]{accent-color:var(--accent);width:140px}
 </div>
 
 <div class="sheet" id="sheet">
-  <div class="card-h"><b>إعدادات كيبورد هياف برو</b><button class="x" id="closeSheet">✕</button></div>
+  <div class="card-h"><b>إعدادات كيبورد هياف برو</b><button class="x" id="closeSheet"><svg class="ki" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="card">
-    <div class="opt"><span>لوحة مفاتيح أخرى</span><button class="btn ghost" id="oPicker">تبديل</button></div>
+    <div class="grp">المظهر</div>
     <div class="opt"><span>المظهر</span><div class="swatches" id="themes"></div></div>
-    <label class="opt"><span>صوت النقر</span><input type="checkbox" id="oSound"></label>
-    <label class="opt"><span>الاهتزاز</span><input type="checkbox" id="oVib"></label>
-    <label class="opt"><span>تكبير الحرف عند الضغط</span><input type="checkbox" id="oPrev"></label>
-    <label class="opt"><span>صف الأرقام فوق الحروف</span><input type="checkbox" id="oNum"></label>
-    <label class="opt"><span>مسافتان متتاليتان = نقطة</span><input type="checkbox" id="oDbl"></label>
-    <div class="opt"><span>شكل الأرقام</span><div class="seg" id="oDig"><button data-v="western">123</button><button data-v="arabic">١٢٣</button></div></div>
     <div class="opt"><span>ارتفاع المفاتيح</span><input type="range" min="34" max="72" id="oKh"></div>
     <div class="opt"><span>عرض الكيبورد</span><input type="range" min="60" max="100" id="oKw"></div>
     <div class="opt"><span>حجم الخط</span><input type="range" min="80" max="150" id="oFs"></div>
     <div class="opt"><span>موضع الكيبورد</span><select id="oAl"><option value="center">وسط</option><option value="left">يسار</option><option value="right">يمين</option></select></div>
-    <div class="opt"><span>عودة الشريط بعد التوقف (ثانية)</span><input type="range" min="1" max="8" id="oTi"></div>
     <div class="opt"><span>حركة الضغط على المفاتيح</span><select id="oFx"><option value="none">بدون</option><option value="pop">تصغير</option><option value="ripple">موجة</option><option value="glow">توهّج</option></select></div>
     <label class="opt"><span>تحريك المظاهر الحيّة (أورورا، نيون)</span><input type="checkbox" id="oAn"></label>
+    <div class="grp">الكتابة</div>
+    <label class="opt"><span>صف الأرقام فوق الحروف</span><input type="checkbox" id="oNum"></label>
+    <label class="opt"><span>مسافتان متتاليتان = نقطة</span><input type="checkbox" id="oDbl"></label>
+    <div class="opt"><span>شكل الأرقام</span><div class="seg" id="oDig"><button data-v="western">123</button><button data-v="arabic">١٢٣</button></div></div>
     <div class="opt" style="display:block"><span>عباراتك المخصصة (سطر لكل عبارة)</span><textarea class="ph-ta" id="oPh"></textarea></div>
+    <div class="opt"><span>الكلمات المتعلَّمة</span><button class="btn ghost" id="oForget">مسح</button></div>
+    <div class="grp">اللمس والصوت</div>
+    <label class="opt"><span>صوت النقر</span><input type="checkbox" id="oSound"></label>
+    <label class="opt"><span>الاهتزاز</span><input type="checkbox" id="oVib"></label>
+    <label class="opt"><span>تكبير الحرف عند الضغط</span><input type="checkbox" id="oPrev"></label>
+    <div class="grp">شريط الأدوات والترجمة</div>
     <div class="opt"><span>شريط الأدوات</span><select id="oTb"><option value="auto">يتبدّل مع الاقتراحات</option><option value="show">الصفان ظاهران دائماً</option><option value="hide">الاقتراحات فقط</option></select></div>
+    <div class="opt"><span>عودة الشريط بعد التوقف (ثانية)</span><input type="range" min="1" max="8" id="oTi"></div>
     <label class="opt"><span>زر «ترجمه» عند النسخ والتحديد</span><input type="checkbox" id="oTrChip"></label>
     <div class="opt"><span>لغة الترجمة</span><select id="oTrTo"></select></div>
-    <div class="opt"><span>الكلمات المتعلَّمة</span><button class="btn ghost" id="oForget">مسح</button></div>
-    <div class="tips">
-      <ul>
-        <li>ضغط مطوّل على ا ← أ إ آ، وعلى ي ← ئ ى، وعلى ل ← لا لأ.</li>
-        <li>ضغط مطوّل على الصف الأول = أرقام سريعة.</li>
-        <li>اسحب على المسافة لتحريك المؤشر، وضغط مطوّل عليها للتبديل لكيبورد آخر.</li>
-        <li>⌫ مطوّل: حذف متسارع حرفاً ثم كلمة.</li>
-        <li>«حَ» للحركات، ونقرتان على ⇧ في الإنجليزية = Caps Lock.</li>
-        <li>🌐 للتبديل عربي/English، وضغط مطوّل عليه يفتح هذه الصفحة.</li>
-      </ul>
+    <div class="grp">لوحات أخرى</div>
+    <div class="opt"><span>لوحة مفاتيح أخرى</span><button class="btn ghost" id="oPicker">تبديل</button></div>
+    <div class="tips num">
+      <ol>
+        <li><span>ضغط مطوّل على ا يظهر: أ إ آ، وعلى ي يظهر: ئ ى، وعلى ل يظهر: لا لأ.</span></li>
+        <li><span>ضغط مطوّل على الصف الأول = أرقام سريعة.</span></li>
+        <li><span><svg class="ki" viewBox="0 0 24 24"><path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="m17 9-5 6m0-6 5 6"/></svg> مطوّل: حذف متسارع حرفاً ثم كلمة.</span></li>
+        <li><span>«حَ» للحركات، ونقرتان على <svg class="ki" viewBox="0 0 24 24"><path d="M12 4 4 13h4.5v6h7v-6H20z"/></svg> في الإنجليزية = Caps Lock.</span></li>
+        <li><span>اسحب على المسافة لتحريك المؤشر، وضغط مطوّل عليها للتبديل لكيبورد آخر.</span></li>
+        <li><span><svg class="ki" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg> للتبديل عربي/English، وضغط مطوّل عليه يفتح هذه الصفحة.</span></li>
+      </ol>
     </div>
   </div>
 </div>
@@ -437,7 +461,7 @@ function updateSugg(){
         slots=list.length?[{w,q:1},{w:list[0],main:1},{w:list[1]}]:[{},{w,q:1},{}];
       }else slots=[{},{w,q:1},{}];
       const ex=findShortcut(w);
-      if(ex){const d=slots[1];slots[1]={w:'↪ '+clip16(ex),ex,main:1};if(!slots[2].w&&d.w)slots[2]=d}
+      if(ex){const d=slots[1];slots[1]={w:clip16(ex),ex,main:1,ic:'bolt'};if(!slots[2].w&&d.w)slots[2]=d}
       emojiSlot(slots,w);
     }else{
       const pw=prevWord(b),k=pw.toLowerCase();
@@ -451,7 +475,7 @@ function updateSugg(){
   }
   slots.forEach(s=>{
     const el=document.createElement('button');el.type='button';
-    if(s.w){el.textContent=(s.ex||s.em)?s.w:(s.q?'«'+s.w+'»':s.w);if(s.main||s.ex)el.className='main';if(s.q)el.className='q';
+    if(s.w){if(s.ic)el.innerHTML=kic(s.ic)+esc(s.w);else el.textContent=(s.ex||s.em)?s.w:(s.q?'«'+s.w+'»':s.w);if(s.main||s.ex)el.className='main';if(s.q)el.className='q';
       tap(el,()=>{tick('char');if(s.ex)expandShortcut(s.ex);else if(s.em)insertEmoji(s.em);else applySugg(s.w)})}
     suggEl.appendChild(el);
   });
@@ -538,6 +562,42 @@ function tap(el,fn){
 /* ---------- rendering ---------- */
 const dig=s=>S.digits==='arabic'?s.replace(/[0-9]/g,d=>AR_DIG[d]):s;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* ---------- أيقونات المفاتيح (بدل الرموز النصية) ---------- */
+const KP={
+ bksp:'<path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="m17 9-5 6m0-6 5 6"/>',
+ shift:'<path d="M12 4 4 13h4.5v6h7v-6H20z"/>',
+ globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+ mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/>',
+ enter:'<path d="M20 6v6a2 2 0 0 1-2 2H5m0 0 4-4m-4 4 4 4"/>',
+ send:'<path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+ check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+ arrL:'<path d="M19 12H5m0 0 6-6m-6 6 6 6"/>',
+ arrR:'<path d="M5 12h14m0 0-6-6m6 6-6 6"/>',
+ tabL:'<path d="M20 12H8m0 0 4-4m-4 4 4 4M4 5v14"/>',
+ tabR:'<path d="M4 12h12m0 0-4-4m4 4-4 4M20 5v14"/>',
+ space:'<path d="M4 11v4h16v-4"/>',
+ back:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
+ smile:'<circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ pin:'<path d="M12 17v5M9 3h6l-1 6 3 3v2H7v-2l3-3z"/>',
+ more:'<circle cx="12" cy="5" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="12" cy="19" r="1.3"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ thumb:'<path d="M7 10v12"/><path d="M15 5.9 14 10h5.8a2 2 0 0 1 1.9 2.6l-2.3 8a2 2 0 0 1-1.9 1.4H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.8a2 2 0 0 0 1.8-1.1L12 2a3.1 3.1 0 0 1 3 3.9z"/>',
+ heart:'<path d="M12 20s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.5-9 9-9 9z"/>',
+ leaf:'<path d="M5 19c0-8 4-13 14-14 0 9-4 14-12 14"/><path d="M5 19c2-5 5-8 9-10"/>',
+ cup:'<path d="M5 8h11v6a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10h2a2 2 0 0 1 0 4h-2M8 3v2M12 3v2"/>',
+ ball:'<circle cx="12" cy="12" r="9"/><path d="m12 7 4 3-1.5 5h-5L8 10zM12 3v4M16 10l4-1.5M14.5 15l2.5 4M9.5 15 7 19M8 10 4 8.5"/>',
+ flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+ calendar:'<rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/>',
+ hijri:'<path d="M19 14.5A8 8 0 0 1 9.5 5 8 8 0 1 0 19 14.5z"/><path d="M17.5 3v4M15.5 5h4"/>',
+ x:'<path d="M6 6l12 12M18 6 6 18"/>',
+ trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+ bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>'
+};
+const LI={'⌫':'bksp','⇧':'shift','🌐':'globe','🎤':'mic','↵':'enter','➤':'send','⌕':'search','✓':'check','←':'arrL','→':'arrR','⇤':'tabL','⇥':'tabR','␣':'space','↩':'back','☺':'smile','＋':'plus','📌':'pin','⋮':'more','🕘':'clock','😀':'smile','👍':'thumb','❤️':'heart','🌿':'leaf','☕':'cup','⚽':'ball','🇾🇪':'flag','🕒':'clock','📅':'calendar','☪':'hijri'};
+const kic=n=>'<svg class="ki" viewBox="0 0 24 24">'+KP[n]+'</svg>';
+const lbl=t=>LI[t]?kic(LI[t]):esc(t);
 const ENTER={send:['➤','➤'],search:['⌕','⌕'],go:['←','→'],next:['⇤','⇥'],done:['✓','✓'],enter:['↵','↵']};
 function specOf(lab,ri,ci){
   if(typeof lab==='string'&&lab.startsWith('x:'))return customKey(lab);
@@ -594,7 +654,7 @@ function makeKey(sp){
     if(raw){const l=String(raw).split(/\s+/).filter(Boolean);if(l.length){sp.vtok=l;sp.hint=TOK[l[0]]||l[0];sp.vh=''}}}
   const el=document.createElement('button');el.type='button';
   el.className='key '+(sp.cls||'');el._sp=sp;
-  el.innerHTML=`<span class="lb">${esc(sp.label)}</span>`+((sp.hint||sp.vh)?`<span class="hint">${esc(sp.hint||sp.vh)}</span>`:'');
+  el.innerHTML=`<span class="lb">${sp.type!=='char'?lbl(sp.label):esc(sp.label)}</span>`+((sp.hint||sp.vh)?`<span class="hint">${lbl(sp.hint||sp.vh)}</span>`:'');
   if(sp.type==='shift'){if(S.shift===1)el.classList.add('on');if(S.shift===2)el.classList.add('lock')}
   applyW(el,sp);
   el.addEventListener('pointerdown',e=>down(e,el,sp));
@@ -918,7 +978,7 @@ function openPopup(p,items){
   hidePreview();
   const r=p.el.getBoundingClientRect();
   popEl.innerHTML='';popEl.dir=S.lang==='ar'?'rtl':'ltr';
-  items.forEach(it=>{const s=document.createElement('span');s.textContent=MARKS.test(it)?'◌'+it:it;popEl.appendChild(s)});
+  items.forEach(it=>{const s=document.createElement('span');if(LI[it])s.innerHTML=kic(LI[it]);else s.textContent=MARKS.test(it)?'◌'+it:it;popEl.appendChild(s)});
   popEl.classList.add('show');
   const pr=popEl.getBoundingClientRect();
   const left=Math.max(4,Math.min(innerWidth-pr.width-4,r.left+r.width/2-pr.width/2));
@@ -1127,7 +1187,7 @@ let clCat=store.get('harf.clcat','الحافظة'),clOpen=-1,lastClip=store.get(
 function addClip(cat,v,t){v=(v||'').trim();if(!v||v.length>2000)return false;const l=clList(cat),i=l.findIndex(x=>x.v===v);if(i>=0){l[i].ts=Date.now();saveCL();return false}l.unshift({t:t||'',v,ts:Date.now()});if(l.length>60)l.length=60;saveCL();return true}
 function sensitiveClip(){try{return !!(A.clipSensitive&&A.clipSensitive())}catch(e){return false}}
 function grabClip(){if(priv()||sensitiveClip())return;let t='';try{t=(A.clipText&&A.clipText())||''}catch(e){}t=t.trim();if(!t||t===lastClip)return;lastClip=t;store.set('harf.lastclip',t);addClip('الحافظة',t);if(S.mode==='clip')render()}
-function addCur(){let t='';try{t=(A.selected()||'').trim()}catch(e){}if(!t){try{t=(A.clipText&&A.clipText()||'').trim()}catch(e){}}if(!t){toast('حدّد نصاً أو انسخه ثم اضغط ＋');return}addClip(clCat,t);toast('تمت الإضافة');render()}
+function addCur(){let t='';try{t=(A.selected()||'').trim()}catch(e){}if(!t){try{t=(A.clipText&&A.clipText()||'').trim()}catch(e){}}if(!t){toast('حدّد نصاً أو انسخه ثم اضغط زر الإضافة');return}addClip(clCat,t);toast('تمت الإضافة');render()}
 function renderNum(){
   const wrap=document.createElement('div');wrap.className='numpad';
   const side=document.createElement('div');side.className='nside';
@@ -1144,7 +1204,7 @@ function renderClip(){
   const own=clList(clCat).slice().sort((a,b)=>(b.p?1:0)-(a.p?1:0)||b.ts-a.ts);
   const list=[...own,...(CPRE[clCat]||[]).map(([t,v])=>({t,v,pre:1}))];
   const grid=document.createElement('div');grid.className='emo-grid cl';grid.style.direction='rtl';
-  if(!list.length)grid.innerHTML='<div class="emo-empty" style="grid-column:1/-1">'+(clCat==='الحافظة'?'انسخ نصاً وسيظهر هنا، أو اضغط ＋':'اضغط ＋ لحفظ النص المحدد أو المنسوخ')+'</div>';
+  if(!list.length)grid.innerHTML='<div class="emo-empty" style="grid-column:1/-1">'+(clCat==='الحافظة'?'انسخ نصاً وسيظهر هنا، أو اضغط '+kic('plus'):'اضغط '+kic('plus')+' لحفظ النص المحدد أو المنسوخ')+'</div>';
   list.forEach((it,i)=>{
     const row=document.createElement('div');row.className='cl-i'+(it.p?' pin':'');
     const body=document.createElement('button');body.type='button';body.className='cl-b';
@@ -1155,12 +1215,12 @@ function renderClip(){
     body.addEventListener('pointerup',e=>{body.classList.remove('press');if(Math.abs(e.clientY-y0)>8)return;tick('char');insert(it.v);updateSugg()});
     row.appendChild(body);
     if(!it.pre){
-      const m=document.createElement('button');m.type='button';m.className='cl-m';m.textContent=it.p?'📌':'⋮';
+      const m=document.createElement('button');m.type='button';m.className='cl-m';m.innerHTML=kic(it.p?'pin':'more');
       m.addEventListener('click',()=>{clOpen=clOpen===i?-1:i;render()});
       row.appendChild(m);
       if(clOpen===i){
         const act=document.createElement('div');act.className='cl-a';
-        [[it.p?'إلغاء التثبيت':'📌 تثبيت',()=>{it.p=!it.p}],['🗑 حذف',()=>{CL[clCat]=clList(clCat).filter(x=>x!==it)}]].forEach(([lab,fn])=>{const b=document.createElement('button');b.type='button';b.textContent=lab;b.addEventListener('click',()=>{fn();clOpen=-1;saveCL();render()});act.appendChild(b)});
+        [[it.p?'إلغاء التثبيت':kic('pin')+' تثبيت',()=>{it.p=!it.p}],[kic('trash')+' حذف',()=>{CL[clCat]=clList(clCat).filter(x=>x!==it)}]].forEach(([lab,fn])=>{const b=document.createElement('button');b.type='button';b.innerHTML=lab;b.addEventListener('click',()=>{fn();clOpen=-1;saveCL();render()});act.appendChild(b)});
         row.appendChild(act);
       }
     }

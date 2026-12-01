@@ -297,6 +297,25 @@ nav button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width
 nav button.on{color:var(--accent);font-weight:600}
 .toast{position:fixed;top:14px;left:50%;transform:translate(-50%,-10px);background:var(--panel);border:1px solid var(--line);padding:9px 18px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:60;max-width:90%;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
+/* أيقونات داخل النص */
+.in{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.22em;display:inline-block;flex-shrink:0}
+.dot .in{width:16px;height:16px;stroke-width:2.6}
+/* قوائم مرقّمة بتسلسل */
+.tips.num{counter-reset:tip}
+.tips.num li{align-items:flex-start}
+.tips.num li::before{counter-increment:tip;content:counter(tip,arabic-indic);flex:0 0 22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent);margin-top:2px}
+.tips.num li>span{flex:1}
+.listc{counter-reset:ls}
+.listc li i{flex:0 0 24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12.5px;font-weight:700;background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.listc li i::before{counter-increment:ls;content:counter(ls,arabic-indic)}
+/* خطوات البداية بالتسلسل */
+.step.lock{opacity:.45}
+.step.cur{font-weight:600}
+.step.cur .dot{background:var(--accent);color:var(--accentText);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 22%,transparent)}
+/* ظهور العناصر بالتتابع */
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.stag>*{animation:rise .38s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0)*55ms)}
+@media (prefers-reduced-motion:reduce){.stag>*{animation:none}}
 </style>
 </head>
 <body>
@@ -304,7 +323,7 @@ nav button.on{color:var(--accent);font-weight:600}
 
 <section class="page show" id="p-home">
   <div class="hero"><div class="logo">هـ</div><div><b id="appName">كيبورد هياف برو</b><span id="appSub">Keyboard Hayaf PRO</span></div></div>
-  <h2>نبدأ — خطوتان فقط</h2>
+  <h2 id="stepsH">نبدأ — الخطوة ١ من ٢</h2>
   <div class="card pad">
     <div class="step" id="s1"><div class="dot">١</div><div>تفعيل «كيبورد هياف برو» في النظام</div></div>
     <div class="step" id="s2"><div class="dot">٢</div><div>اختيارها كلوحة المفاتيح الأساسية</div></div>
@@ -317,13 +336,13 @@ nav button.on{color:var(--accent);font-weight:600}
   <h2>جرّب الكتابة</h2>
   <div class="card pad"><textarea id="try" dir="auto" placeholder="اكتب أو اسحب على الحروف أو اضغط الميكروفون…"></textarea></div>
   <h2>نصائح</h2>
-  <div class="card pad"><ul class="tips">
-    <li>اسحب إصبعك على الحروف دون رفعه لكتابة كلمة كاملة.</li>
-    <li>🎤 بجانب 🌐 للإملاء الصوتي بالعربية والإنجليزية.</li>
-    <li>انسخ نصاً أو حدّده فيظهر زر «ترجمه» أربع ثوانٍ لترجمته فوراً.</li>
-    <li>فعّل «انسخ للترجمة» من «المميزات» ليظهر زر «ترجمه» فوق أي تطبيق عند النسخ.</li>
-    <li>اكتب اختصارك ثم مسافة ليتحوّل إلى المحتوى الكامل.</li>
-    <li>اسحب على المسافة لتحريك المؤشر، وضغطة مطوّلة عليها تبدّل الكيبورد.</li>
+  <div class="card pad"><ul class="tips num">
+    <li><span>اسحب إصبعك على الحروف دون رفعه لكتابة كلمة كاملة.</span></li>
+    <li><span>اسحب على المسافة لتحريك المؤشر، وضغطة مطوّلة عليها تبدّل الكيبورد.</span></li>
+    <li><span>اضغط <svg class="in" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg> بجانب <svg class="in" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg> للإملاء الصوتي بالعربية والإنجليزية.</span></li>
+    <li><span>اكتب اختصارك ثم مسافة ليتحوّل إلى المحتوى الكامل.</span></li>
+    <li><span>انسخ نصاً أو حدّده فيظهر زر «ترجمه» أربع ثوانٍ لترجمته فوراً.</span></li>
+    <li><span>فعّل «انسخ للترجمة» من «المميزات» ليظهر زر «ترجمه» فوق أي تطبيق عند النسخ.</span></li>
   </ul></div>
 </section>
 
@@ -471,10 +490,44 @@ const IC={
  chev:'<path d="m6 9 6 6 6-6"/>',
  sliders:'<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
  tr:'<path d="M4 5h8M8 3v2M5.5 5c.6 3 2.6 5.3 5.5 6.8M10.5 5c-.8 3.2-3 5.4-6.5 7"/><path d="m12.5 20 4.2-10 4.3 10M14 16.5h5.4"/>',
- copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>'
+ copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+ check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+ x:'<path d="M6 6l12 12M18 6 6 18"/>',
+ enter:'<path d="M20 6v6a2 2 0 0 1-2 2H5m0 0 4-4m-4 4 4 4"/>',
+ bksp:'<path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="m17 9-5 6m0-6 5 6"/>',
+ shift:'<path d="M12 4 4 13h4.5v6h7v-6H20z"/>',
+ smile:'<circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/>',
+ reset:'<path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5"/><path d="M4 4v4.5h4.5"/>',
+ undo:'<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>',
+ redo:'<path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+ moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ calendar:'<rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/>',
+ hijri:'<path d="M19 14.5A8 8 0 0 1 9.5 5 8 8 0 1 0 19 14.5z"/><path d="M17.5 3v4M15.5 5h4"/>',
+ chevl:'<path d="m15 6-6 6 6 6"/>',
+ chevr:'<path d="m9 6 6 6-6 6"/>',
+ arrL:'<path d="M19 12H5m0 0 6-6m-6 6 6 6"/>',
+ arrR:'<path d="M5 12h14m0 0-6-6m6 6-6 6"/>',
+ thumb:'<path d="M7 10v12"/><path d="M15 5.9 14 10h5.8a2 2 0 0 1 1.9 2.6l-2.3 8a2 2 0 0 1-1.9 1.4H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.8a2 2 0 0 0 1.8-1.1L12 2a3.1 3.1 0 0 1 3 3.9z"/>',
+ pin:'<path d="M12 17v5M9 3h6l-1 6 3 3v2H7v-2l3-3z"/>',
+ more:'<circle cx="12" cy="5" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="12" cy="19" r="1.3"/>',
+ send:'<path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+ tabL:'<path d="M20 12H8m0 0 4-4m-4 4 4 4M4 5v14"/>',
+ tabR:'<path d="M4 12h12m0 0-4-4m4 4-4 4M20 5v14"/>',
+ space:'<path d="M4 11v4h16v-4"/>',
+ back:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ leaf:'<path d="M5 19c0-8 4-13 14-14 0 9-4 14-12 14"/><path d="M5 19c2-5 5-8 9-10"/>',
+ cup:'<path d="M5 8h11v6a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10h2a2 2 0 0 1 0 4h-2M8 3v2M12 3v2"/>',
+ ball:'<circle cx="12" cy="12" r="9"/><path d="m12 7 4 3-1.5 5h-5L8 10zM12 3v4M16 10l4-1.5M14.5 15l2.5 4M9.5 15 7 19M8 10 4 8.5"/>',
+ flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>'
 };
 const I=n=>`<svg viewBox="0 0 24 24">${IC[n]}</svg>`;
 const ICO=n=>`<span class="ico">${I(n)}</span>`;
+/* أيقونة صغيرة داخل النص */
+const II=n=>`<svg class="in" viewBox="0 0 24 24">${IC[n]}</svg>`;
 
 /* ---------- أدوات واجهة ---------- */
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),1700)}
@@ -503,15 +556,22 @@ function go(t){
   document.querySelectorAll('.page').forEach(p=>p.classList.toggle('show',p.id==='p-'+t));
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
   $('#scroll').scrollTop=0;
+  const pg=document.getElementById('p-'+t);if(pg){stagger(pg);pg.querySelectorAll('#customBody,#moreBody').forEach(stagger)}
 }
+/* يُظهر عناصر الصفحة واحداً تلو الآخر بترتيبها */
+function stagger(el){if(!el)return;[...el.children].forEach((c,i)=>c.style.setProperty('--i',Math.min(i,9)));el.classList.remove('stag');void el.offsetWidth;el.classList.add('stag');clearTimeout(el._st);el._st=setTimeout(()=>el.classList.remove('stag'),1300)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.tab));
+stagger(document.getElementById('p-home'));
 
 /* ---------- الرئيسية ---------- */
 let st={enabled:false,selected:false,version:''};
 function refresh(){
   try{st=JSON.parse(A.status())}catch(e){}
   $('#s1').classList.toggle('done',st.enabled);$('#s2').classList.toggle('done',st.selected);
-  $('#s1 .dot').textContent=st.enabled?'✓':'١';$('#s2 .dot').textContent=st.selected?'✓':'٢';
+  const d1=!!st.enabled,d2=!!st.selected;
+  $('#s1').classList.toggle('cur',!d1);$('#s2').classList.toggle('cur',d1&&!d2);$('#s2').classList.toggle('lock',!d1);
+  $('#s1 .dot').innerHTML=d1?II('check'):'١';$('#s2 .dot').innerHTML=d2?II('check'):'٢';
+  $('#stepsH').textContent=d2?'كل شيء جاهز':'نبدأ — الخطوة '+(d1?'٢':'١')+' من ٢';
   const b=$('#mainBtn'),s=$('#state');b.classList.remove('off');
   if(st.selected){s.textContent='كيبورد هياف برو هي لوحة المفاتيح الحالية، وجاهزة في كل التطبيقات.';b.textContent='تبديل لوحة المفاتيح';b.classList.add('off');b.dataset.a='pick'}
   else if(st.enabled){s.textContent='تم التفعيل. الآن اختر «كيبورد هياف برو» من القائمة.';b.textContent='اختر كيبورد هياف برو كلوحة أساسية';b.dataset.a='pick'}
@@ -575,15 +635,15 @@ function kbPrev(t,big){
   const st=`background:${s2.bg};--k:${s2.kk};--k2:${s2.k2};--kt:${t.kt};--a:${t.ac};--at:${at};--r:${(r*(big?.75:.38)).toFixed(1)}px;--sh:${s2.sh}`;
   if(!big)return `<span class="kp" style="${st}">`+
    ROWS.map(r=>`<i>${[...r].map(c=>`<b>${c}</b>`).join('')}</i>`).join('')+
-   '<i class="bt"><b class="en">↵</b><b class="sp"></b><b class="n">123</b></i></span>';
+   '<i class="bt"><b class="en">'+II('enter')+'</b><b class="sp"></b><b class="n">123</b></i></span>';
   return `<span class="kp big" style="${st}">`+
    `<i class="nr">${[...'1234567890'].map(c=>`<b>${c}</b>`).join('')}</i>`+
    BIG.map(r=>`<i>${[...r].map(c=>`<b>${c}</b>`).join('')}</i>`).join('')+
-   `<i>${[...BIG3].map(c=>`<b>${c}</b>`).join('')}<b class="bk">⌫</b></i>`+
-   '<i class="bt"><b class="f">?123</b><b class="f">،</b><b class="f">☺</b><b class="sp"><span>العربية</span></b><b class="f">.</b><b class="en">↵</b></i></span>';
+   `<i>${[...BIG3].map(c=>`<b>${c}</b>`).join('')}<b class="bk">${II('bksp')}</b></i>`+
+   '<i class="bt"><b class="f">?123</b><b class="f">،</b><b class="f">'+II('smile')+'</b><b class="sp"><span>العربية</span></b><b class="f">.</b><b class="en">'+II('enter')+'</b></i></span>';
 }
 function tcard(t,extra){const on=D.theme===t.id;
-  return `<button class="tcard ${on?'on':''}" data-t="${t.id}">${kbPrev(t)}<span class="tn">${esc(t.name)}</span>${on?'<span class="ck">✓</span>':''}${extra||''}</button>`}
+  return `<button class="tcard ${on?'on':''}" data-t="${t.id}">${kbPrev(t)}<span class="tn">${esc(t.name)}</span>${on?'<span class="ck">'+II('check')+'</span>':''}${extra||''}</button>`}
 let thTab='ready',thQ='';
 function renderThemes(){
   const q=NORM(thQ.trim()),B=$('#thBody');if(!B)return;
@@ -597,7 +657,7 @@ function renderThemes(){
   }else{
     h+=`<div class="card pad" style="margin-top:12px"><div style="font-size:13px;color:var(--muted);line-height:1.8;margin-bottom:12px">صمّم ثيمك بألوانك وشكل أزرارك، ويُحفظ هنا ويُطبَّق على لوحة المفاتيح.</div><button class="btn" id="newTheme">＋ ثيم جديد بألوانك</button></div>`;
     const l=(D.customThemes||[]).filter(hit);
-    if(l.length)h+=`<div class="tsec">ثيماتي</div><div class="card"><div class="themes3">${l.map(t=>tcard(t,'<span class="ed" data-e="'+t.id+'">✎</span><span class="del" data-d="'+t.id+'">✕</span>')).join('')}</div></div>`;
+    if(l.length)h+=`<div class="tsec">ثيماتي</div><div class="card"><div class="themes3">${l.map(t=>tcard(t,'<span class="ed" data-e="'+t.id+'">'+II('edit')+'</span><span class="del" data-d="'+t.id+'">'+II('x')+'</span>')).join('')}</div></div>`;
   }
   if(!h)h='<div class="empty" style="padding:30px 0">لا توجد ثيمات مطابقة</div>';
   B.innerHTML=h;
@@ -605,7 +665,7 @@ function renderThemes(){
     const ed=e.target.closest('.ed');
     if(ed){e.stopPropagation();editTheme(ed.dataset.e);return}
     const d=e.target.closest('.del');
-    if(d){e.stopPropagation();if(!d.classList.contains('arm')){d.classList.add('arm');d.textContent='حذف؟';setTimeout(()=>{d.classList.remove('arm');d.textContent='✕'},2500)}
+    if(d){e.stopPropagation();if(!d.classList.contains('arm')){d.classList.add('arm');d.textContent='حذف؟';setTimeout(()=>{d.classList.remove('arm');d.innerHTML=II('x')},2500)}
       else{set('customThemes',(D.customThemes||[]).filter(x=>x.id!==d.dataset.d));if(D.theme===d.dataset.d)set('theme','tolqar');renderThemes();renderCustomIfOpen()}return}
     set('theme',b.dataset.t);toast('تم تطبيق الثيم على الكيبورد');renderThemes();renderCustomIfOpen()});
   const nt=$('#newTheme');if(nt)nt.onclick=()=>{ct=freshCt();pk='kb';PAGES.newtheme.title='ثيم جديد';openPage('newtheme')};
@@ -684,7 +744,7 @@ $('#q').oninput=e=>renderMore(e.target.value);
 let subOpen=null;
 function openPage(id){
   reloadD();subOpen=id;const P=PAGES[id];
-  $('#subTitle').textContent=P.title;$('#subBody').innerHTML='<div>'+P.render()+'</div>';
+  $('#subTitle').textContent=P.title;$('#subBody').innerHTML='<div>'+P.render()+'</div>';stagger($('#subBody>div'));
   $('#sub').classList.add('show');$('#subBody').scrollTop=0;
   const B=$('#subBody');bindGeneric(B);accordion(B);P.bind&&P.bind(B);
 }
@@ -707,11 +767,11 @@ typing:{title:'الكتابة والاقتراحات',render:()=>`
  <h2>الاقتراحات</h2><div class="card">
  ${toggle('sgWords','اقتراحات الكلمات','إكمال الكلمة أثناء الكتابة')}
  ${toggle('sgNext','توقّع الكلمة التالية','يتعلّم من أزواج الكلمات التي تكتبها')}
- ${toggle('sgEmoji','اقتراح الرموز التعبيرية','مثل ❤️ بعد «حب» و👍 بعد «تمام»')}
+ ${toggle('sgEmoji','اقتراح الرموز التعبيرية','مثل '+II('heart')+' بعد «حب» و'+II('thumb')+' بعد «تمام»')}
  ${toggle('learn','تعلّم الكلمات','يحفظ كلماتك المتكررة على جهازك فقط')}</div>
  <div class="note">تتم كل الاقتراحات على جهازك دون إنترنت. في حقول كلمات المرور تتوقف الاقتراحات والتعلّم تلقائياً.</div>
  <h2>التصحيح والتنسيق</h2><div class="card">
- ${toggle('autoFix','التصحيح التلقائي','يصحّح أخطاء شائعة عند المسافة، مثل «انشالله» ← «إن شاء الله» و«teh» ← «the»')}
+ ${toggle('autoFix','التصحيح التلقائي','يصحّح أخطاء شائعة عند المسافة، مثل «انشالله» '+II('arrL')+' «إن شاء الله» و«teh» '+II('arrL')+' «the»')}
  ${toggle('autoCap','الأحرف الكبيرة تلقائياً','للإنجليزية في بداية الجمل')}
  ${toggle('dblSpace','نقطة بمسافتين','مسافتان متتاليتان تضيفان نقطة')}</div>
  <h2>قاموسي الشخصي <span class="badge" id="uwCount">${(D.userWords||[]).length}</span></h2>
@@ -721,7 +781,7 @@ typing:{title:'الكتابة والاقتراحات',render:()=>`
  </div>
  ${info('كلمات قاموسك تظهر في الاقتراحات أولاً، وتُستخدم أيضاً في الكتابة بالسحب.','info')}`,
  bind:B=>{
-  const draw=()=>{const a=D.userWords||[];$('#uwCount').textContent=a.length;$('#uwList').innerHTML=a.length?a.map((w,i)=>`<span class="chip">${esc(w)}<button data-i="${i}">✕</button></span>`).join(''):'<div class="empty" style="width:100%">لا توجد كلمات بعد</div>';
+  const draw=()=>{const a=D.userWords||[];$('#uwCount').textContent=a.length;$('#uwList').innerHTML=a.length?a.map((w,i)=>`<span class="chip">${esc(w)}<button data-i="${i}">${II('x')}</button></span>`).join(''):'<div class="empty" style="width:100%">لا توجد كلمات بعد</div>';
    $('#uwList').querySelectorAll('button').forEach(b=>b.onclick=()=>{const x=a.slice();x.splice(+b.dataset.i,1);set('userWords',x);draw()})};
   draw();
   $('#uwAdd').onclick=()=>{const w=$('#uwIn').value.trim();
@@ -741,7 +801,7 @@ copytr:{title:'انسخ وترجم',render:()=>`
  ${select('trTo','الترجمة إلى',[['auto','تلقائي (للعربية، والعربي للإنجليزية)'],...LANGS])}</div>
  <h2>جرّبها بنفسك</h2>
  <div class="sim" id="sim" style="${trThemeVars()}">
-  <div class="sim-top"><div class="sim-steps" id="simSteps"><span data-s="0">١ انسخ</span><span data-s="1">٢ اضغط الزر</span><span data-s="2">٣ النتيجة</span></div><button class="sim-re" id="simRe">↺ إعادة</button></div>
+  <div class="sim-top"><div class="sim-steps" id="simSteps"><span data-s="0">١ انسخ</span><span data-s="1">٢ اضغط الزر</span><span data-s="2">٣ النتيجة</span></div><button class="sim-re" id="simRe">${II('reset')} إعادة</button></div>
   <div class="sim-scr" id="simScr">
    <div class="sim-head"><i></i><b></b></div>
    <div class="sim-ln" style="top:64px;right:14px;width:46%"></div>
@@ -750,9 +810,9 @@ copytr:{title:'انسخ وترجم',render:()=>`
    <div class="sim-in" id="simIn">اكتب رسالة…</div>
    <div class="trb ring" id="simB" hidden><svg viewBox="0 0 24 24"><path d="M4 5h8M8 3v2M5.5 5c.6 3 2.6 5.3 5.5 6.8M10.5 5c-.8 3.2-3 5.4-6.5 7"/><path d="m12.5 20 4.2-10 4.3 10M14 16.5h5.4"/></svg><span>ترجمه</span></div>
    <div class="sim-card" id="simCard" hidden>
-    <div class="sc-h"><span class="sc-badge"><svg viewBox="0 0 24 24"><path d="M4 5h8M8 3v2M5.5 5c.6 3 2.6 5.3 5.5 6.8M10.5 5c-.8 3.2-3 5.4-6.5 7"/><path d="m12.5 20 4.2-10 4.3 10M14 16.5h5.4"/></svg></span><div><b>ترجمة هياف</b><small>اللغة المكتشفة: English</small></div><button class="sc-x" id="simX">✕</button></div>
+    <div class="sc-h"><span class="sc-badge"><svg viewBox="0 0 24 24"><path d="M4 5h8M8 3v2M5.5 5c.6 3 2.6 5.3 5.5 6.8M10.5 5c-.8 3.2-3 5.4-6.5 7"/><path d="m12.5 20 4.2-10 4.3 10M14 16.5h5.4"/></svg></span><div><b>ترجمة هياف</b><small>اللغة المكتشفة: English</small></div><button class="sc-x" id="simX">${II('x')}</button></div>
     <div class="sc-src">Hello! Can you give me a warranty on this phone?</div>
-    <div class="sc-sel"><span>الترجمة إلى</span><button id="simDd">العربية ▾</button></div>
+    <div class="sc-sel"><span>الترجمة إلى</span><button id="simDd">العربية ${II('chev')}</button></div>
     <div class="sc-grid" id="simGrid" hidden></div>
     <div class="sc-out" id="simOut"></div>
     <div class="sc-btns"><button id="simCp">نسخ</button><button class="f" id="simIns">إدراج</button></div>
@@ -806,7 +866,7 @@ copytr:{title:'انسخ وترجم',render:()=>`
    if(ok){toast('ظهر الزر فوق الشاشة بإعداداتك، اضغطه أو اسحبه')}
    else if(!ovOK()){try{A.openOverlaySettings()}catch(e){}toast('فعّل «السماح بالظهور فوق التطبيقات» لهياف ثم ارجع')}
    else toast('تعذّر عرض الزر')};
-  /* محاكي تعليمي: نسخ ← زر الترجمة ← نافذة النتيجة، كله يعمل فعلاً */
+  /* محاكي تعليمي: نسخ ثم زر الترجمة ثم نافذة النتيجة، كله يعمل فعلاً */
   (function(){
    const scr=$('#simScr');if(!scr)return;
    let st=0,target='ar',tmr,tt;
@@ -816,13 +876,13 @@ copytr:{title:'انسخ وترجم',render:()=>`
    const cur=()=>SIM_LANGS.find(x=>x[0]===target)||SIM_LANGS[0];
    const showOut=()=>{const o=$('#simOut');o.textContent='جاري الترجمة…';o.style.opacity='.55';clearTimeout(tmr);tmr=setTimeout(()=>{o.textContent=cur()[2];o.style.opacity='1'},450)};
    const fillGrid=()=>{const g=$('#simGrid');g.innerHTML=SIM_LANGS.filter(x=>x[0]!==target).map(x=>'<button data-c="'+x[0]+'">'+x[1]+'</button>').join('');
-    g.querySelectorAll('button').forEach(b=>b.onclick=()=>{target=b.dataset.c;g.hidden=true;$('#simDd').textContent=cur()[1]+' ▾';showOut();fillGrid()})};
+    g.querySelectorAll('button').forEach(b=>b.onclick=()=>{target=b.dataset.c;g.hidden=true;$('#simDd').innerHTML=cur()[1]+II('chev');showOut();fillGrid()})};
    const setStep=n=>{st=n;const act=[0,0,1,2][n];
     B.querySelectorAll('#simSteps span').forEach(sp=>{const i=+sp.dataset.s;sp.classList.toggle('on',i===act);sp.classList.toggle('done',i<act)});
     msg.classList.toggle('sel',n===1);msg.classList.toggle('pulse',n===0);
     tb.hidden=n!==1;bub.hidden=n!==2;card.hidden=n!==3;
     if(n===2){const sd=D.trSide||'right';bub.style.setProperty('--tx',sd==='left'?'-110%':sd==='center'?'0%':'110%');placeTrBubble(scr,bub);bub.classList.remove('enter');void bub.offsetWidth;bub.classList.add('enter');setTimeout(()=>bub.classList.remove('enter'),900)}
-    if(n===3){target='ar';$('#simDd').textContent=cur()[1]+' ▾';$('#simGrid').hidden=true;fillGrid();showOut()}
+    if(n===3){target='ar';$('#simDd').innerHTML=cur()[1]+II('chev');$('#simGrid').hidden=true;fillGrid();showOut()}
     $('#simHint').textContent=hints[n]};
    msg.onclick=()=>{if(st===0)setStep(1)};
    $('#simCopy').onclick=()=>{setStep(2);stoast('تم النسخ إلى الحافظة')};
@@ -844,7 +904,7 @@ swipe:{title:'الكتابة بالسحب',render:()=>`
   <g fill="var(--muted)" font-size="13" text-anchor="middle" font-family="sans-serif"><text x="84" y="31">e</text><text x="132" y="71">h</text><text x="260" y="71">l</text><text x="276" y="31">o</text></g>
   <path class="trail" d="M132 66 C120 40 100 30 84 26 C110 60 220 70 260 66 C270 50 274 40 276 28" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
   <circle cx="132" cy="66" r="6" fill="var(--accent)"/>
-  <text x="160" y="116" fill="var(--text)" font-size="14" text-anchor="middle" font-family="sans-serif">h → e → l → o  =  hello</text></svg></div>
+  <text x="160" y="116" fill="var(--text)" font-size="14" text-anchor="middle" font-family="sans-serif">h › e › l › o  =  hello</text></svg></div>
  <div class="card">
  ${toggle('swipe','الكتابة بالسحب','اسحب عبر الحروف دون رفع إصبعك')}
  ${toggle('swipeTrail','إظهار أثر السحب')}
@@ -853,16 +913,16 @@ swipe:{title:'الكتابة بالسحب',render:()=>`
  ${toggle('spaceCursor','تحريك المؤشر بمفتاح المسافة','اسحب يميناً أو يساراً على المسافة')}</div>
  ${tryBox()}
  ${info('تطابق الكتابة بالسحب مساركَ مع كلمات قاموس اللوحة وكلماتك المتعلَّمة وقاموسك الشخصي، فتتحسّن كلما كتبت أكثر. بعد السحب تظهر بدائل في شريط الاقتراحات لتصحيح الكلمة بلمسة. تعمل في حقول النص العادية على الحروف العربية والإنجليزية.','swipe')}
- <div class="card pad"><ul class="tips"><li>ابدأ بالحرف الأول وانتهِ عند الأخير مروراً بحروف الكلمة.</li><li>إن لم تُعرف الكلمة أضفها إلى «قاموسي الشخصي» ثم اسحب مجدداً.</li><li>قلّل الحساسية إن حسبت اللمسات العادية سحباً، وزِدها إن أردت بدء السحب بحركة أقصر.</li></ul></div>`},
+ <div class="card pad"><ul class="tips num"><li>ابدأ بالحرف الأول وانتهِ عند الأخير مروراً بحروف الكلمة.</li><li>إن لم تُعرف الكلمة أضفها إلى «قاموسي الشخصي» ثم اسحب مجدداً.</li><li>قلّل الحساسية إن حسبت اللمسات العادية سحباً، وزِدها إن أردت بدء السحب بحركة أقصر.</li></ul></div>`},
 
 voice:{title:'الإدخال الصوتي',live:()=>{const e=$('#vStat');if(e)vFill()},render:()=>`
  <div class="card diag" style="margin-top:14px"><div class="row"><span>خدمة التعرف على الصوت</span><span id="vStat">—</span></div></div>
  <div class="card">
- ${toggle('voiceKey','إظهار مفتاح الميكروفون','🎤 بجانب مفتاح 🌐 في الكيبورد')}
+ ${toggle('voiceKey','إظهار مفتاح الميكروفون',II('mic')+' بجانب مفتاح '+II('globe')+' في الكيبورد')}
  ${select('voiceLang','لغة الإملاء',VLANGS)}
  ${toggle('voiceSpace','مسافة بعد الإملاء','تُضاف مسافة بعد النص المُملى')}</div>
  ${tryBox()}
- ${info('اضغط 🎤 وتكلّم، وسيُدرج النص في الحقل. يعالج صوتَك خدمةُ التعرف على الكلام في نظامك (غالباً Google) وقد تتطلب إنترنت، ولا يمر عبر خوادم كيبورد هياف برو. غير متاح في حقول كلمات المرور.','mic')}`,
+ ${info('اضغط '+II('mic')+' وتكلّم، وسيُدرج النص في الحقل. يعالج صوتَك خدمةُ التعرف على الكلام في نظامك (غالباً Google) وقد تتطلب إنترنت، ولا يمر عبر خوادم كيبورد هياف برو. غير متاح في حقول كلمات المرور.','mic')}`,
  bind:()=>vFill()},
 
 shortcuts:{title:'الاختصارات',render:()=>`
@@ -880,7 +940,7 @@ shortcuts:{title:'الاختصارات',render:()=>`
  ${tryBox()}`,
  bind:B=>{
   let edit=-1;
-  const tpl=[['ايميل','example@email.com'],['رقمي','05xxxxxxxx'],['سس','السلام عليكم ورحمة الله وبركاته'],['شكرا','شكراً لتواصلك، يسعدنا خدمتك دائماً 🌹']];
+  const tpl=[['ايميل','example@email.com'],['رقمي','05xxxxxxxx'],['سس','السلام عليكم ورحمة الله وبركاته'],['شكرا','شكراً لتواصلك، يسعدنا خدمتك دائماً']];
   $('#scTpl').innerHTML=tpl.map(([k,v],i)=>`<button class="chip act" data-i="${i}">+ ${k}</button>`).join('');
   $('#scTpl').querySelectorAll('button').forEach(b=>b.onclick=()=>{const t=tpl[+b.dataset.i];$('#scK').value=t[0];$('#scV').value=t[1];$('#scV').focus()});
   const reset=()=>{edit=-1;$('#scK').value='';$('#scV').value='';$('#scSave').textContent='إضافة';$('#scTitle').textContent='إضافة اختصار';$('#scCancel').style.display='none'};
@@ -906,10 +966,10 @@ privacy:{title:'الخصوصية والأمان',live:()=>{},render:()=>`
  ${toggle('learn','تعلّم الكلمات','يحفظ الكلمات المتكررة على جهازك لتحسين الاقتراحات')}
  ${toggle('incognito','وضع الخصوصية','يوقف الاقتراحات والتعلّم وسجل الحافظة وزر الترجمة التلقائي في كل مكان')}</div>
  <h2>الحماية التلقائية</h2><div class="card pad"><ul class="listc">
-  <li><i>•</i><div>حقول كلمات المرور<small>لا اقتراحات، لا تعلّم، لا حافظة، لا ترجمة، لا إملاء صوتي، ولا كتابة بالسحب.</small></div></li>
-  <li><i>•</i><div>التطبيقات التي تطلب «بدون تعلّم» (مثل التصفح الخفي)<small>تُحترم، فلا يُحفظ شيء مما تكتبه فيها.</small></div></li>
-  <li><i>•</i><div>النصوص المنسوخة المعلَّمة حساسة (أندرويد 13+)<small>لا تُحفظ في سجل الحافظة ولا يظهر لها زر الترجمة.</small></div></li>
-  <li><i>•</i><div>سجل الحافظة<small>العناصر غير المثبّتة تُحذف تلقائياً بعد ساعة.</small></div></li></ul></div>
+  <li><i></i><div>حقول كلمات المرور<small>لا اقتراحات، لا تعلّم، لا حافظة، لا ترجمة، لا إملاء صوتي، ولا كتابة بالسحب.</small></div></li>
+  <li><i></i><div>التطبيقات التي تطلب «بدون تعلّم» (مثل التصفح الخفي)<small>تُحترم، فلا يُحفظ شيء مما تكتبه فيها.</small></div></li>
+  <li><i></i><div>النصوص المنسوخة المعلَّمة حساسة (أندرويد 13+)<small>لا تُحفظ في سجل الحافظة ولا يظهر لها زر الترجمة.</small></div></li>
+  <li><i></i><div>سجل الحافظة<small>العناصر غير المثبّتة تُحذف تلقائياً بعد ساعة.</small></div></li></ul></div>
  <h2>بياناتك على هذا الجهاز</h2>
  <div class="card pad">
   <div class="cnt"><div><b id="cW">0</b><span>كلمة متعلَّمة</span></div><div><b id="cC">0</b><span>في الحافظة</span></div><div><b id="cS">0</b><span>اختصار وكلمة</span></div></div>
@@ -938,10 +998,10 @@ backup:{title:'النسخ الاحتياطي',render:()=>`
  ${info('النسخ الاحتياطي محلي ومجاني بالكامل: ملف JSON تحفظه أينما تريد. لا حساب ولا سحابة.','mail')}
  <h2>ما يتم حفظه</h2>
  <div class="card pad"><ul class="listc">
-  <li><i>•</i><div>كل الإعدادات والتفضيلات<small>المظهر، الأحجام، الصوت، الترجمة، الكتابة بالسحب، الإملاء…</small></div></li>
-  <li><i>•</i><div>الاختصارات: ${(D.shortcuts||[]).length}</div></li>
-  <li><i>•</i><div>القاموس الشخصي: ${(D.userWords||[]).length}</div></li>
-  <li><i>•</i><div>العبارات السريعة: ${(D.phrases||[]).length}</div></li></ul>
+  <li><i></i><div>كل الإعدادات والتفضيلات<small>المظهر، الأحجام، الصوت، الترجمة، الكتابة بالسحب، الإملاء…</small></div></li>
+  <li><i></i><div>الاختصارات: ${(D.shortcuts||[]).length}</div></li>
+  <li><i></i><div>القاموس الشخصي: ${(D.userWords||[]).length}</div></li>
+  <li><i></i><div>العبارات السريعة: ${(D.phrases||[]).length}</div></li></ul>
   <div class="note" style="padding-bottom:0">لا تتضمّن النسخة الكلمات المتعلَّمة أو سجل الحافظة، حمايةً لخصوصيتك.</div></div>
  <div style="display:flex;flex-direction:column;gap:10px;margin-top:6px">
   <button class="btn" id="bkOut">${I('up')}تصدير التفضيلات</button>
@@ -959,10 +1019,10 @@ backup:{title:'النسخ الاحتياطي',render:()=>`
 
 lang:{title:'لغة التطبيق',render:()=>`
  <div class="card" style="margin-top:14px">
-  <div class="row"><div>العربية<small>اللغة الحالية لواجهة التطبيق</small></div><span class="ok" style="font-size:22px">✓</span></div>
+  <div class="row"><div>العربية<small>اللغة الحالية لواجهة التطبيق</small></div><span class="ok" style="font-size:22px">${II('check')}</span></div>
   <div class="row" style="opacity:.6"><div>English<span class="badge off">قيد التطوير</span><small>واجهة التطبيق بالإنجليزية قادمة قريباً</small></div></div>
  </div>
- ${info('هذا الخيار يخص واجهة التطبيق فقط. الكيبورد نفسه يدعم الكتابة بالعربية والإنجليزية بالفعل، بدّل بينهما بمفتاح 🌐.','globe')}`},
+ ${info('هذا الخيار يخص واجهة التطبيق فقط. الكيبورد نفسه يدعم الكتابة بالعربية والإنجليزية بالفعل، بدّل بينهما بمفتاح '+II('globe')+'.','globe')}`},
 
 help:{title:'المساعدة والدعم',render:()=>`
  <h2>فحص سريع</h2>
@@ -972,8 +1032,8 @@ help:{title:'المساعدة والدعم',render:()=>`
   <div class="acc"><button>الإعدادات لا تُطبَّق${I('chev')}</button><div class="ab"><p>تُحمَّل الإعدادات كلما فتحت الكيبورد. أغلقه وافتحه من جديد، وتأكد أن «كيبورد هياف برو» هي اللوحة المختارة من الصفحة الرئيسية.</p></div></div>
   <div class="acc"><button>الكتابة الصوتية لا تعمل${I('chev')}</button><div class="ab"><p>تحتاج خدمة التعرف على الكلام في جهازك (Google). اضغط «تشغيل الفحص» أعلاه للتأكد من توفرها، وتحقق من الإنترنت ولغة الإملاء. لا تعمل في حقول كلمات المرور.</p></div></div>
   <div class="acc"><button>الترجمة لا تعمل${I('chev')}</button><div class="ab"><p>تحتاج إنترنت. انسخ النص أو حدّده ثم اضغط «ترجمه». لا تعمل في حقول كلمات المرور.</p></div></div>
-  <div class="acc"><button>الزر العائم «ترجمه» لا يظهر فوق التطبيقات${I('chev')}</button><div class="ab"><p>فعّل «انسخ للترجمة (زر عائم)» من «المميزات ← الترجمة»، وامنح هياف إذن «الظهور فوق التطبيقات» من إعدادات النظام، وتأكد أن «كيبورد هياف برو» هي لوحة المفاتيح المختارة. لا يظهر مع النصوص الحساسة ولا في وضع الخصوصية.</p></div></div>
-  <div class="acc"><button>لا يظهر زر «ترجمه» عند النسخ${I('chev')}</button><div class="ab"><p>تأكد أنه مفعّل من «المميزات ← الترجمة». لا يظهر مع النصوص المعلَّمة حساسة، ولا في وضع الخصوصية أو حقول كلمات المرور.</p></div></div>
+  <div class="acc"><button>الزر العائم «ترجمه» لا يظهر فوق التطبيقات${I('chev')}</button><div class="ab"><p>فعّل «انسخ للترجمة (زر عائم)» من «المميزات ${II('arrL')} الترجمة»، وامنح هياف إذن «الظهور فوق التطبيقات» من إعدادات النظام، وتأكد أن «كيبورد هياف برو» هي لوحة المفاتيح المختارة. لا يظهر مع النصوص الحساسة ولا في وضع الخصوصية.</p></div></div>
+  <div class="acc"><button>لا يظهر زر «ترجمه» عند النسخ${I('chev')}</button><div class="ab"><p>تأكد أنه مفعّل من «المميزات ${II('arrL')} الترجمة». لا يظهر مع النصوص المعلَّمة حساسة، ولا في وضع الخصوصية أو حقول كلمات المرور.</p></div></div>
   <div class="acc"><button>لا تظهر اقتراحات${I('chev')}</button><div class="ab"><p>الاقتراحات معطّلة في حقول كلمات المرور ووضع الخصوصية. تأكد أن «اقتراحات الكلمات» مفعّلة من «الكتابة والاقتراحات».</p></div></div>
   <div class="acc"><button>الكتابة بالسحب لا تتعرف على الكلمة${I('chev')}</button><div class="ab"><p>أضف الكلمة إلى «قاموسي الشخصي» ثم اسحب مجدداً مروراً بحروفها. تعمل على الحروف العادية فقط وفي حقول النص العادية.</p></div></div>
   <div class="acc"><button>الكيبورد لا يظهر${I('chev')}</button><div class="ab"><p>من الصفحة الرئيسية فعّل «كيبورد هياف برو» في إعدادات النظام، ثم اختَرها كلوحة أساسية.</p></div></div>
@@ -986,7 +1046,7 @@ help:{title:'المساعدة والدعم',render:()=>`
  bind:()=>{
   const run=()=>{reloadD();try{st=JSON.parse(A.status())}catch(e){}const x=diag();
    const r=(l,ok,t)=>`<div class="row"><span>${l}</span><span class="${ok?'ok':'bad'}">${t}</span></div>`;
-   $('#dg').innerHTML=r('الكيبورد مفعّل',st.enabled,st.enabled?'نعم ✓':'لا ✗')+r('الكيبورد الأساسي',st.selected,st.selected?'نعم ✓':'لا ✗')+r('التعرف على الصوت',x.v,x.v?'متوفر ✓':'غير متوفر ✗')+`<div class="row"><span>الجهاز</span><span class="val" style="direction:ltr">Android ${esc(x.d.android||'?')} · ${esc((x.d.brand||'')+' '+(x.d.model||''))}</span></div>`;};
+   $('#dg').innerHTML=r('الكيبورد مفعّل',st.enabled,st.enabled?'نعم '+II('check'):'لا '+II('x'))+r('الكيبورد الأساسي',st.selected,st.selected?'نعم '+II('check'):'لا '+II('x'))+r('التعرف على الصوت',x.v,x.v?'متوفر '+II('check'):'غير متوفر '+II('x'))+`<div class="row"><span>الجهاز</span><span class="val" style="direction:ltr">Android ${esc(x.d.android||'?')} · ${esc((x.d.brand||'')+' '+(x.d.model||''))}</span></div>`;};
   run();$('#dgRun').onclick=()=>{run();toast('تم الفحص')};
   $('#dgCp').onclick=()=>{A.copy(diagText());toast('تم نسخ التقرير')};
   $('#hBug').onclick=()=>A.mail(SUPPORT,'بلاغ مشكلة — كيبورد هياف برو',`وصف المشكلة:\n\n\n—— معلومات تقنية ——\n${diagText()}`);
@@ -1037,7 +1097,7 @@ about:{title:'حول المطور',render:()=>`
 
 function vFill(){
   const e=$('#vStat');if(!e)return;let ok=false;try{ok=!!A.voiceAvailable()}catch(x){}
-  e.textContent=ok?'متوفرة ✓':'غير متوفرة ✗';e.className=ok?'ok':'bad';
+  e.innerHTML=ok?'متوفرة '+II('check'):'غير متوفرة '+II('x');e.className=ok?'ok':'bad';
 }
 
 /* ---------- نتائج الحفظ والاستيراد (تُستدعى من أندرويد) ---------- */
@@ -1093,7 +1153,7 @@ render(){
   ${select('fx','حركة الضغط',[['none','بدون'],['pop','تصغير'],['ripple','موجة'],['glow','توهّج']])}
   ${toggle('anim','تحريك المظاهر الحيّة','أورورا ونيون')}</div>
   <div class="card pad" style="margin-top:10px"><div class="hint2" style="margin:0 0 8px">ألوان الكيبورد وترتيب أزراره وعرض كل زر تُعدَّل من محرّر الثيم.</div>
-    <div style="display:flex;gap:8px"><button class="btn sm ghost" id="lkEdit" style="flex:1">${isC?'تعديل ثيمي الحالي':'ثيم جديد بألوانك'}</button><button class="btn sm ghost" id="lkReset" style="flex:1">↺ إرجاع الأساسي</button></div></div>
+    <div style="display:flex;gap:8px"><button class="btn sm ghost" id="lkEdit" style="flex:1">${isC?'تعديل ثيمي الحالي':'ثيم جديد بألوانك'}</button><button class="btn sm ghost" id="lkReset" style="flex:1">${II('reset')} إرجاع الأساسي</button></div></div>
   <div style="height:16px"></div>`},
 bind(B){
   B.classList.add('nt');
@@ -1136,12 +1196,12 @@ bind(B){
 PAGES.newtheme={title:'ثيم جديد',
 render(){
   const bases=THEMES.filter(t=>isHex(t.kb)&&isHex(t.key));
-  return `<div class="pvw"><div class="ntbar"><button id="ntUndo" title="تراجع">↶</button><button id="ntRedo" title="إعادة">↷</button><span style="flex:1"></span><span class="hint2" style="margin:0" id="ntModeTag"></span></div><iframe id="ntFrame" class="ntf" src="keyboard.html?preview=1" scrolling="no" title="معاينة"></iframe></div>
+  return `<div class="pvw"><div class="ntbar"><button id="ntUndo" title="تراجع">${II('undo')}</button><button id="ntRedo" title="إعادة">${II('redo')}</button><span style="flex:1"></span><span class="hint2" style="margin:0" id="ntModeTag"></span></div><iframe id="ntFrame" class="ntf" src="keyboard.html?preview=1" scrolling="no" title="معاينة"></iframe></div>
   <div class="seg full" id="ntTabs"><button data-p="c" class="on">المفاتيح</button><button data-p="r">الترتيب</button><button data-p="d">الأبعاد</button><button data-p="f">الخط</button><button data-p="g">الخلفية</button><button data-p="s">الشكل</button><button data-p="b">ابدأ من ثيم</button></div>
 
   <div data-pn="c"><div class="card" style="margin-top:12px">
     <div class="row"><div>ألوان للنهار وألوان لليل<small>مطفأ: نفس الألوان في الوضعين</small></div><input type="checkbox" id="ntDual"></div>
-    <div id="ntDualSeg" hidden style="padding:0 14px 12px"><div class="seg full" id="ntCm"><button data-m="d" class="on">☀ النهار</button><button data-m="n">☾ الليل</button></div></div></div>
+    <div id="ntDualSeg" hidden style="padding:0 14px 12px"><div class="seg full" id="ntCm"><button data-m="d" class="on">${II('sun')} النهار</button><button data-m="n">${II('moon')} الليل</button></div></div></div>
     <div class="card pad" style="margin-top:12px">
     <div class="chs" id="ntCh"></div>
     <div class="sv" id="ntSV"><i></i></div>
@@ -1157,7 +1217,7 @@ render(){
       <div class="chs" id="arRows"></div>
       <div class="hint2" style="margin:10px 2px 6px">اضغط على زر لتعديله أو حذفه، أو اضغطه في المعاينة.</div>
       <div class="kch" id="arKeys" style="direction:ltr"></div>
-      <div style="display:flex;gap:8px;margin-top:12px"><button class="btn sm ghost" id="arL" style="flex:1">◀ يسار</button><button class="btn sm ghost" id="arR" style="flex:1">يمين ▶</button><button class="btn sm danger" id="arDel" style="flex:1">✕ حذف</button></div>
+      <div style="display:flex;gap:8px;margin-top:12px"><button class="btn sm ghost" id="arL" style="flex:1">${II('chevl')} يسار</button><button class="btn sm ghost" id="arR" style="flex:1">يمين ${II('chevr')}</button><button class="btn sm danger" id="arDel" style="flex:1">${II('x')} حذف</button></div>
     </div>
     <div class="card pad" style="margin-top:10px">
       <div style="font-weight:600;margin-bottom:8px">التكبير والمسافات</div>
@@ -1176,7 +1236,7 @@ render(){
       <div style="font-weight:600;margin-bottom:4px">الضغط المطوّل: الأحرف المعتادة</div>
       <div class="hint2" style="margin:0 0 8px">أول ما في القائمة يظهر صغيراً على الزر. افصل بينها بمسافة، أو اتركه فارغاً للأحرف الافتراضية.</div>
       <input type="text" id="arVr" dir="auto" placeholder="مثال: ي ى ئ" autocomplete="off">
-      <div style="display:flex;gap:8px;margin-top:8px"><button class="btn sm ghost" data-tok="{time}" style="flex:1">🕒 الوقت</button><button class="btn sm ghost" data-tok="{date}" style="flex:1">📅 التاريخ</button><button class="btn sm ghost" data-tok="{hijri}" style="flex:1">☪ الهجري</button></div>
+      <div style="display:flex;gap:8px;margin-top:8px"><button class="btn sm ghost" data-tok="{time}" style="flex:1">${II('clock')} الوقت</button><button class="btn sm ghost" data-tok="{date}" style="flex:1">${II('calendar')} التاريخ</button><button class="btn sm ghost" data-tok="{hijri}" style="flex:1">${II('hijri')} الهجري</button></div>
     </div>
     <div class="card pad" style="margin-top:10px">
       <div style="font-weight:600;margin-bottom:6px">إضافة زر جديد إلى هذا الصف</div>
@@ -1297,10 +1357,12 @@ bind(B){
   const ROWS_L={ar:[[...'ضصقفغعهخحج'],[...'شسيبلاتنمك'],['shift',...'ظطذدزروةث','bksp']],
                 en:[[...'qwertyuiop'],[...'asdfghjkl'],['shift',...'zxcvbnm','bksp']]};
   const NUMR=[...'1234567890'],BOT=['@','mode','lang','mic',',','space','.','enter'];
-  const NAMES={shift:'⇧',bksp:'⌫',mode:'?123',lang:'🌐',mic:'🎤',',':'،',space:'مسافة','.':'.',enter:'↵','@':'@'};
+  const NAMES={shift:'Shift',bksp:'حذف',mode:'?123',lang:'اللغة',mic:'الميكروفون',',':'،',space:'مسافة','.':'.',enter:'إدخال','@':'@'};
+  const KI={shift:'shift',bksp:'bksp',lang:'globe',mic:'mic',enter:'enter'};
   const LOCK=['space','enter','mode','bksp'];
   const RN=['الأرقام','الصف ١','الصف ٢','الصف ٣','السفلي'];
   const kname=id=>String(id).startsWith('x:')?id.slice(2):(NAMES[id]||id);
+  const kchip=id=>KI[id]?II(KI[id]):esc(kname(id));
   const rowKeys=i=>i===0?NUMR:i===4?((ct.lay&&ct.lay.bot)||BOT):((ct.lay&&ct.lay[arLang]&&ct.lay[arLang][i-1])||ROWS_L[arLang][i-1]);
   const ensureLay=()=>{if(!ct.lay)ct.lay={};if(!ct.lay[arLang])ct.lay[arLang]=JSON.parse(JSON.stringify(ROWS_L[arLang]));if(!ct.lay.bot)ct.lay.bot=[...BOT];return ct.lay};
   const rowRef=i=>{const l=ensureLay();return i===4?l.bot:l[arLang][i-1]};
@@ -1319,12 +1381,12 @@ bind(B){
     q('#arLo').checked=ct.lo!==0;
     q('#arRows').innerHTML=RN.map((n,i)=>`<button class="ch ${selRow===i?'on':''}" data-r="${i}">${n}</button>`).join('');
     const keys=rowKeys(selRow);if(!keys.includes(selKey))selKey=keys[0];
-    q('#arKeys').innerHTML=keys.map(id=>`<button class="ch ${selKey===id?'on':''}" data-k="${esc(id)}">${esc(kname(id))}${ct.kwid[id]?` <small style="opacity:.6">${ct.kwid[id]}</small>`:''}</button>`).join('');
+    q('#arKeys').innerHTML=keys.map(id=>`<button class="ch ${selKey===id?'on':''}" data-k="${esc(id)}">${kchip(id)}${ct.kwid[id]?` <small style="opacity:.6">${ct.kwid[id]}</small>`:''}</button>`).join('');
     qa('#arRows [data-r]').forEach(b=>b.onclick=()=>{selRow=+b.dataset.r;selKey=null;arUI();draw()});
     qa('#arKeys [data-k]').forEach(b=>b.onclick=()=>{selKey=b.dataset.k;arUI();draw()});
     const ids=scopeIds(),ref=selKey&&ids.includes(selKey)?selKey:ids[0],w=ref?wOf(ref):80,sv=ref?(ct.ksp[ref]||0):0;
     q('#arW').value=w;q('#arWv').textContent=w;q('#arSp').value=sv;q('#arSpv').textContent=sv;
-    q('#arKn').textContent=arScope==='k'?(selKey?kname(selKey):'—'):arScope==='r'?'كل الصف':'كل الأزرار';
+    q('#arKn').innerHTML=arScope==='k'?(selKey?kchip(selKey):'—'):arScope==='r'?'كل الصف':'كل الأزرار';
     q('#arW').disabled=q('#arSp').disabled=!ids.length;
     qa('#arScope button').forEach(b=>b.classList.toggle('on',b.dataset.s===arScope));
     q('#arGx').value=ct.gx;q('#arGxv').textContent=ct.gx;q('#arGy').value=ct.gy;q('#arGyv').textContent=ct.gy;

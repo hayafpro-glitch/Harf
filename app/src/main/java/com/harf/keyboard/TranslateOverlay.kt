@@ -516,11 +516,11 @@ class TranslateOverlay(base: Context, private val insertText: (String) -> Boolea
         tclp.marginStart = dp(10)
         head.addView(titleCol, tclp)
 
-        val close = TextView(ctx).apply {
-            this.text = "✕"
-            setTextColor(fg)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
-            gravity = Gravity.CENTER
+        val close = ImageView(ctx).apply {
+            setImageResource(R.drawable.ic_close)
+            setColorFilter(fg)
+            scaleType = ImageView.ScaleType.CENTER_INSIDE
+            setPadding(dp(9), dp(9), dp(9), dp(9))
             background = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
                 setColor(p.key)
@@ -634,7 +634,12 @@ class TranslateOverlay(base: Context, private val insertText: (String) -> Boolea
         var open = false
 
         fun refreshDd() {
-            dd.text = (LN[target] ?: target) + (if (open) "  ▴" else "  ▾")
+            dd.text = LN[target] ?: target
+            val arrow = ctx.getDrawable(if (open) R.drawable.ic_chev_up else R.drawable.ic_chev_down)?.mutate()
+            arrow?.setTint(dd.currentTextColor)
+            arrow?.setBounds(0, 0, dp(16), dp(16))
+            dd.compoundDrawablePadding = dp(6)
+            dd.setCompoundDrawablesRelative(null, null, arrow, null)
         }
 
         fun setOpen(o: Boolean) {
