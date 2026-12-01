@@ -324,7 +324,8 @@ input[type=range]{accent-color:var(--accent);width:140px}
       <button class="tb" data-act="phrases" title="عبارات وأذكار"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.5A8 8 0 1 1 21 12z"/></svg></button>
       <button class="tb" data-act="harakat" title="التشكيل"><b>ع ً</b></button>
       <button class="tb" data-act="translate" title="ترجمة"><b>文A</b></button>
-      <button class="tb" data-act="picker" title="تبديل الكيبورد"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></button>
+      <button class="tb" data-act="langAr" title="العربية"><b>ع</b></button>
+      <button class="tb" data-act="langEn" title="English"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></button>
   </div>
   <div class="sugg" id="sugg"></div>
   <div id="keys"></div>
@@ -380,7 +381,7 @@ input[type=range]{accent-color:var(--accent);width:140px}
         <li><span><svg class="ki" viewBox="0 0 24 24"><path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="m17 9-5 6m0-6 5 6"/></svg> مطوّل: حذف متسارع حرفاً ثم كلمة.</span></li>
         <li><span>«حَ» للحركات، ونقرتان على <svg class="ki" viewBox="0 0 24 24"><path d="M12 4 4 13h4.5v6h7v-6H20z"/></svg> في الإنجليزية = Caps Lock.</span></li>
         <li><span>اسحب على المسافة لتحريك المؤشر، وضغط مطوّل عليها للتبديل لكيبورد آخر.</span></li>
-        <li><span><svg class="ki" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg> للتبديل عربي/English، وضغط مطوّل عليه يفتح هذه الصفحة.</span></li>
+        <li><span><svg class="ki" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg> في الشريط العلوي = English، وبجانبه <b>ع</b> = العربية.</span></li>
       </ol>
     </div>
   </div>
@@ -612,9 +613,14 @@ function afterInput(forceRender){
   updateSugg();
   if(autoCap()||forceRender)render();
 }
-function switchLang(){
-  S.lang=S.lang==='ar'?'en':'ar';S.shift=0;S.mode='letters';save();autoCap();render();updateSugg();
+function switchLang(){setLang(S.lang==='ar'?'en':'ar')}
+function setLang(l){
+  S.lang=l;S.shift=0;S.mode='letters';save();autoCap();render();updateSugg();
   toast(S.lang==='ar'?'العربية':'English');
+}
+function syncLangBtns(){
+  document.querySelectorAll('.tb[data-act="langAr"]').forEach(b=>b.classList.toggle('sel',S.lang==='ar'));
+  document.querySelectorAll('.tb[data-act="langEn"]').forEach(b=>b.classList.toggle('sel',S.lang==='en'));
 }
 
 /* ---------- feedback ---------- */
@@ -936,7 +942,7 @@ function render(){
   root.style.setProperty('--kh',S.kh+'px');
   if(S.gx>=0)root.style.setProperty('--gx',S.gx+'px');if(S.gy>=0)root.style.setProperty('--gy',S.gy+'px');
   kbdEl.classList.toggle('bgimg',!!(ct&&ct.bi&&/^data:image\//.test(ct.bi)));
-  keysEl.innerHTML='';
+  keysEl.innerHTML='';syncLangBtns();
   const dir=S.lang==='ar'?'rtl':'ltr';
   if(EDIT)keysEl.appendChild(edPanel());
   if(S.mode==='emoji'){renderEmoji();reportHeight();return}
@@ -973,7 +979,6 @@ function render(){
     arrangeBottom([
       ...(S.mode==='letters'?[{type:'char',ch:'@',raw:'@',id:'@',label:'@!؟',cls:'fn',variants:['!','؟','#','&','_','-','/']}]:[]),
       {type:'mode',to:S.mode==='letters'?'num':'letters',label:S.mode==='letters'?dig('123'):(S.lang==='ar'?'أبج':'ABC'),cls:'fn w15'},
-      {type:'lang',label:'🌐',cls:'fn'},
       ...(S.mode==='letters'&&S.voiceKey!==false&&S.kind==='text'?[{type:'mic',label:'🎤',cls:'fn w08'}]:[]),
       {type:'char',ch:S.lang==='ar'?'،':',',raw:',',id:',',label:S.lang==='ar'?'،':',',cls:'fn',variants:['☺']},
       {type:'space',label:S.lang==='ar'?'العربية':'English',cls:'space'},
@@ -1192,7 +1197,8 @@ document.querySelectorAll('.tb').forEach(b=>tap(b,()=>{
   if(a==='clip'&&EDIT){clEditEnd(false)}
   else if(a==='clip'){grabClip();S.mode=S.mode==='clip'?'letters':'clip';clOpen=null;render()}
   if(a==='phrases'){S.mode=S.mode==='phrases'?'letters':'phrases';render()}
-  if(a==='picker')A.picker();
+  if(a==='langAr')setLang('ar');
+  if(a==='langEn')setLang('en');
   if(a==='translate')translateText();
 }));
 

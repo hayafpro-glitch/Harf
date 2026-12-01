@@ -909,7 +909,7 @@ swipe:{title:'الكتابة بالسحب',render:()=>`
 voice:{title:'الإدخال الصوتي',live:()=>{const e=$('#vStat');if(e)vFill()},render:()=>`
  <div class="card diag" style="margin-top:14px"><div class="row"><span>خدمة التعرف على الصوت</span><span id="vStat">—</span></div></div>
  <div class="card">
- ${toggle('voiceKey','إظهار مفتاح الميكروفون',II('mic')+' بجانب مفتاح '+II('globe')+' في الكيبورد')}
+ ${toggle('voiceKey','إظهار مفتاح الميكروفون',II('mic')+' بجانب مفتاح الفاصلة في الكيبورد')}
  ${select('voiceLang','لغة الإملاء',VLANGS)}
  ${toggle('voiceSpace','مسافة بعد الإملاء','تُضاف مسافة بعد النص المُملى')}</div>
  ${tryBox()}
@@ -1013,7 +1013,7 @@ lang:{title:'لغة التطبيق',render:()=>`
   <div class="row"><div>العربية<small>اللغة الحالية لواجهة التطبيق</small></div><span class="ok" style="font-size:22px">${II('check')}</span></div>
   <div class="row" style="opacity:.6"><div>English<span class="badge off">قيد التطوير</span><small>واجهة التطبيق بالإنجليزية قادمة قريباً</small></div></div>
  </div>
- ${info('هذا الخيار يخص واجهة التطبيق فقط. الكيبورد نفسه يدعم الكتابة بالعربية والإنجليزية بالفعل، بدّل بينهما بمفتاح '+II('globe')+'.','globe')}`},
+ ${info('هذا الخيار يخص واجهة التطبيق فقط. الكيبورد نفسه يدعم الكتابة بالعربية والإنجليزية بالفعل، بدّل بينهما من الشريط العلوي: '+II('globe')+' للإنجليزية و«ع» للعربية.','globe')}`},
 
 help:{title:'المساعدة والدعم',render:()=>`
  <h2>فحص سريع</h2>
@@ -1347,7 +1347,7 @@ bind(B){
   /* ===== الترتيب: صفوف، أزرار، عرض، إضافة وحذف ونقل ===== */
   const ROWS_L={ar:[[...'ضصقفغعهخحج'],[...'شسيبلاتنمك'],['shift',...'ظطذدزروةث','bksp']],
                 en:[[...'qwertyuiop'],[...'asdfghjkl'],['shift',...'zxcvbnm','bksp']]};
-  const NUMR=[...'1234567890'],BOT=['@','mode','lang','mic',',','space','.','enter'];
+  const NUMR=[...'1234567890'],BOT=['@','mode','mic',',','space','.','enter'];
   const NAMES={shift:'Shift',bksp:'حذف',mode:'?123',lang:'اللغة',mic:'الميكروفون',',':'،',space:'مسافة','.':'.',enter:'إدخال','@':'@'};
   const KI={shift:'shift',bksp:'bksp',lang:'globe',mic:'mic',enter:'enter'};
   const LOCK=['space','enter','mode','bksp'];
