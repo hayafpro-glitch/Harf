@@ -11,6 +11,9 @@ import android.net.Uri
 import android.media.AudioAttributes
 import android.media.SoundPool
 import android.os.Build
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
 import android.os.Bundle
 import android.provider.Settings
 import android.view.View
@@ -263,6 +266,21 @@ class MainActivity : Activity() {
         /** معاينة صوت فعلية من ملفات الصوت المحلية نفسها المستخدمة في لوحة المفاتيح. */
         @JavascriptInterface
         fun sound(kind: String, style: String, volume: Int) = playPreviewSound(kind, style, volume)
+
+        @Suppress("DEPRECATION")
+        @JavascriptInterface
+        fun vibrate(ms: Int) {
+            try {
+                val v = if (Build.VERSION.SDK_INT >= 31)
+                    (getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager).defaultVibrator
+                else getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
+                if (v != null && v.hasVibrator()) {
+                    val duration = ms.coerceIn(1, 60).toLong()
+                    if (Build.VERSION.SDK_INT >= 26) v.vibrate(VibrationEffect.createOneShot(duration, VibrationEffect.DEFAULT_AMPLITUDE))
+                    else v.vibrate(duration)
+                }
+            } catch (_: Exception) { }
+        }
 
         @JavascriptInterface
         fun share(text: String) {

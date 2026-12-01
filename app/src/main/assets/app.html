@@ -427,7 +427,7 @@ const THEMES=[
  {id:'aurora',name:'أورورا',tags:'تركوازي متحرك',sec:'more',kb:'linear-gradient(125deg,#0b1d3a,#2a0f4d,#07403a)',key:'rgba(255,255,255,.16)',kt:'#f2f6ff',ac:'#4de1c1',at:'#02201a',star:1},
  {id:'neon',name:'نيون',tags:'وردي متحرك توهج',sec:'more',kb:'#0a0a12',key:'#15151f',kt:'#f4f4ff',ac:'#ff3df0',at:'#16001a',star:1}
 ];
-const D={lang:'ar',digits:'western',sound:true,soundStyle:'iphone',soundStyleLetters:'inherit',soundStyleSpace:'inherit',soundStyleDelete:'inherit',soundStyleEnter:'inherit',soundVolume:65,soundLetters:true,soundSpace:true,soundDelete:true,soundEnter:true,vibrate:true,preview:true,theme:'tolqar',kh:55,gx:-1,gy:-1,rw:[100,100,100,100,100],dblSpace:true,numRow:true,kw:100,fs:100,al:'center',tbMode:'auto',fx:'pop',anim:true,
+const D={lang:'ar',digits:'western',sound:true,soundStyle:'iphone',soundStyleLetters:'inherit',soundStyleSpace:'inherit',soundStyleDelete:'inherit',soundStyleEnter:'inherit',soundStyleToolbar:'inherit',soundVolume:65,soundLetters:true,soundSpace:true,soundDelete:true,soundEnter:true,soundToolbar:true,vibrate:true,vibrateLetters:true,vibrateSpace:true,vibrateDelete:true,vibrateEnter:true,vibrateToolbar:true,vibrateStyle:'medium',vibrateIntensity:70,vibrateCustomMs:12,preview:true,theme:'tolqar',kh:55,gx:-1,gy:-1,rw:[100,100,100,100,100],dblSpace:true,numRow:true,kw:100,fs:100,al:'center',tbMode:'auto',fx:'pop',anim:true,
   phrases:[],shortcuts:[],userWords:[],trChip:true,trFloat:false,trTo:'auto',trTarget:'auto',trSide:'right',trY:30,trSize:1,trHide:8,
   learn:true,incognito:false,sgWords:true,sgNext:true,sgEmoji:true,autoFix:true,autoCap:true,scOn:true,
   swipe:true,swipeTrail:true,swipeSens:1,spaceCursor:true,voiceKey:true,voiceLang:'auto',voiceSpace:true,appLang:'ar',customThemes:[],stat_words:0,stat_clips:0};
@@ -435,9 +435,9 @@ function reloadD(){try{Object.assign(D,JSON.parse(A.loadSettings()||'{}'))}catch
 reloadD();
 function set(k,v){D[k]=v;try{A.saveSettings(JSON.stringify({[k]:v}))}catch(e){}if(k==='theme')applyTheme()}
 const SCHEMA={
- bool:['sound','soundLetters','soundSpace','soundDelete','soundEnter','vibrate','preview','dblSpace','numRow','anim','trChip','trFloat','learn','incognito','sgWords','sgNext','sgEmoji','autoFix','autoCap','scOn','swipe','swipeTrail','spaceCursor','voiceKey','voiceSpace'],
- num:{soundVolume:[0,100],kh:[34,72],gx:[-1,16],gy:[-1,20],kw:[50,100],fs:[80,150],swipeSens:[.5,2],trSize:[.7,1.5],trY:[0,100],trHide:[3,20]},
- en:{soundStyle:['soft','classic','mechanical','glass','typewriter','iphone','android','bubble','silent'],soundStyleLetters:['inherit','soft','classic','mechanical','glass','typewriter','iphone','android','bubble'],soundStyleSpace:['inherit','soft','classic','mechanical','glass','typewriter','iphone','android','bubble'],soundStyleDelete:['inherit','soft','classic','mechanical','glass','typewriter','iphone','android','bubble'],soundStyleEnter:['inherit','soft','classic','mechanical','glass','typewriter','iphone','android','bubble'],lang:['ar','en'],digits:['western','arabic'],theme:THEMES.map(t=>t.id),al:['center','left','right'],tbMode:['auto','show','hide'],fx:['none','pop','ripple','glow'],trTo:['auto',...LANGS.map(x=>x[0])],trSide:['right','left','center'],voiceLang:VLANGS.map(x=>x[0]),trTarget:['auto','ar','en'],appLang:['ar']}
+ bool:['sound','soundLetters','soundSpace','soundDelete','soundEnter','soundToolbar','vibrate','vibrateLetters','vibrateSpace','vibrateDelete','vibrateEnter','vibrateToolbar','preview','dblSpace','numRow','anim','trChip','trFloat','learn','incognito','sgWords','sgNext','sgEmoji','autoFix','autoCap','scOn','swipe','swipeTrail','spaceCursor','voiceKey','voiceSpace'],
+ num:{soundVolume:[0,100],vibrateIntensity:[1,100],vibrateCustomMs:[1,60],kh:[34,72],gx:[-1,16],gy:[-1,20],kw:[50,100],fs:[80,150],swipeSens:[.5,2],trSize:[.7,1.5],trY:[0,100],trHide:[3,20]},
+ en:{soundStyle:['soft','classic','mechanical','glass','typewriter','iphone','android','bubble','silent'],soundStyleLetters:['inherit','soft','classic','mechanical','glass','typewriter','iphone','android','bubble'],soundStyleSpace:['inherit','soft','classic','mechanical','glass','typewriter','iphone','android','bubble'],soundStyleDelete:['inherit','soft','classic','mechanical','glass','typewriter','iphone','android','bubble'],soundStyleEnter:['inherit','soft','classic','mechanical','glass','typewriter','iphone','android','bubble'],soundStyleToolbar:['inherit','soft','classic','mechanical','glass','typewriter','iphone','android','bubble'],vibrateStyle:['light','medium','strong','custom'],lang:['ar','en'],digits:['western','arabic'],theme:THEMES.map(t=>t.id),al:['center','left','right'],tbMode:['auto','show','hide'],fx:['none','pop','ripple','glow'],trTo:['auto',...LANGS.map(x=>x[0])],trSide:['right','left','center'],voiceLang:VLANGS.map(x=>x[0]),trTarget:['auto','ar','en'],appLang:['ar']}
 };
 function sanitize(o){
   const r={};if(!o||typeof o!=='object')return r;
@@ -871,8 +871,20 @@ soundpro:{title:'صوت كيبورد هياف برو',render:()=>`
  ${toggle('soundSpace','زر المسافة','نغمة أعمق ومختلفة للمسافة')}
  ${toggle('soundDelete','زر الحذف','نقرة قصيرة مميزة عند حذف حرف أو كلمة')}
  ${toggle('soundEnter','زر الإدخال Enter','نغمة تأكيد عند الانتقال لسطر جديد أو إرسال')}
+ ${toggle('soundToolbar','أزرار شريط الأدوات','صوت مستقل لأزرار النسخ واللصق والترجمة والإعدادات')}
  </div>
- ${info('تُحفظ اختياراتك على الجهاز. قد يتأثر مستوى الصوت النهائي بإعدادات صوت النظام ووضع الصامت في الهاتف.','info')}
+ <h2>الاهتزاز الذكي المستقل</h2><div class="card">
+ ${toggle('vibrate','تفعيل الاهتزاز','تشغيل أو إيقاف جميع استجابات اللمس')}
+ ${toggle('vibrateLetters','اهتزاز الحروف والأرقام','استجابة خفيفة عند الكتابة')}
+ ${toggle('vibrateSpace','اهتزاز المسافة','استجابة مستقلة للمسافة')}
+ ${toggle('vibrateDelete','اهتزاز الحذف','استجابة عند الحذف')}
+ ${toggle('vibrateEnter','اهتزاز Enter','استجابة عند الإدخال أو الإرسال')}
+ ${toggle('vibrateToolbar','اهتزاز شريط الأدوات','استجابة لأزرار النسخ واللصق وغيرها')}
+ <div class="row"><span>نمط الاهتزاز</span><select data-sel="vibrateStyle"><option value="light">خفيف</option><option value="medium">متوسط</option><option value="strong">قوي</option><option value="custom">مخصص</option></select></div>
+ ${range('vibrateIntensity','شدة الاهتزاز',1,100,'%')}
+ ${range('vibrateCustomMs','مدة الاهتزاز المخصص',1,60,' ms')}
+ <button class="btn" id="vibratePreview" style="width:100%;margin:12px 0 4px">◉ تجربة الاهتزاز</button></div>
+ ${info('تُحفظ اختيارات الصوت والاهتزاز على الجهاز. قد تختلف شدة الاهتزاز حسب عتاد الهاتف وإعدادات النظام.','info')}
  `,bind:B=>{
  const names={iphone:['آيفون — نقرة ناعمة','نقرة قصيرة مخملية بطابع أجهزة آيفون'],android:['أندرويد — نقرة النظام','استجابة حادة وخفيفة بطابع أندرويد'],bubble:['فقاعة — لمسة مستديرة','صوت دائري هادئ مع ارتداد لطيف'],soft:['ناعم — هادئ ومريح','نقرة خفيفة للاستخدام الطويل'],classic:['كلاسيكي — واضح ومتوازن','نقرة دقيقة ومباشرة'],mechanical:['ميكانيكي — ملمس احترافي','ضغط ميكانيكي بطبقتين'],glass:['زجاجي — رنين نقي','لمسة رنانة قصيرة'],typewriter:['آلة كاتبة — طابع مميز','نقر ميكانيكي مع ارتداد'],silent:['صامت — بلا صوت','إيقاف المؤثرات الصوتية']};
  const labels=Object.fromEntries(Object.entries(names).map(([k,v])=>[k,v[0]]));
@@ -883,11 +895,13 @@ soundpro:{title:'صوت كيبورد هياف برو',render:()=>`
  $('#soundPreview').onclick=()=>play('char',D.soundStyle);
  const volumeInput=B.querySelector('input[data-k="soundVolume"]');if(volumeInput)volumeInput.addEventListener('change',()=>play('char',D.soundStyle));
  const opts=[['inherit','اتباع النمط العام'],...Object.keys(names).filter(k=>k!=='silent').map(k=>[k,names[k][0]])];
- const keys=[['soundStyleLetters','الحروف والأرقام','char'],['soundStyleSpace','المسافة','space'],['soundStyleDelete','الحذف','bksp'],['soundStyleEnter','Enter','enter']];
+ const keys=[['soundStyleLetters','الحروف والأرقام','char'],['soundStyleSpace','المسافة','space'],['soundStyleDelete','الحذف','bksp'],['soundStyleEnter','Enter','enter'],['soundStyleToolbar','شريط الأدوات','toolbar']];
  const host=document.createElement('div');host.className='card';host.style.marginTop='10px';host.innerHTML='<div style="font-weight:700;margin-bottom:8px">بصمة صوت مستقلة لكل مفتاح</div>'+keys.map(([id,title,kind])=>`<div class="row" style="gap:8px"><span>${title}</span><span style="display:flex;align-items:center;gap:7px"><select data-sel="${id}" style="max-width:190px">${opts.map(([v,t])=>`<option value="${v}" ${D[id]===v?'selected':''}>${t}</option>`).join('')}</select><button type="button" data-test="${kind}" style="border:1px solid #49351e;background:#211b14;color:#ffb13b;border-radius:10px;padding:8px 10px">▶</button></span></div>`).join('');
  const toggles=B.querySelector('h2')?.nextElementSibling;const independent=B.querySelector('h2');
  const soundSection=[...B.querySelectorAll('h2')].find(h=>h.textContent.includes('أصوات مستقلة'));if(soundSection)soundSection.insertAdjacentElement('afterend',host);
- host.querySelectorAll('select[data-sel]').forEach(sel=>sel.onchange=()=>set(sel.dataset.sel,sel.value));host.querySelectorAll('[data-test]').forEach(btn=>btn.onclick=()=>{const kind=btn.dataset.test;const key=keys.find(x=>x[2]===kind);play(kind,D[key[0]]||'inherit')});
+ host.querySelectorAll('select[data-sel]').forEach(sel=>sel.onchange=()=>set(sel.dataset.sel,sel.value));host.querySelectorAll('[data-test]').forEach(btn=>btn.onclick=()=>{const kind=btn.dataset.test;const key=keys.find(x=>x[2]===kind);play(kind==='toolbar'?'char':kind,D[key[0]]||'inherit')});
+ const vibSelect=B.querySelector('select[data-sel="vibrateStyle"]');if(vibSelect)vibSelect.value=D.vibrateStyle||'medium';
+ const vibBtn=$('#vibratePreview');if(vibBtn)vibBtn.onclick=()=>{const ms=D.vibrateStyle==='light'?5:D.vibrateStyle==='strong'?28:D.vibrateStyle==='custom'?D.vibrateCustomMs:14;A.vibrate(Math.max(1,Math.round(ms*(D.vibrateIntensity||70)/70)));};
  }},
 
  typing:{title:'الكتابة والاقتراحات',render:()=>`

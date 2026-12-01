@@ -402,7 +402,7 @@ function holdWord(btn){
     stop();go=true;btn.classList.add('press');
     tick('char');tbAuto(false);A.deleteWord();
     let n=0;
-    const rep=()=>{if(!go)return;n++;tbAuto(false);A.deleteWord();if(S.vibrate&&n%2===0)A.vibrate(5);
+    const rep=()=>{if(!go)return;n++;tbAuto(false);A.deleteWord();if(S.vibrate&&S.vibrateDelete!==false&&n%2===0)A.vibrate(feedbackMs('bksp'));
       tm=setTimeout(rep,Math.max(95,230-n*14))};
     tm=setTimeout(rep,420);
   });
@@ -455,12 +455,12 @@ function makeMock(){
 }
 
 /* ---------- state ---------- */
-const S={lang:'ar',mode:'letters',shift:0,digits:'western',sound:true,soundStyle:'iphone',soundStyleLetters:'inherit',soundStyleSpace:'inherit',soundStyleDelete:'inherit',soundStyleEnter:'inherit',soundVolume:65,soundLetters:true,soundSpace:true,soundDelete:true,soundEnter:true,vibrate:true,preview:true,theme:'tolqar',kh:55,dblSpace:true,numRow:true,kw:100,fs:100,al:'center',tbMode:'auto',fx:'pop',anim:true,trChip:true,trTo:'auto',phrases:[],shortcuts:[],userWords:[],trTarget:'auto',kind:'text',enter:'enter'};
+const S={lang:'ar',mode:'letters',shift:0,digits:'western',sound:true,soundStyle:'iphone',soundStyleLetters:'inherit',soundStyleSpace:'inherit',soundStyleDelete:'inherit',soundStyleEnter:'inherit',soundStyleToolbar:'inherit',soundVolume:65,soundLetters:true,soundSpace:true,soundDelete:true,soundEnter:true,soundToolbar:true,vibrate:true,vibrateLetters:true,vibrateSpace:true,vibrateDelete:true,vibrateEnter:true,vibrateToolbar:true,vibrateStyle:'medium',vibrateIntensity:70,vibrateCustomMs:12,preview:true,theme:'tolqar',kh:55,dblSpace:true,numRow:true,kw:100,fs:100,al:'center',tbMode:'auto',fx:'pop',anim:true,trChip:true,trTo:'auto',phrases:[],shortcuts:[],userWords:[],trTarget:'auto',kind:'text',enter:'enter'};
 const store={get:(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set:(k,v)=>{if(PREVIEW)return;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 function loadPrefs(){try{Object.assign(S,JSON.parse(A.loadSettings()||'{}'))}catch(e){}}
 loadPrefs();
 S.mode='letters';S.shift=0;
-function save(){const o={};['lang','digits','sound','soundStyle','soundStyleLetters','soundStyleSpace','soundStyleDelete','soundStyleEnter','soundVolume','soundLetters','soundSpace','soundDelete','soundEnter','vibrate','preview','theme','kh','dblSpace','numRow','kw','fs','al','tbMode','fx','anim','trChip','trTo','phrases'].forEach(k=>o[k]=S[k]);try{A.saveSettings(JSON.stringify(o))}catch(e){}}
+function save(){const o={};['lang','digits','sound','soundStyle','soundStyleLetters','soundStyleSpace','soundStyleDelete','soundStyleEnter','soundStyleToolbar','soundVolume','soundLetters','soundSpace','soundDelete','soundEnter','soundToolbar','vibrate','vibrateLetters','vibrateSpace','vibrateDelete','vibrateEnter','vibrateToolbar','vibrateStyle','vibrateIntensity','vibrateCustomMs','preview','theme','kh','dblSpace','numRow','kw','fs','al','tbMode','fx','anim','trChip','trTo','phrases'].forEach(k=>o[k]=S[k]);try{A.saveSettings(JSON.stringify(o))}catch(e){}}
 
 /* ---------- layouts ---------- */
 const L={
@@ -669,9 +669,16 @@ function syncLangBtns(){
 }
 
 /* ---------- feedback ---------- */
+function feedbackMs(kind){
+  const base=S.vibrateStyle==='light'?5:S.vibrateStyle==='strong'?28:S.vibrateStyle==='custom'?(S.vibrateCustomMs||12):(kind==='char'?8:14);
+  return Math.max(1,Math.min(60,Math.round(base*(S.vibrateIntensity||70)/70)));
+}
 function tick(kind,quiet){
-  if(S.vibrate&&!quiet)A.vibrate(kind==='char'?8:12);
-  if(S.sound&&!quiet&&((kind==='char'&&S.soundLetters!==false)||(kind==='space'&&S.soundSpace!==false)||(kind==='bksp'&&S.soundDelete!==false)||(kind==='enter'&&S.soundEnter!==false))){const key={char:'soundStyleLetters',space:'soundStyleSpace',bksp:'soundStyleDelete',enter:'soundStyleEnter'}[kind];const style=(S[key]&&S[key]!=='inherit')?S[key]:(S.soundStyle||'iphone');A.sound(kind,style,S.soundVolume==null?65:S.soundVolume);}
+  if(quiet)return;
+  const vibKey={char:'vibrateLetters',space:'vibrateSpace',bksp:'vibrateDelete',enter:'vibrateEnter',toolbar:'vibrateToolbar'}[kind];
+  if(S.vibrate&&vibKey&&S[vibKey]!==false)A.vibrate(feedbackMs(kind));
+  const sndKey={char:'soundLetters',space:'soundSpace',bksp:'soundDelete',enter:'soundEnter',toolbar:'soundToolbar'}[kind];
+  if(S.sound&&sndKey&&S[sndKey]!==false){const styleKey={char:'soundStyleLetters',space:'soundStyleSpace',bksp:'soundStyleDelete',enter:'soundStyleEnter',toolbar:'soundStyleToolbar'}[kind];const style=(S[styleKey]&&S[styleKey]!=='inherit')?S[styleKey]:(S.soundStyle||'iphone');A.sound(kind==='toolbar'?'char':kind,style,S.soundVolume==null?65:S.soundVolume);}
 }
 let toastT;
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),1300)}
@@ -1279,7 +1286,7 @@ function buildToolbars(){
 }
 const hasLangBtn=()=>tbLists().flat().some(x=>x==='langAr'||x==='langEn');
 function tbAct(a){
-  tick('char');
+  tick('toolbar');
   if(a==='settings')openSettings();
   if(a==='theme'){const i=THEMES.findIndex(t=>t[0]===S.theme);S.theme=THEMES[(i+1)%THEMES.length][0];save();render()}
   if(a==='emoji'){S.mode=S.mode==='emoji'?'letters':'emoji';render()}
