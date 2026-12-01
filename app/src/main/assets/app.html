@@ -222,6 +222,19 @@ input[type=range].hue::-webkit-slider-thumb{-webkit-appearance:none;width:26px;h
 .hero2 .ico{width:52px;height:52px;border-radius:17px;background:var(--accent);color:var(--accentText)}
 .hero2 .ico svg{width:28px;height:28px}
 .hero2 .t{flex:1;min-width:0}.hero2 .t b{display:block;font-size:18px}.hero2 .t small{display:block;color:var(--muted);font-size:12.5px;margin-top:3px;line-height:1.7}
+.tbe-zone{display:flex;direction:ltr;gap:6px;padding:8px;min-height:74px;border-radius:18px;background:var(--panel);border:1.5px dashed var(--line);align-items:stretch;transition:border-color .15s,background .15s}
+.tbe-zone.over{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--panel))}
+.tbe-zone.hid{flex-wrap:wrap}
+.tbe-zone:empty::before{content:attr(data-empty);margin:auto;color:var(--muted);font-size:12.5px;direction:rtl}
+.tbe-c{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:58px;border-radius:13px;background:var(--key);color:var(--text);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;direction:rtl}
+.tbe-zone.bar .tbe-c{flex:1 1 0;min-width:0}
+.tbe-zone.hid .tbe-c{flex:0 0 74px}
+.tbe-c svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tbe-c b{font-size:19px;line-height:22px;font-weight:600}
+.tbe-c span{font-size:9.5px;color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px}
+.tbe-c.ph{opacity:.3}
+.tbe-g{position:fixed;z-index:99999;pointer-events:none;margin:0;box-shadow:0 10px 26px rgba(0,0,0,.45);transform:scale(1.12);background:var(--accent)!important;color:var(--accentText)!important}
+.tbe-g span{color:inherit}
 .hero2 .ch{width:20px;height:20px;stroke:var(--muted);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .trstep{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:14px;margin-bottom:12px}
 .trstep .sh{display:flex;align-items:center;gap:10px;margin-bottom:8px}
@@ -453,12 +466,14 @@ function sanitize(o){
       return x}).slice(0,12)}
   if(Array.isArray(o.phrases))r.phrases=o.phrases.filter(x=>typeof x==='string'&&x.trim()).map(x=>x.trim().slice(0,200)).slice(0,40);
   if(Array.isArray(o.shortcuts)){const seen=new Set();r.shortcuts=o.shortcuts.filter(x=>x&&typeof x.k==='string'&&typeof x.v==='string'&&x.k&&x.v&&!/\s/.test(x.k)&&x.k.length<=30).map(x=>({k:x.k,v:x.v.slice(0,2000)})).filter(x=>!seen.has(x.k)&&seen.add(x.k)).slice(0,100)}
+  ['tb1','tb2'].forEach(k=>{if(Array.isArray(o[k]))r[k]=[...new Set(o[k].filter(x=>typeof x==='string'&&TBS[x]))].slice(0,8)});
   if(Array.isArray(o.userWords)){r.userWords=[...new Set(o.userWords.filter(x=>typeof x==='string'&&x.length>=2&&x.length<=30&&!/\s/.test(x)))].slice(0,300)}
   return r;
 }
 
 /* ---------- أيقونات ---------- */
 const IC={
+ tbar:'<rect x="3" y="4" width="18" height="6.5" rx="2"/><rect x="3" y="13.5" width="18" height="6.5" rx="2"/><path d="M7 7.25h.01M11 7.25h.01M7 16.75h.01M11 16.75h.01"/>',
  type:'<path d="M3 19 8.5 5 14 19M5.2 14.5h6.6"/><path d="M16.5 19v-5.5a2.5 2.5 0 0 1 5 0V19M16.5 17h5"/>',
  swipe:'<path d="M4 18c3-9 6 3 9-6s4-6 7-6"/><circle cx="4" cy="18" r="1.8"/>',
  mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
@@ -694,6 +709,7 @@ function renderCustom(){
   $('#customBody').innerHTML=
   `<h2>المظهر</h2>
    <button class="hero2" id="lookHero">${ICO('sliders')}<span class="t"><b>تخصيص الكيبورد</b><small>معاينة حيّة للكيبورد: الارتفاع، العرض، المسافات، عرض كل صف، حجم الخط. الثيم الحالي: ${esc((findTheme(D.theme)||THEMES[0]).name)}.</small></span><svg class="ch" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+   <button class="hero2" id="tbHero">${ICO('tbar')}<span class="t"><b>ترتيب الأشرطة</b><small>رتّب أزرار الشريطين العلويين بالسحب والإفلات، وانقلها بين الشريطين، وأخفِ ما لا تحتاجه.</small></span><svg class="ch" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
    <h2>اللغات والكتابة</h2>
    <div class="card">
    ${toggle('numRow','صف الأرقام فوق الحروف')}
@@ -710,6 +726,7 @@ function renderCustom(){
   const B=$('#customBody');bindGeneric(B);
   $('#trHero').onclick=()=>openPage('copytr');
   $('#lookHero').onclick=()=>openPage('look');
+  $('#tbHero').onclick=()=>openPage('tbar');
   let pt;$('#ph').oninput=e=>{clearTimeout(pt);const v=e.target.value;pt=setTimeout(()=>set('phrases',v.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,40)),400)};
 }
 
@@ -750,8 +767,95 @@ function diag(){
 }
 function diagText(){const x=diag();return `كيبورد هياف برو ${st.version||''}\nأندرويد ${x.d.android||'?'} (SDK ${x.d.sdk||'?'}) — ${x.d.brand||''} ${x.d.model||''}\nمفعّل: ${st.enabled?'نعم':'لا'} | أساسي: ${st.selected?'نعم':'لا'} | التعرف على الصوت: ${x.v?'متوفر':'غير متوفر'}`}
 
+const TBS={hide:"إغلاق",selectall:"تحديد",copy:"نسخ",cut:"قص",paste:"لصق",delword:"حذف كلمة",theme:"المظهر",settings:"إعدادات",clip:"حافظة",emoji:"رموز",phrases:"عبارات",harakat:"تشكيل",translate:"ترجمة",langAr:"عربي",langEn:"English"};
+const TBX={harakat:"عَ",langAr:"ع"};
+const TBP={
+ hide:'<rect x="2.5" y="4" width="19" height="11.5" rx="2.5"/><path d="M6.5 8h.01M10 8h.01M14 8h.01M17.5 8h.01M8 11.5h8"/><path d="m9 19 3 2.5L15 19"/>',
+ selectall:'<rect x="3.5" y="3.5" width="17" height="17" rx="3.5" stroke-dasharray="3.2 3"/><path d="M8 9h8M8 12h8M8 15h5"/>',
+ copy:'<rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5.5 15H5a2.5 2.5 0 0 1-2.5-2.5V5A2.5 2.5 0 0 1 5 2.5h7.5A2.5 2.5 0 0 1 15 5v.5"/>',
+ cut:'<circle cx="6" cy="6.5" r="2.8"/><circle cx="6" cy="17.5" r="2.8"/><path d="M20 4 8.3 15.4M14.5 14.5 20 20M8.3 8.6 12 12"/>',
+ paste:'<rect x="8" y="2.5" width="8" height="4" rx="1.3"/><path d="M16 4.5h2A2.5 2.5 0 0 1 20.5 7v12.5A2.5 2.5 0 0 1 18 22H6a2.5 2.5 0 0 1-2.5-2.5V7A2.5 2.5 0 0 1 6 4.5h2"/><path d="M12 11v6m-2.6-2.6L12 17l2.6-2.6"/>',
+ delword:'<path d="M21 5H9.6a2 2 0 0 0-1.5.7L2.5 12l5.6 6.3a2 2 0 0 0 1.5.7H21a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="m16.5 9.5-5 5m0-5 5 5"/>',
+ theme:'<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.9 1.8-1.8 0-.5-.2-.9-.5-1.2s-.5-.7-.5-1.2c0-1 .8-1.8 1.8-1.8h2A4.4 4.4 0 0 0 21 12.5C21 7.3 17 3 12 3z"/><path d="M7.5 11h.01M10 7.2h.01M14.8 7.5h.01"/>',
+ settings:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/>',
+ clip:'<rect x="5" y="4.5" width="14" height="17" rx="2.5"/><rect x="9" y="2.5" width="6" height="4" rx="1.3"/><path d="M9 12h6M9 16h4"/>',
+ emoji:'<circle cx="12" cy="12" r="9.5"/><path d="M8 14.2s1.5 2.3 4 2.3 4-2.3 4-2.3M9 9.6h.01M15 9.6h.01"/>',
+ phrases:'<path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5l-5.1 1.5L5 15.9A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 10h7M8.5 13.5h4.5"/>',
+ translate:'<path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/>',
+ langEn:'<circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5a14.5 14.5 0 0 1 0 19M12 2.5a14.5 14.5 0 0 0 0 19"/>'
+};
+const TBDEF=[['hide','selectall','copy','cut','paste','delword','theme'],['settings','clip','emoji','phrases','harakat','translate','langAr','langEn']],TBCAP=8;
+
+function tbeLists(){
+  let a=Array.isArray(D.tb1)?D.tb1.filter(x=>TBS[x]):null,b=Array.isArray(D.tb2)?D.tb2.filter(x=>TBS[x]):null;
+  if(!a||!b||(!a.length&&!b.length)){a=[...TBDEF[0]];b=[...TBDEF[1]]}
+  const seen=new Set(),dd=l=>l.filter(x=>!seen.has(x)&&seen.add(x)).slice(0,TBCAP);
+  a=dd(a);b=dd(b);
+  return [a,b,Object.keys(TBS).filter(x=>!seen.has(x))];
+}
+const tbeChip=id=>`<div class="tbe-c" data-id="${id}">${TBX[id]?'<b>'+TBX[id]+'</b>':'<svg viewBox="0 0 24 24">'+TBP[id]+'</svg>'}<span>${TBS[id]}</span></div>`;
+function tbeBind(B){
+  if(window._tbeOff)window._tbeOff();
+  const zones=[...B.querySelectorAll('.tbe-zone')];let drag=null;
+  const read=z=>[...z.querySelectorAll('.tbe-c')].map(c=>c.dataset.id);
+  const note=()=>{const n=B.querySelector('#tbeNote');if(!n)return;const all=[...read(zones[0]),...read(zones[1])];
+    n.hidden=all.includes('langAr')||all.includes('langEn')};
+  const commit=()=>{set('tb1',read(zones[0]));set('tb2',read(zones[1]));note()};
+  const draw=()=>{const L=tbeLists();zones.forEach((z,i)=>z.innerHTML=L[i].map(tbeChip).join(''));note()};
+  draw();
+  B.querySelector('#tbeReset').onclick=()=>{set('tb1',[...TBDEF[0]]);set('tb2',[...TBDEF[1]]);draw()};
+  zones.forEach(z=>z.addEventListener('pointerdown',e=>{
+    const c=e.target.closest('.tbe-c');if(!c||drag)return;
+    drag={c,id:e.pointerId,x0:e.clientX,y0:e.clientY,on:false,home:c.parentNode,next:c.nextSibling,g:null};
+  }));
+  const zoneAt=(x,y)=>zones.find(z=>{const r=z.getBoundingClientRect();return x>=r.left-6&&x<=r.right+6&&y>=r.top-10&&y<=r.bottom+10});
+  const move=e=>{
+    if(!drag||e.pointerId!==drag.id)return;
+    if(!drag.on){
+      if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<6)return;
+      drag.on=true;const r=drag.c.getBoundingClientRect(),g=drag.c.cloneNode(true);
+      g.classList.add('tbe-g');g.style.width=r.width+'px';g.style.height=r.height+'px';
+      drag.dx=drag.x0-r.left;drag.dy=drag.y0-r.top;document.body.appendChild(g);drag.g=g;
+      drag.c.classList.add('ph');try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}
+    }
+    e.preventDefault();
+    drag.g.style.left=(e.clientX-drag.dx)+'px';drag.g.style.top=(e.clientY-drag.dy)+'px';
+    zones.forEach(z=>z.classList.remove('over'));
+    const z=zoneAt(e.clientX,e.clientY);if(!z)return;
+    const kids=[...z.querySelectorAll('.tbe-c')].filter(k=>k!==drag.c);
+    const bar=z.dataset.z!=='0';
+    if(bar&&z!==drag.c.parentNode&&kids.length>=TBCAP)return;
+    z.classList.add('over');
+    let before=null;
+    for(const k of kids){const r=k.getBoundingClientRect();
+      if(e.clientY<r.top||(e.clientY<=r.bottom&&e.clientX<r.left+r.width/2)){before=k;break}}
+    if(drag.c.parentNode!==z||drag.c.nextSibling!==before)z.insertBefore(drag.c,before);
+  };
+  const end=e=>{
+    if(!drag||(e&&e.pointerId!==drag.id))return;
+    const d=drag;drag=null;
+    if(d.g)d.g.remove();
+    d.c.classList.remove('ph');zones.forEach(z=>z.classList.remove('over'));
+    if(d.on)commit();
+  };
+  document.addEventListener('pointermove',move,{passive:false});
+  document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);
+  window._tbeOff=()=>{document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',end);document.removeEventListener('pointercancel',end);window._tbeOff=null};
+}
+
 let aboutTaps=0,devOn=false,pendingImport=null;
 const PAGES={
+
+tbar:{title:'ترتيب الأشرطة',render:()=>`
+ <div class="card pad" style="margin-top:14px"><b>رتّب أزرار الكيبورد كما تحب</b><div style="color:var(--muted);font-size:13px;line-height:1.8;margin-top:6px">اضغط على أي زر وحرّكه: غيّر ترتيبه داخل الشريط، أو انقله إلى الشريط الآخر، أو أفلته في «الأزرار المخفية» لإخفائه. يُحفظ تلقائياً ويظهر في الكيبورد عند فتحه.</div></div>
+ <h2>الشريط الأول <small style="color:var(--muted);font-weight:400">(الأعلى)</small></h2>
+ <div class="tbe-zone bar" data-z="1" data-empty="اسحب الأزرار إلى هنا"></div>
+ <h2>الشريط الثاني <small style="color:var(--muted);font-weight:400">(تحت الأول)</small></h2>
+ <div class="tbe-zone bar" data-z="2" data-empty="اسحب الأزرار إلى هنا"></div>
+ <h2>الأزرار المخفية</h2>
+ <div class="tbe-zone hid" data-z="0" data-empty="لا توجد أزرار مخفية"></div>
+ <div class="card pad" id="tbeNote" hidden style="margin-top:12px;border-color:var(--accent)"><div style="color:var(--muted);font-size:13px;line-height:1.8">لا يوجد زر لغة في الشريطين، لذلك سيظهر مفتاح 🌐 تلقائياً في الصف السفلي لتبديل اللغة.</div></div>
+ <button class="btn ghost" id="tbeReset" style="margin:16px 0 8px;width:100%">إرجاع الترتيب الأساسي</button>`,bind:B=>tbeBind(B)},
 
 typing:{title:'الكتابة والاقتراحات',render:()=>`
  ${tryBox()}

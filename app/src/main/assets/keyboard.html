@@ -113,7 +113,9 @@ select{background:var(--key);color:var(--text);border:0;border-radius:8px;paddin
 .toolbar .grp{display:flex;gap:2px}
 .tb{width:40px;height:34px;border:0;background:transparent;color:var(--muted);border-radius:9px;display:grid;place-items:center;padding:0}
 .tb.press{background:var(--key2);color:var(--text)}
-.tb svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tb svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tb b{font-size:18px}
+.tb.sel{background:color-mix(in srgb,var(--accent) 16%,transparent)}
 .sugg{display:flex;height:42px;align-items:stretch;margin:0 2px 6px;border-bottom:1px solid var(--line)}
 .sugg button{flex:1;min-width:0;border:0;background:transparent;color:var(--text);font:inherit;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px;position:relative}
 .sugg button+button::before{content:'';position:absolute;inset-inline-start:0;top:11px;bottom:11px;width:1px;background:var(--line)}
@@ -308,25 +310,8 @@ input[type=range]{accent-color:var(--accent);width:140px}
 </head>
 <body>
 <div class="kbd" id="kbd">
-  <div class="toolbar t1">
-      <button class="tb" data-act="hide" title="إغلاق"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg></button>
-      <button class="tb" data-act="selectall" title="تحديد الكل"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3" stroke-dasharray="3 3"/></svg></button>
-      <button class="tb" data-act="copy" title="نسخ"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
-      <button class="tb" data-act="cut" title="قص"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/></svg></button>
-      <button class="tb" data-act="paste" title="لصق"><svg viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg></button>
-      <button class="tb" data-act="delword" title="حذف كلمة"><svg viewBox="0 0 24 24"><path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1zM17 9l-5 6M12 9l5 6"/></svg></button>
-      <button class="tb" data-act="theme" title="المظهر"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18a9 9 0 0 0 0-18z" fill="currentColor"/></svg></button>
-  </div>
-  <div class="toolbar t2">
-      <button class="tb" data-act="settings" title="الإعدادات"><svg viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg></button>
-      <button class="tb" data-act="clip" title="الحافظة"><svg viewBox="0 0 24 24"><rect x="6" y="3" width="13" height="15" rx="2"/><path d="M3 7v12a2 2 0 0 0 2 2h10M10 8h5M10 12h5"/></svg></button>
-      <button class="tb" data-act="emoji" title="رموز"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg></button>
-      <button class="tb" data-act="phrases" title="عبارات وأذكار"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.5A8 8 0 1 1 21 12z"/></svg></button>
-      <button class="tb" data-act="harakat" title="التشكيل"><b>ع ً</b></button>
-      <button class="tb" data-act="translate" title="ترجمة"><b>文A</b></button>
-      <button class="tb" data-act="langAr" title="العربية"><b>ع</b></button>
-      <button class="tb" data-act="langEn" title="English"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></button>
-  </div>
+  <div class="toolbar t1" id="tb1"></div>
+  <div class="toolbar t2" id="tb2"></div>
   <div class="sugg" id="sugg"></div>
   <div id="keys"></div>
 </div>
@@ -942,7 +927,7 @@ function render(){
   root.style.setProperty('--kh',S.kh+'px');
   if(S.gx>=0)root.style.setProperty('--gx',S.gx+'px');if(S.gy>=0)root.style.setProperty('--gy',S.gy+'px');
   kbdEl.classList.toggle('bgimg',!!(ct&&ct.bi&&/^data:image\//.test(ct.bi)));
-  keysEl.innerHTML='';syncLangBtns();
+  keysEl.innerHTML='';buildToolbars();syncLangBtns();
   const dir=S.lang==='ar'?'rtl':'ltr';
   if(EDIT)keysEl.appendChild(edPanel());
   if(S.mode==='emoji'){renderEmoji();reportHeight();return}
@@ -979,6 +964,7 @@ function render(){
     arrangeBottom([
       ...(S.mode==='letters'?[{type:'char',ch:'@',raw:'@',id:'@',label:'@!؟',cls:'fn',variants:['!','؟','#','&','_','-','/']}]:[]),
       {type:'mode',to:S.mode==='letters'?'num':'letters',label:S.mode==='letters'?dig('123'):(S.lang==='ar'?'أبج':'ABC'),cls:'fn w15'},
+      ...(hasLangBtn()?[]:[{type:'lang',label:'🌐',cls:'fn'}]),
       ...(S.mode==='letters'&&S.voiceKey!==false&&S.kind==='text'?[{type:'mic',label:'🎤',cls:'fn w08'}]:[]),
       {type:'char',ch:S.lang==='ar'?'،':',',raw:',',id:',',label:S.lang==='ar'?'،':',',cls:'fn',variants:['☺']},
       {type:'space',label:S.lang==='ar'?'العربية':'English',cls:'space'},
@@ -1182,8 +1168,49 @@ function closePopup(){popEl.classList.remove('show')}
 
 /* ---------- toolbar ---------- */
 const THEMES=[['tolqar','#ff9f0a','#14161b'],['dark','#2fbf8f','#1b2028'],['light','#0f9d6e','#d3d7dd'],['desert','#d9a441','#2a2014'],['ocean','#3aa0ff','#0f2236'],['emerald','#25d366','#0f3a1f'],['violet','#a66bff','#241442'],['aurora','#4de1c1','#0b1d3a'],['neon','#ff3df0','#0a0a12'],['ruby','#ff4d5e','#2a0b10'],['gold','#f5c542','#1f1a0f'],['rose','#ff6bb5','#2a0f20'],['mint','#12a56f','#cfe9dd'],['graphite','#c4c9d4','#1e1f22'],['sunset','#ff7a2f','#2b130b'],['midnight','#6b7bff','#090b1a'],['dunes','#ffb74d','#3b2a18'],['islamic','#e3b04b','#0c2b2a'],['stars','#9db4ff','#070c22'],['waves','#7ff0e0','#0a4a58'],['diamond','#e0e3ea','#17181b'],['dotgrid','#4da3ff','#0b1226'],['dusk','#ffd166','#4a1a6b'],['deepsea','#5ef2d6','#04303d'],['forest','#8df06e','#0a2a14'],['ember','#ffb347','#5a1208'],['ice','#1b7fe0','#bcdcf5'],['royal','#f5c542','#2a2008']];
-document.querySelectorAll('.tb').forEach(b=>tap(b,()=>{
-  tick('char');const a=b.dataset.act;
+const TBI={
+ hide:{t:"إغلاق الكيبورد",i:'<rect x="2.5" y="4" width="19" height="11.5" rx="2.5"/><path d="M6.5 8h.01M10 8h.01M14 8h.01M17.5 8h.01M8 11.5h8"/><path d="m9 19 3 2.5L15 19"/>'},
+ selectall:{t:"تحديد الكل",i:'<rect x="3.5" y="3.5" width="17" height="17" rx="3.5" stroke-dasharray="3.2 3"/><path d="M8 9h8M8 12h8M8 15h5"/>'},
+ copy:{t:"نسخ",i:'<rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5.5 15H5a2.5 2.5 0 0 1-2.5-2.5V5A2.5 2.5 0 0 1 5 2.5h7.5A2.5 2.5 0 0 1 15 5v.5"/>'},
+ cut:{t:"قص",i:'<circle cx="6" cy="6.5" r="2.8"/><circle cx="6" cy="17.5" r="2.8"/><path d="M20 4 8.3 15.4M14.5 14.5 20 20M8.3 8.6 12 12"/>'},
+ paste:{t:"لصق",i:'<rect x="8" y="2.5" width="8" height="4" rx="1.3"/><path d="M16 4.5h2A2.5 2.5 0 0 1 20.5 7v12.5A2.5 2.5 0 0 1 18 22H6a2.5 2.5 0 0 1-2.5-2.5V7A2.5 2.5 0 0 1 6 4.5h2"/><path d="M12 11v6m-2.6-2.6L12 17l2.6-2.6"/>'},
+ delword:{t:"حذف كلمة",i:'<path d="M21 5H9.6a2 2 0 0 0-1.5.7L2.5 12l5.6 6.3a2 2 0 0 0 1.5.7H21a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="m16.5 9.5-5 5m0-5 5 5"/>'},
+ theme:{t:"تغيير المظهر",i:'<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.9 1.8-1.8 0-.5-.2-.9-.5-1.2s-.5-.7-.5-1.2c0-1 .8-1.8 1.8-1.8h2A4.4 4.4 0 0 0 21 12.5C21 7.3 17 3 12 3z"/><path d="M7.5 11h.01M10 7.2h.01M14.8 7.5h.01"/>'},
+ settings:{t:"الإعدادات",i:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/>'},
+ clip:{t:"الحافظة",i:'<rect x="5" y="4.5" width="14" height="17" rx="2.5"/><rect x="9" y="2.5" width="6" height="4" rx="1.3"/><path d="M9 12h6M9 16h4"/>'},
+ emoji:{t:"الرموز",i:'<circle cx="12" cy="12" r="9.5"/><path d="M8 14.2s1.5 2.3 4 2.3 4-2.3 4-2.3M9 9.6h.01M15 9.6h.01"/>'},
+ phrases:{t:"عبارات وأذكار",i:'<path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5l-5.1 1.5L5 15.9A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 10h7M8.5 13.5h4.5"/>'},
+ harakat:{t:"التشكيل",x:"عَ"},
+ translate:{t:"ترجمة",i:'<path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/>'},
+ langAr:{t:"العربية",x:"ع"},
+ langEn:{t:"English",i:'<circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5a14.5 14.5 0 0 1 0 19M12 2.5a14.5 14.5 0 0 0 0 19"/>'}
+};
+const TB_DEF1=['hide','selectall','copy','cut','paste','delword','theme'],TB_DEF2=['settings','clip','emoji','phrases','harakat','translate','langAr','langEn'],TB_MAX=8;
+/* أزرار الشريطين وترتيبها: من الإعدادات (tb1 / tb2)، وما لم يُذكر فيهما يكون مخفياً */
+function tbLists(){
+  const ok=a=>Array.isArray(a)?a.filter(x=>typeof x==='string'&&TBI[x]):null;
+  let a=ok(S.tb1),b=ok(S.tb2);
+  if(!a||!b||(!a.length&&!b.length)){a=TB_DEF1;b=TB_DEF2}
+  const seen=new Set(),dd=l=>l.filter(x=>!seen.has(x)&&seen.add(x)).slice(0,TB_MAX);
+  a=dd(a);b=dd(b);return [a,b];
+}
+let tbKey='';
+function buildToolbars(){
+  const [a,b]=tbLists(),k=a.join()+'|'+b.join();if(k===tbKey)return;tbKey=k;
+  [['tb1',a],['tb2',b]].forEach(([id,l])=>{
+    const el=document.getElementById(id);if(!el)return;el.innerHTML='';
+    l.forEach(x=>{
+      const d=TBI[x],btn=document.createElement('button');
+      btn.type='button';btn.className='tb';btn.dataset.act=x;btn.title=d.t;btn.setAttribute('aria-label',d.t);
+      btn.innerHTML=d.x?'<b>'+d.x+'</b>':'<svg viewBox="0 0 24 24">'+d.i+'</svg>';
+      tap(btn,()=>tbAct(x));el.appendChild(btn);
+    });
+  });
+  syncLangBtns();
+}
+const hasLangBtn=()=>tbLists().flat().some(x=>x==='langAr'||x==='langEn');
+function tbAct(a){
+  tick('char');
   if(a==='settings')openSettings();
   if(a==='theme'){const i=THEMES.findIndex(t=>t[0]===S.theme);S.theme=THEMES[(i+1)%THEMES.length][0];save();render()}
   if(a==='emoji'){S.mode=S.mode==='emoji'?'letters':'emoji';render()}
@@ -1200,7 +1227,7 @@ document.querySelectorAll('.tb').forEach(b=>tap(b,()=>{
   if(a==='langAr')setLang('ar');
   if(a==='langEn')setLang('en');
   if(a==='translate')translateText();
-}));
+}
 
 /* ---------- translate ---------- */
 let trId=0,trPending=null;
