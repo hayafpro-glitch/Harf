@@ -335,8 +335,6 @@ nav button.on{color:var(--accent);font-weight:600}
   <h2>جرّب الكتابة</h2>
   <div class="card pad"><textarea id="try" dir="auto" placeholder="اكتب أو اسحب على الحروف أو اضغط الميكروفون…"></textarea></div>
   <div id="thBody"></div>
-  <h2>حالة النظام</h2>
-  <div class="card" id="sysCard"></div>
 </section>
 
 <section class="page" id="p-custom">
@@ -569,23 +567,8 @@ function refresh(){
   if(st.selected){s.textContent='كيبورد هياف برو هي لوحة المفاتيح الحالية، وجاهزة في كل التطبيقات.';b.textContent='تبديل لوحة المفاتيح';b.classList.add('off');b.dataset.a='pick'}
   else if(st.enabled){s.textContent='تم التفعيل. الآن اختر «كيبورد هياف برو» من القائمة.';b.textContent='اختر كيبورد هياف برو كلوحة أساسية';b.dataset.a='pick'}
   else{s.textContent='اللوحة غير مفعّلة بعد. فعّل «كيبورد هياف برو» من إعدادات النظام ثم ارجع هنا.';b.textContent='فعّل لوحة كيبورد هياف برو';b.dataset.a='enable'}
-  sysCard();
   if(subOpen&&PAGES[subOpen].live)PAGES[subOpen].live();
   trPermUI();
-}
-function sysCard(){
-  const el=$('#sysCard');if(!el)return;
-  let d={},v=false;try{d=JSON.parse(A.deviceInfo())}catch(e){}try{v=!!A.voiceAvailable()}catch(e){}
-  const bd=(ok,y,n)=>`<span class="stbadge ${ok?'':'off'}">${ok?y:n}</span>`;
-  const val=x=>`<span dir="ltr" style="color:var(--muted);font-size:13.5px">${esc(x)}</span>`;
-  const row=(k,r)=>`<div class="kv"><span>${k}</span>${r}</div>`;
-  el.innerHTML=
-    row('الإصدار',val(st.version||'—'))+
-    row('تفعيل لوحة المفاتيح',bd(st.enabled,'مفعّلة','غير مفعّلة'))+
-    row('اللوحة الافتراضية',bd(st.selected,'نعم','لا'))+
-    row('التعرّف على الصوت',bd(v,'متوفر','غير متوفر'))+
-    row('النظام',val('Android '+(d.android||'?')+' · SDK '+(d.sdk||'?')))+
-    row('الجهاز',val(((d.brand||'')+' '+(d.model||'')).trim()||'—'));
 }
 $('#mainBtn').onclick=e=>{e.currentTarget.dataset.a==='enable'?A.openEnable():A.openPicker()};
 
