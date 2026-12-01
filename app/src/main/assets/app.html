@@ -1078,7 +1078,8 @@ render(){
   const th=findTheme(D.theme)||THEMES[0],isC=/^c\d+$/.test(D.theme)&&(D.customThemes||[]).some(t=>t.id===D.theme);
   return `<div class="pvw"><div class="ntbar"><button class="btn sm ghost" id="lkLang" style="height:38px">العربية</button><span style="flex:1"></span><span class="hint2" style="margin:0">معاينة مباشرة: غيّر وشوف النتيجة</span></div><iframe id="lkFrame" class="ntf" src="keyboard.html?preview=1" scrolling="no" title="معاينة"></iframe></div>
   <h2>الحجم</h2>
-  <div class="card">${range('kh','ارتفاع المفاتيح',34,72,'')}${range('kw','عرض الكيبورد',50,100,'%')}${range('fs','حجم الخط',80,150,'%')}${select('al','موضع الكيبورد',[['center','وسط'],['left','يسار'],['right','يمين']])}</div>
+  <div class="card">${range('kh','ارتفاع المفاتيح',34,72,'')}${range('kw','عرض الكيبورد',50,100,'%')}${range('fs','حجم الخط',80,150,'%')}${seg('al','موضع الكيبورد',[['left','يسار'],['center','وسط'],['right','يمين']])}
+  <div class="hint2" style="margin:0 14px 12px">الموضع يظهر أثره لما يكون عرض الكيبورد أقل من ١٠٠٪، وعند اختيار يسار أو يمين أضبط العرض تلقائياً لتشوف الفرق.</div></div>
   <h2>المسافات</h2>
   <div class="card">
     <div class="row"><div>المسافة بين الأزرار<small>٠ = ملتصقة، ٥ = الأساسي</small></div><span style="display:flex;align-items:center;gap:8px"><input type="range" id="lkGx" min="0" max="16" step="1"><span class="val" id="lkGxv" style="min-width:34px"></span></span></div>
@@ -1112,6 +1113,9 @@ bind(B){
   /* الإعدادات العامة: أي تغيير يحدّث المعاينة */
   qa('input[type=range][data-k]').forEach(i=>i.addEventListener('input',()=>setTimeout(draw,0)));
   qa('select[data-sel]').forEach(i=>i.addEventListener('change',()=>setTimeout(draw,0)));
+  qa('.seg[data-seg="al"] button').forEach(b=>b.addEventListener('click',()=>{
+    if(b.dataset.v!=='center'&&D.kw>=100){set('kw',82);const r=q('input[data-k="kw"]'),v=q('#v-kw');if(r)r.value=82;if(v)v.textContent='82%'}
+    setTimeout(draw,0)}));
   qa('input[type=checkbox][data-k]').forEach(i=>i.addEventListener('change',()=>setTimeout(draw,0)));
   /* المسافات: إن لم تُضبط تُقرأ من الثيم الحالي */
   const effG=k=>{if(D[k]>=0)return D[k];const t=curTh();return t&&t.lo!==0&&t[k]!=null?t[k]:(k==='gx'?5:9)};
