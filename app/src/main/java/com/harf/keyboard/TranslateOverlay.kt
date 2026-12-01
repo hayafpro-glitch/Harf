@@ -1,9 +1,9 @@
 package com.harf.keyboard
 
+import android.animation.ValueAnimator
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
-import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.Typeface
@@ -12,18 +12,25 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
+import android.text.TextUtils
 import android.util.TypedValue
 import android.view.Gravity
+import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
-import android.widget.HorizontalScrollView
+import android.view.animation.DecelerateInterpolator
+import android.view.animation.LinearInterpolator
+import android.view.animation.OvershootInterpolator
+import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import org.json.JSONObject
+import kotlin.math.abs
+import kotlin.math.sin
 
 /** ScrollView بحدّ أقصى للارتفاع، حتى لا تطول النافذة مع النصوص الكبيرة. */
 private class MaxScroll(c: Context, private val maxH: Int) : ScrollView(c) {
@@ -31,6 +38,23 @@ private class MaxScroll(c: Context, private val maxH: Int) : ScrollView(c) {
         super.onMeasure(widthMeasureSpec, View.MeasureSpec.makeMeasureSpec(maxH, View.MeasureSpec.AT_MOST))
     }
 }
+
+/** ألوان الثيم الحالي للكيبورد، لتأخذ نافذة الترجمة هوية التطبيق. */
+private class Pal(val panel: Int, val text: Int, val muted: Int, val accent: Int, val onAcc: Int) {
+    val key: Int = mix(panel, text, 0.10f)
+    val soft: Int = mix(panel, text, 0.06f)
+    val line: Int = mix(panel, text, 0.18f)
+    val accent2: Int = mix(accent, Color.WHITE, 0.24f)
+}
+
+private fun mix(a: Int, b: Int, t: Float): Int {
+    val r = (Color.red(a) * (1 - t) + Color.red(b) * t).toInt()
+    val g = (Color.green(a) * (1 - t) + Color.green(b) * t).toInt()
+    val bl = (Color.blue(a) * (1 - t) + Color.blue(b) * t).toInt()
+    return Color.rgb(r, g, bl)
+}
+
+private fun withAlpha(c: Int, a: Int): Int = (c and 0x00FFFFFF) or (a shl 24)
 
 /**
  * «انسخ للترجمة»: عند نسخ نص في أي تطبيق يظهر زر «ترجمه» عائم على حافة الشاشة،
@@ -52,11 +76,44 @@ class TranslateOverlay(base: Context, private val insertText: (String) -> Boolea
             "pt" to "Português", "zh-CN" to "中文", "ja" to "日本語", "ko" to "한국어"
         )
         private val LN: Map<String, String> = LANGS.toMap() + mapOf("zh" to "中文", "iw" to "עברית")
+
+        // panel, text, muted, accent, accentText — مأخوذة من ثيمات الكيبورد
+        private val THEME: Map<String, IntArray> = mapOf(
+            "dark" to intArrayOf(0xFF161B22.toInt(), 0xFFE8ECF1.toInt(), 0xFF8A94A3.toInt(), 0xFF2FBF8F.toInt(), 0xFF03130D.toInt()),
+            "light" to intArrayOf(0xFFFFFFFF.toInt(), 0xFF111418.toInt(), 0xFF5D6673.toInt(), 0xFF0F9D6E.toInt(), 0xFFFFFFFF.toInt()),
+            "desert" to intArrayOf(0xFF211A10.toInt(), 0xFFF3E7D3.toInt(), 0xFFB39D7C.toInt(), 0xFFD9A441.toInt(), 0xFF1A1206.toInt()),
+            "emerald" to intArrayOf(0xFF0B2415.toInt(), 0xFFE6FFF0.toInt(), 0xFF8FCFA5.toInt(), 0xFF25D366.toInt(), 0xFF02170A.toInt()),
+            "violet" to intArrayOf(0xFF1A1030.toInt(), 0xFFEFE6FF.toInt(), 0xFFA995CF.toInt(), 0xFFA66BFF.toInt(), 0xFF12072A.toInt()),
+            "tolqar" to intArrayOf(0xFF14161B.toInt(), 0xFFF2F3F5.toInt(), 0xFF8D93A0.toInt(), 0xFFFF9F0A.toInt(), 0xFF1A0F00.toInt()),
+            "ocean" to intArrayOf(0xFF0C1D2E.toInt(), 0xFFE3F1FF.toInt(), 0xFF7EA3C4.toInt(), 0xFF3AA0FF.toInt(), 0xFF001426.toInt()),
+            "aurora" to intArrayOf(0xFF0D1330.toInt(), 0xFFEEF3FF.toInt(), 0xFF9FB0D6.toInt(), 0xFF4DE1C1.toInt(), 0xFF02201A.toInt()),
+            "neon" to intArrayOf(0xFF0E0E18.toInt(), 0xFFF0F0FF.toInt(), 0xFF9A9AC0.toInt(), 0xFFFF3DF0.toInt(), 0xFF16001A.toInt()),
+            "dunes" to intArrayOf(0xFF3B2A18.toInt(), 0xFFFFF1DC.toInt(), 0xFFD9B98C.toInt(), 0xFFFFB74D.toInt(), 0xFF2A1500.toInt()),
+            "islamic" to intArrayOf(0xFF0C2B2A.toInt(), 0xFFFDF1CF.toInt(), 0xFF9FC4B8.toInt(), 0xFFE3B04B.toInt(), 0xFF1F1500.toInt()),
+            "stars" to intArrayOf(0xFF070C22.toInt(), 0xFFEEF2FF.toInt(), 0xFF8E9AD0.toInt(), 0xFF9DB4FF.toInt(), 0xFF06103A.toInt()),
+            "waves" to intArrayOf(0xFF0A4A58.toInt(), 0xFFE9FBFF.toInt(), 0xFF9FD6DC.toInt(), 0xFF7FF0E0.toInt(), 0xFF00262C.toInt()),
+            "diamond" to intArrayOf(0xFF17181B.toInt(), 0xFFF1F2F4.toInt(), 0xFF9A9EA6.toInt(), 0xFFE0E3EA.toInt(), 0xFF111214.toInt()),
+            "dotgrid" to intArrayOf(0xFF0B1226.toInt(), 0xFFE8EFFF.toInt(), 0xFF8FA3CC.toInt(), 0xFF4DA3FF.toInt(), 0xFF001A38.toInt()),
+            "dusk" to intArrayOf(0xFF4A1A6B.toInt(), 0xFFFFF0FA.toInt(), 0xFFD3B5E8.toInt(), 0xFFFFD166.toInt(), 0xFF2A1A00.toInt()),
+            "deepsea" to intArrayOf(0xFF04303D.toInt(), 0xFFE6FFFB.toInt(), 0xFF8FCFD0.toInt(), 0xFF5EF2D6.toInt(), 0xFF00231C.toInt()),
+            "forest" to intArrayOf(0xFF0A2A14.toInt(), 0xFFEAFFEA.toInt(), 0xFF9CCAA2.toInt(), 0xFF8DF06E.toInt(), 0xFF0A2200.toInt()),
+            "ember" to intArrayOf(0xFF5A1208.toInt(), 0xFFFFF0E6.toInt(), 0xFFE6AA90.toInt(), 0xFFFFB347.toInt(), 0xFF2A1400.toInt()),
+            "ice" to intArrayOf(0xFFFFFFFF.toInt(), 0xFF0B2540.toInt(), 0xFF4A6A85.toInt(), 0xFF1B7FE0.toInt(), 0xFFFFFFFF.toInt()),
+            "royal" to intArrayOf(0xFF2A2008.toInt(), 0xFFFFF4D6.toInt(), 0xFFC9B57A.toInt(), 0xFFF5C542.toInt(), 0xFF1F1500.toInt()),
+            "ruby" to intArrayOf(0xFF2A0D11.toInt(), 0xFFFFE9EC.toInt(), 0xFFD19AA3.toInt(), 0xFFFF4D5E.toInt(), 0xFF2A0005.toInt()),
+            "gold" to intArrayOf(0xFF1D1810.toInt(), 0xFFFFF1C9.toInt(), 0xFFC2AE78.toInt(), 0xFFF5C542.toInt(), 0xFF1F1500.toInt()),
+            "rose" to intArrayOf(0xFF2A1020.toInt(), 0xFFFFE6F3.toInt(), 0xFFD79CBD.toInt(), 0xFFFF6BB5.toInt(), 0xFF2A0016.toInt()),
+            "mint" to intArrayOf(0xFFFFFFFF.toInt(), 0xFF0E2A1F.toInt(), 0xFF4F6E60.toInt(), 0xFF12A56F.toInt(), 0xFFFFFFFF.toInt()),
+            "graphite" to intArrayOf(0xFF1A1B1E.toInt(), 0xFFECEEF0.toInt(), 0xFF9A9EA6.toInt(), 0xFFC4C9D4.toInt(), 0xFF111214.toInt()),
+            "sunset" to intArrayOf(0xFF2A140C.toInt(), 0xFFFFEADB.toInt(), 0xFFD9A98A.toInt(), 0xFFFF7A2F.toInt(), 0xFF230D00.toInt()),
+            "midnight" to intArrayOf(0xFF0A0C1C.toInt(), 0xFFE6E9FF.toInt(), 0xFF8C93C4.toInt(), 0xFF6B7BFF.toInt(), 0xFF060A2A.toInt())
+        )
     }
 
     private val wm = ctx.getSystemService(Context.WINDOW_SERVICE) as WindowManager
     private val main = Handler(Looper.getMainLooper())
     private var bubble: View? = null
+    private var bubbleAnim: ValueAnimator? = null
     private var card: View? = null
     private var hideRun: Runnable? = null
     @Volatile private var ignored = ""
@@ -84,28 +141,77 @@ class TranslateOverlay(base: Context, private val insertText: (String) -> Boolea
         } catch (e: Exception) { }
     }
 
+    private fun pal(): Pal {
+        val id = try { JSONObject(Prefs.load(ctx)).optString("theme", "tolqar") } catch (e: Exception) { "tolqar" }
+        val a = THEME[id] ?: THEME["tolqar"] ?: THEME["dark"]!!
+        return Pal(a[0], a[1], a[2], a[3], a[4])
+    }
+
+    /** تأثير ضغط: يصغر قليلاً عند اللمس ويعود عند الرفع. */
+    private fun pressFx(v: View) {
+        v.setOnTouchListener { x, e ->
+            when (e.action) {
+                MotionEvent.ACTION_DOWN -> x.animate().scaleX(0.94f).scaleY(0.94f).setDuration(80).start()
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL ->
+                    x.animate().scaleX(1f).scaleY(1f).setDuration(140).start()
+            }
+            false
+        }
+    }
+
     // ------------------------------------------------------------ الزر العائم
+
+    private fun scheduleHide() {
+        hideRun?.let { main.removeCallbacks(it) }
+        val run = Runnable { hideBubble() }
+        hideRun = run
+        main.postDelayed(run, 8000)
+    }
 
     fun showBubble(clip: String) {
         if (!canDraw(ctx)) return
         hideBubble()
-        val r = dp(26).toFloat()
+        val p = pal()
+        val dm = ctx.resources.displayMetrics
+        val r = dp(28).toFloat()
+        val corners = floatArrayOf(r, r, 0f, 0f, 0f, 0f, r, r)
+
+        val frame = FrameLayout(ctx)
+        frame.setPadding(dp(16), dp(12), 0, dp(12))
+        frame.clipChildren = false
+        frame.clipToPadding = false
+
+        // هالة تنبض خلف الزر
+        val halo = View(ctx).apply {
+            background = GradientDrawable().apply {
+                setColor(withAlpha(p.accent, 150))
+                cornerRadii = corners
+            }
+        }
+        frame.addView(halo, FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+
         val row = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
             setPadding(dp(16), dp(11), dp(18), dp(11))
-            background = GradientDrawable().apply {
-                setColor(0xFF1E88E5.toInt())
-                cornerRadii = floatArrayOf(r, r, 0f, 0f, 0f, 0f, r, r)
+            background = GradientDrawable(
+                GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(p.accent2, p.accent)
+            ).apply {
+                cornerRadii = corners
+                setStroke(dp(1), withAlpha(Color.WHITE, 90))
             }
-            elevation = dp(6).toFloat()
+            elevation = dp(8).toFloat()
         }
-        val icon = ImageView(ctx).apply { setImageResource(R.drawable.ic_translate) }
+        val icon = ImageView(ctx).apply {
+            setImageResource(R.drawable.ic_translate)
+            setColorFilter(p.onAcc)
+        }
         row.addView(icon, LinearLayout.LayoutParams(dp(26), dp(26)))
         val label = TextView(ctx).apply {
             this.text = "ترجمه"
-            setTextColor(Color.WHITE)
+            setTextColor(p.onAcc)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
             typeface = Typeface.DEFAULT_BOLD
         }
@@ -114,10 +220,9 @@ class TranslateOverlay(base: Context, private val insertText: (String) -> Boolea
         )
         llp.marginStart = dp(8)
         row.addView(label, llp)
-        row.setOnClickListener {
-            hideBubble()
-            openCard(clip)
-        }
+        frame.addView(row, FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT))
+
         val lp = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.WRAP_CONTENT,
@@ -127,21 +232,84 @@ class TranslateOverlay(base: Context, private val insertText: (String) -> Boolea
         )
         lp.gravity = Gravity.TOP or Gravity.RIGHT
         lp.x = 0
-        lp.y = (ctx.resources.displayMetrics.heightPixels * 0.30f).toInt()
+        lp.y = (dm.heightPixels * 0.30f).toInt()
+
+        // لمس تفاعلي: اضغط لفتح الترجمة، أو اسحب لأعلى/أسفل لتغيير مكان الزر
+        var downY = 0f
+        var startY = 0
+        var moved = false
+        frame.setOnTouchListener { v, e ->
+            when (e.action) {
+                MotionEvent.ACTION_DOWN -> {
+                    downY = e.rawY
+                    startY = lp.y
+                    moved = false
+                    hideRun?.let { main.removeCallbacks(it) }
+                    v.animate().scaleX(0.93f).scaleY(0.93f).setDuration(80).start()
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    val dy = (e.rawY - downY).toInt()
+                    if (abs(dy) > dp(6)) moved = true
+                    if (moved) {
+                        lp.y = (startY + dy).coerceIn(0, dm.heightPixels - dp(90))
+                        try { wm.updateViewLayout(frame, lp) } catch (ex: Exception) { }
+                    }
+                }
+                MotionEvent.ACTION_UP -> {
+                    v.animate().scaleX(1f).scaleY(1f).setDuration(120).start()
+                    if (!moved) {
+                        try { v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY) } catch (ex: Exception) { }
+                        hideBubble()
+                        openCard(clip)
+                    } else {
+                        scheduleHide()
+                    }
+                }
+                MotionEvent.ACTION_CANCEL -> {
+                    v.animate().scaleX(1f).scaleY(1f).setDuration(120).start()
+                    scheduleHide()
+                }
+            }
+            true
+        }
+
         try {
-            wm.addView(row, lp)
-            bubble = row
+            wm.addView(frame, lp)
+            bubble = frame
         } catch (e: Exception) {
             return
         }
-        val run = Runnable { hideBubble() }
-        hideRun = run
-        main.postDelayed(run, 8000)
+
+        // دخول من حافة الشاشة بارتداد خفيف
+        frame.translationX = dp(170).toFloat()
+        frame.animate().translationX(0f).setDuration(420)
+            .setInterpolator(OvershootInterpolator(1.15f)).start()
+
+        // وميض ونبض مستمر: هالة تتوسع وتخفت، والزر يتنفس، والأيقونة تهتز بلطف
+        bubbleAnim = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = 1500
+            repeatCount = ValueAnimator.INFINITE
+            interpolator = LinearInterpolator()
+            addUpdateListener { a ->
+                val t = a.animatedValue as Float
+                halo.scaleX = 1f + 0.16f * t
+                halo.scaleY = 1f + 0.34f * t
+                halo.alpha = 0.85f * (1f - t)
+                val s = 1f + 0.035f * sin(t * 2.0 * Math.PI).toFloat()
+                row.scaleX = s
+                row.scaleY = s
+                icon.rotation = 9f * sin(t * 2.0 * Math.PI).toFloat()
+            }
+            start()
+        }
+        scheduleHide()
     }
 
     fun hideBubble() {
         hideRun?.let { main.removeCallbacks(it) }
         hideRun = null
+        bubbleAnim?.cancel()
+        bubbleAnim = null
         bubble?.let { try { wm.removeView(it) } catch (e: Exception) { } }
         bubble = null
     }
@@ -151,14 +319,11 @@ class TranslateOverlay(base: Context, private val insertText: (String) -> Boolea
     fun openCard(src: String) {
         if (!canDraw(ctx)) return
         hideCard()
-        val night = (ctx.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
-            Configuration.UI_MODE_NIGHT_YES
-        val bg = if (night) 0xFF2B2D31.toInt() else 0xFFFFFFFF.toInt()
-        val fg = if (night) 0xFFF1F1F1.toInt() else 0xFF1B1B1B.toInt()
-        val sub = if (night) 0xFF9AA0A8.toInt() else 0xFF6B7280.toInt()
-        val acc = if (night) 0xFF6DB3FF.toInt() else 0xFF1E88E5.toInt()
-        val onAcc = if (night) 0xFF0B1B2B.toInt() else Color.WHITE
-        val line = if (night) 0xFF45484E.toInt() else 0xFFE2E5E9.toInt()
+        val p = pal()
+        val fg = p.text
+        val sub = p.muted
+        val acc = p.accent
+        val onAcc = p.onAcc
         val dm = ctx.resources.displayMetrics
         val wrap = LinearLayout.LayoutParams.WRAP_CONTENT
         val match = LinearLayout.LayoutParams.MATCH_PARENT
@@ -166,80 +331,170 @@ class TranslateOverlay(base: Context, private val insertText: (String) -> Boolea
         val root = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
-            setPadding(dp(18), dp(14), dp(18), dp(14))
-            background = GradientDrawable().apply {
-                setColor(bg)
-                cornerRadius = dp(20).toFloat()
+            setPadding(dp(18), dp(10), dp(18), dp(16))
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(mix(p.panel, acc, 0.10f), p.panel)
+            ).apply {
+                cornerRadius = dp(26).toFloat()
+                setStroke(dp(1), withAlpha(acc, 120))
             }
-            elevation = dp(10).toFloat()
+            elevation = dp(12).toFloat()
         }
 
-        // الرأس: العنوان وزر الإغلاق
+        // مقبض بلون الهوية
+        val handle = View(ctx).apply {
+            background = GradientDrawable(
+                GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(p.accent2, acc)
+            ).apply { cornerRadius = dp(3).toFloat() }
+        }
+        val hlp = LinearLayout.LayoutParams(dp(44), dp(4))
+        hlp.gravity = Gravity.CENTER_HORIZONTAL
+        hlp.bottomMargin = dp(10)
+        root.addView(handle, hlp)
+
+        // الرأس: شارة + عنوان واللغة المكتشفة + إغلاق
         val head = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
+        val badge = FrameLayout(ctx).apply {
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TL_BR, intArrayOf(p.accent2, acc)
+            ).apply { shape = GradientDrawable.OVAL }
+        }
+        val bi = ImageView(ctx).apply {
+            setImageResource(R.drawable.ic_translate)
+            setColorFilter(onAcc)
+        }
+        val bil = FrameLayout.LayoutParams(dp(22), dp(22))
+        bil.gravity = Gravity.CENTER
+        badge.addView(bi, bil)
+        head.addView(badge, LinearLayout.LayoutParams(dp(40), dp(40)))
+
+        val titleCol = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
         val title = TextView(ctx).apply {
             this.text = "ترجمة هياف"
             setTextColor(fg)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
             typeface = Typeface.DEFAULT_BOLD
         }
-        val close = TextView(ctx).apply {
-            this.text = "✕"
-            setTextColor(sub)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
-            setPadding(dp(10), dp(4), dp(10), dp(4))
-            setOnClickListener { hideCard() }
-        }
-        head.addView(title, LinearLayout.LayoutParams(0, wrap, 1f))
-        head.addView(close)
-        root.addView(head)
-
-        // النص الأصلي واللغة المكتشفة
         val det = TextView(ctx).apply {
             this.text = "الكشف عن اللغة…"
             setTextColor(sub)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
-            setPadding(0, dp(6), 0, dp(4))
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f)
         }
-        root.addView(det)
+        titleCol.addView(title)
+        titleCol.addView(det)
+        val tclp = LinearLayout.LayoutParams(0, wrap, 1f)
+        tclp.marginStart = dp(10)
+        head.addView(titleCol, tclp)
+
+        val close = TextView(ctx).apply {
+            this.text = "✕"
+            setTextColor(fg)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+            gravity = Gravity.CENTER
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(p.key)
+            }
+            setOnClickListener { hideCard() }
+        }
+        pressFx(close)
+        head.addView(close, LinearLayout.LayoutParams(dp(36), dp(36)))
+        root.addView(head)
+
+        // النص الأصلي
         val srcTv = TextView(ctx).apply {
             this.text = src
             setTextColor(fg)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
             textAlignment = View.TEXT_ALIGNMENT_TEXT_START
-            setPadding(0, dp(2), 0, dp(8))
         }
-        val srcSc = MaxScroll(ctx, dp(130))
+        val srcSc = MaxScroll(ctx, dp(120))
         srcSc.addView(srcTv)
-        root.addView(srcSc)
+        val srcBox = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(14), dp(10), dp(14), dp(10))
+            background = GradientDrawable().apply {
+                setColor(p.soft)
+                cornerRadius = dp(16).toFloat()
+            }
+        }
+        srcBox.addView(srcSc)
+        val sblp = LinearLayout.LayoutParams(match, wrap)
+        sblp.topMargin = dp(12)
+        root.addView(srcBox, sblp)
 
-        val divider = View(ctx).apply { setBackgroundColor(line) }
-        root.addView(divider, LinearLayout.LayoutParams(match, dp(1)))
-
-        // اختيار لغة الهدف
-        val chipsRow = LinearLayout(ctx).apply {
+        // اختيار لغة الهدف: قائمة منسدلة، تظهر لغة واحدة وبالضغط تظهر الباقي
+        val selRow = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
-            setPadding(0, dp(10), 0, dp(6))
+            gravity = Gravity.CENTER_VERTICAL
         }
-        val chipsSc = HorizontalScrollView(ctx).apply {
-            isHorizontalScrollBarEnabled = false
-            addView(chipsRow)
+        val selLab = TextView(ctx).apply {
+            this.text = "الترجمة إلى"
+            setTextColor(sub)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f)
         }
-        root.addView(chipsSc)
+        selRow.addView(selLab, LinearLayout.LayoutParams(0, wrap, 1f))
+        val dd = TextView(ctx).apply {
+            setTextColor(acc)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+            typeface = Typeface.DEFAULT_BOLD
+            gravity = Gravity.CENTER
+            setPadding(dp(18), dp(8), dp(18), dp(8))
+            background = GradientDrawable().apply {
+                setColor(withAlpha(acc, 38))
+                cornerRadius = dp(20).toFloat()
+                setStroke(dp(1), withAlpha(acc, 170))
+            }
+        }
+        pressFx(dd)
+        selRow.addView(dd, LinearLayout.LayoutParams(wrap, wrap))
+        val srlp = LinearLayout.LayoutParams(match, wrap)
+        srlp.topMargin = dp(12)
+        root.addView(selRow, srlp)
+
+        val grid = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+        val gridSc = MaxScroll(ctx, dp(190))
+        gridSc.addView(grid)
+        val gridBox = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(8), dp(4), dp(8), dp(10))
+            visibility = View.GONE
+            background = GradientDrawable().apply {
+                setColor(p.soft)
+                cornerRadius = dp(16).toFloat()
+                setStroke(dp(1), p.line)
+            }
+        }
+        gridBox.addView(gridSc)
+        val gblp = LinearLayout.LayoutParams(match, wrap)
+        gblp.topMargin = dp(8)
+        root.addView(gridBox, gblp)
 
         // الترجمة
         val outTv = TextView(ctx).apply {
             this.text = "جاري الترجمة…"
-            setTextColor(acc)
+            setTextColor(fg)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 19f)
             textAlignment = View.TEXT_ALIGNMENT_TEXT_START
-            setPadding(0, dp(2), 0, dp(8))
         }
         val outSc = MaxScroll(ctx, dp(170))
         outSc.addView(outTv)
-        root.addView(outSc)
+        val outBox = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(14), dp(10), dp(14), dp(10))
+            background = GradientDrawable().apply {
+                setColor(withAlpha(acc, 30))
+                cornerRadius = dp(16).toFloat()
+                setStroke(dp(1), withAlpha(acc, 100))
+            }
+        }
+        outBox.addView(outSc)
+        val oblp = LinearLayout.LayoutParams(match, wrap)
+        oblp.topMargin = dp(12)
+        root.addView(outBox, oblp)
 
         // الحالة
         val prefs = try { JSONObject(Prefs.load(ctx)) } catch (e: Exception) { JSONObject() }
@@ -249,13 +504,21 @@ class TranslateOverlay(base: Context, private val insertText: (String) -> Boolea
         var target = if (auto) (if (hasAr) "en" else "ar") else pref
         var retried = false
         var out = ""
+        var open = false
 
-        val chipViews = mutableListOf<Pair<String, TextView>>()
-        fun paintChips() {
-            for ((code, tv) in chipViews) {
-                val on = code == target
-                tv.setTextColor(if (on) onAcc else fg)
-                (tv.background as GradientDrawable).setColor(if (on) acc else line)
+        fun refreshDd() {
+            dd.text = (LN[target] ?: target) + (if (open) "  ▴" else "  ▾")
+        }
+
+        fun setOpen(o: Boolean) {
+            open = o
+            refreshDd()
+            if (o) {
+                gridBox.visibility = View.VISIBLE
+                gridBox.alpha = 0f
+                gridBox.animate().alpha(1f).setDuration(170).start()
+            } else {
+                gridBox.visibility = View.GONE
             }
         }
 
@@ -263,6 +526,7 @@ class TranslateOverlay(base: Context, private val insertText: (String) -> Boolea
             val id = ++token
             val to = target
             outTv.text = "جاري الترجمة…"
+            outTv.alpha = 0.55f
             det.text = "الكشف عن اللغة…"
             out = ""
             Thread {
@@ -273,6 +537,7 @@ class TranslateOverlay(base: Context, private val insertText: (String) -> Boolea
                     val r = res
                     if (r == null) {
                         outTv.text = "تعذّرت الترجمة، تأكد من الإنترنت"
+                        outTv.alpha = 1f
                         det.text = "—"
                         return@post
                     }
@@ -282,12 +547,13 @@ class TranslateOverlay(base: Context, private val insertText: (String) -> Boolea
                     ) {
                         retried = true
                         target = if (to == "ar") "en" else "ar"
-                        paintChips()
+                        refreshDd()
                         doTr()
                         return@post
                     }
                     out = r.text
                     outTv.text = r.text
+                    outTv.animate().alpha(1f).setDuration(180).start()
                     det.text = if (r.lang.isNotEmpty())
                         "اللغة المكتشفة: " + (LN[r.lang] ?: LN[r.lang.substringBefore('-')] ?: r.lang)
                     else "—"
@@ -295,46 +561,79 @@ class TranslateOverlay(base: Context, private val insertText: (String) -> Boolea
             }.start()
         }
 
-        for ((code, name) in LANGS) {
-            val tv = TextView(ctx).apply {
-                this.text = name
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
-                setPadding(dp(14), dp(7), dp(14), dp(7))
-                background = GradientDrawable().apply { cornerRadius = dp(16).toFloat() }
-                setOnClickListener {
-                    target = code
-                    auto = false
-                    retried = true
-                    paintChips()
-                    doTr()
+        fun fillGrid() {
+            grid.removeAllViews()
+            val others = LANGS.filter { it.first != target }
+            var cur: LinearLayout? = null
+            for ((i, pr) in others.withIndex()) {
+                if (i % 3 == 0) {
+                    cur = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
+                    val rl = LinearLayout.LayoutParams(match, wrap)
+                    rl.topMargin = dp(6)
+                    grid.addView(cur, rl)
                 }
+                val code = pr.first
+                val tv = TextView(ctx).apply {
+                    this.text = pr.second
+                    setTextColor(fg)
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f)
+                    gravity = Gravity.CENTER
+                    maxLines = 1
+                    ellipsize = TextUtils.TruncateAt.END
+                    setPadding(dp(4), dp(9), dp(4), dp(9))
+                    background = GradientDrawable().apply {
+                        setColor(p.key)
+                        cornerRadius = dp(14).toFloat()
+                    }
+                    setOnClickListener {
+                        target = code
+                        auto = false
+                        retried = true
+                        setOpen(false)
+                        fillGrid()
+                        doTr()
+                    }
+                }
+                pressFx(tv)
+                val clp = LinearLayout.LayoutParams(0, wrap, 1f)
+                clp.marginStart = dp(3)
+                clp.marginEnd = dp(3)
+                cur?.addView(tv, clp)
             }
-            val clp = LinearLayout.LayoutParams(wrap, wrap)
-            clp.marginEnd = dp(8)
-            chipsRow.addView(tv, clp)
-            chipViews.add(code to tv)
+            val pad = (3 - others.size % 3) % 3
+            for (k in 0 until pad) {
+                val sp = LinearLayout.LayoutParams(0, 1, 1f)
+                sp.marginStart = dp(3)
+                sp.marginEnd = dp(3)
+                cur?.addView(View(ctx), sp)
+            }
         }
 
+        dd.setOnClickListener { setOpen(!open) }
+
         // الأزرار: نسخ وإدراج
-        fun pill(label: String, onTap: () -> Unit): TextView = TextView(ctx).apply {
+        fun pill(label: String, filled: Boolean, onTap: () -> Unit): TextView = TextView(ctx).apply {
             this.text = label
-            setTextColor(acc)
+            setTextColor(if (filled) onAcc else acc)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
             typeface = Typeface.DEFAULT_BOLD
             gravity = Gravity.CENTER
-            setPadding(dp(20), dp(10), dp(20), dp(10))
-            background = GradientDrawable().apply {
+            setPadding(dp(22), dp(11), dp(22), dp(11))
+            background = if (filled) GradientDrawable(
+                GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(p.accent2, acc)
+            ).apply { cornerRadius = dp(22).toFloat() }
+            else GradientDrawable().apply {
                 setColor(Color.TRANSPARENT)
-                cornerRadius = dp(20).toFloat()
-                setStroke(dp(1), acc)
+                cornerRadius = dp(22).toFloat()
+                setStroke(dp(1), withAlpha(acc, 190))
             }
             setOnClickListener { onTap() }
+            pressFx(this)
         }
         val btns = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
-            setPadding(0, dp(4), 0, 0)
         }
-        btns.addView(pill("نسخ") {
+        btns.addView(pill("نسخ", false) {
             if (out.isBlank()) {
                 toast("لا توجد ترجمة بعد")
             } else {
@@ -342,15 +641,17 @@ class TranslateOverlay(base: Context, private val insertText: (String) -> Boolea
                 copyToClip(out)
                 toast("تم نسخ الترجمة")
             }
-        })
-        val ilp = LinearLayout.LayoutParams(wrap, wrap)
+        }, LinearLayout.LayoutParams(0, wrap, 1f))
+        val ilp = LinearLayout.LayoutParams(0, wrap, 1f)
         ilp.marginStart = dp(10)
-        btns.addView(pill("إدراج") {
+        btns.addView(pill("إدراج", true) {
             if (out.isBlank()) toast("لا توجد ترجمة بعد")
             else if (insertText(out)) toast("تم الإدراج")
             else toast("لا يوجد حقل كتابة مفتوح")
         }, ilp)
-        root.addView(btns)
+        val blp = LinearLayout.LayoutParams(match, wrap)
+        blp.topMargin = dp(14)
+        root.addView(btns, blp)
 
         val lp = WindowManager.LayoutParams(
             dm.widthPixels - dp(24),
@@ -375,7 +676,16 @@ class TranslateOverlay(base: Context, private val insertText: (String) -> Boolea
         } catch (e: Exception) {
             return
         }
-        paintChips()
+        // دخول ناعم
+        root.alpha = 0f
+        root.translationY = -dp(26).toFloat()
+        root.scaleX = 0.96f
+        root.scaleY = 0.96f
+        root.animate().alpha(1f).translationY(0f).scaleX(1f).scaleY(1f)
+            .setDuration(240).setInterpolator(DecelerateInterpolator()).start()
+
+        refreshDd()
+        fillGrid()
         doTr()
     }
 

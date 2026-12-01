@@ -211,6 +211,9 @@ input[type=range]{accent-color:var(--accent);width:140px}
 .sugg.chipbar{position:relative;align-items:center}
 .sugg.chipbar button.trchip{flex:0 0 auto;background:var(--accent);color:var(--accentText);font-weight:700;border-radius:20px;height:32px;padding:0 14px;font-size:15px;margin:0 4px;display:flex;align-items:center;gap:6px;overflow:visible}
 .sugg.chipbar button.trchip::before{display:none}
+@keyframes trp{0%,100%{transform:scale(1);filter:brightness(1)}50%{transform:scale(1.08);filter:brightness(1.2)}}
+.sugg.chipbar button.trchip{animation:trp 1.4s ease-in-out infinite;box-shadow:0 0 12px var(--accent)}
+.sugg.chipbar button.trchip:active{animation:none;transform:scale(.94)}
 .sugg.chipbar button.trclip{flex:1;color:var(--muted);font-size:14px;unicode-bidi:plaintext;text-align:start}
 .sugg.chipbar button.trpaste{flex:0 0 auto;color:var(--accent);font-weight:600;padding:0 14px}
 .trbar{position:absolute;inset-inline-start:0;bottom:-1px;height:2px;width:100%;background:var(--accent);transform-origin:right center;animation:trshrink 4s linear forwards;pointer-events:none}
