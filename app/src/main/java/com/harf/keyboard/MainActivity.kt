@@ -14,6 +14,8 @@ import android.provider.Settings
 import android.view.View
 import android.view.inputmethod.InputMethodManager
 import android.webkit.JavascriptInterface
+import android.webkit.ValueCallback
+import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import org.json.JSONObject
@@ -26,6 +28,8 @@ class MainActivity : Activity() {
     private var pendingBackup = ""
     private val REQ_EXPORT = 71
     private val REQ_IMPORT = 72
+    private val REQ_IMAGE = 73
+    private var fileCb: ValueCallback<Array<Uri>>? = null
 
     private fun jsq(s: String): String =
         JSONObject.quote(s).replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
@@ -33,6 +37,15 @@ class MainActivity : Activity() {
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQ_IMAGE) {
+            val cb = fileCb
+            fileCb = null
+            val res: Array<Uri>? = if (resultCode == RESULT_OK) {
+                WebChromeClient.FileChooserParams.parseResult(resultCode, data)
+            } else null
+            cb?.onReceiveValue(res)
+            return
+        }
         val uri = data?.data
         if (requestCode == REQ_EXPORT) {
             var ok = false
@@ -79,6 +92,30 @@ class MainActivity : Activity() {
             isVerticalScrollBarEnabled = false
             overScrollMode = View.OVER_SCROLL_NEVER
             addJavascriptInterface(AppBridge(), "Android")
+            // فتح المعرض لاختيار صورة الخلفية (input type=file داخل المحرّر)
+            webChromeClient = object : WebChromeClient() {
+                override fun onShowFileChooser(
+                    view: WebView?,
+                    callback: ValueCallback<Array<Uri>>?,
+                    params: FileChooserParams?
+                ): Boolean {
+                    fileCb?.onReceiveValue(null)
+                    fileCb = callback
+                    return try {
+                        val i = Intent(Intent.ACTION_GET_CONTENT).apply {
+                            addCategory(Intent.CATEGORY_OPENABLE)
+                            type = "image/*"
+                        }
+                        @Suppress("DEPRECATION")
+                        startActivityForResult(Intent.createChooser(i, null), REQ_IMAGE)
+                        true
+                    } catch (e: Exception) {
+                        fileCb?.onReceiveValue(null)
+                        fileCb = null
+                        false
+                    }
+                }
+            }
             webViewClient = object : WebViewClient() {
                 @Deprecated("Deprecated in Java")
                 // نسمح فقط بتحميل معاينة الكيبورد داخل محرّر الثيم، ونمنع أي تنقّل آخر

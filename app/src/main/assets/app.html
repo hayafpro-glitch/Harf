@@ -350,7 +350,7 @@ function sanitize(o){
   if(Array.isArray(o.customThemes)){const H=/^#[0-9a-f]{6}$/i,F=['kb','key','key2','act','kt','ac','at','bg','panel','line','muted'];
     r.customThemes=o.customThemes.filter(t=>t&&/^c\d{1,14}$/.test(t.id)&&typeof t.name==='string'&&F.every(f=>H.test(t[f]))).map(t=>{const x={id:t.id,name:t.name.slice(0,20)};F.forEach(f=>x[f]=t[f]);x.rd=typeof t.rd==='number'?Math.min(18,Math.max(0,Math.round(t.rd))):8;x.gr=t.gr?1:0;x.bgr=t.bgr?1:0;x.sh=t.sh===0?0:1;x.br=t.br?1:0;
       const HX=h=>typeof h==='string'&&H.test(h);
-      x.kwid={};if(t.kwid&&typeof t.kwid==='object')Object.entries(t.kwid).slice(0,60).forEach(([k,v])=>{if(k.length<=14&&typeof v==='number'&&isFinite(v))x.kwid[k]=Math.min(200,Math.max(30,Math.round(v)))});
+      x.kwid={};if(t.kwid&&typeof t.kwid==='object')Object.entries(t.kwid).slice(0,150).forEach(([k,v])=>{if(k.length<=14&&typeof v==='number'&&isFinite(v))x.kwid[k]=Math.min(200,Math.max(30,Math.round(v)))});
       x.rh=Array.isArray(t.rh)&&t.rh.length===5?t.rh.map(v=>Math.min(200,Math.max(60,Math.round(+v)||100))):[100,100,100,100,100];
       const okRow=r=>Array.isArray(r)&&r.length<=14&&r.every(z=>typeof z==='string'&&z.length>0&&z.length<=16);
       x.lay=null;if(t.lay&&typeof t.lay==='object'){const L={};['ar','en'].forEach(l=>{if(Array.isArray(t.lay[l])&&t.lay[l].length===3&&t.lay[l].every(okRow))L[l]=t.lay[l].map(r=>r.slice())});
@@ -359,6 +359,8 @@ function sanitize(o){
       x.lo=t.lo===0?0:1;x.ft=['kb','ios','sys','naskh','mono'].includes(t.ft)?t.ft:'kb';
       x.bi=(typeof t.bi==='string'&&t.bi.length<=700000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(t.bi))?t.bi:'';
       const cl=(v,a,b,d)=>typeof v==='number'&&isFinite(v)?Math.min(b,Math.max(a,Math.round(v))):d;
+      x.ksp={};if(t.ksp&&typeof t.ksp==='object')Object.entries(t.ksp).slice(0,150).forEach(([k,v])=>{if(k.length<=14&&typeof v==='number'&&isFinite(v)&&v>0)x.ksp[k]=Math.min(20,Math.max(1,Math.round(v)))});
+      x.gx=cl(t.gx,0,16,5);x.gy=cl(t.gy,0,20,9);x.bz=cl(t.bz,50,300,100);x.bx=cl(t.bx,-50,50,0);x.by=cl(t.by,-50,50,0);
       x.bd=cl(t.bd,0,90,30);x.bb=cl(t.bb,0,20,0);x.ko=cl(t.ko,30,100,100);x.gl=cl(t.gl,0,2,0);x.ao=t.ao?1:0;
       if(HX(t.pb))x.pb=t.pb;if(HX(t.pt))x.pt=t.pt;
       x.dual=0;if(t.dual&&t.nt&&typeof t.nt==='object'&&F.every(f=>HX(t.nt[f]))){x.dual=1;x.nt={};F.forEach(f=>x.nt[f]=t.nt[f]);x.nt.ao=t.nt.ao?1:0;x.nt.pb=HX(t.nt.pb)?t.nt.pb:'';x.nt.pt=HX(t.nt.pt)?t.nt.pt:''}
@@ -469,6 +471,7 @@ function fillTheme(c){
   x.kwid={...(c.kwid||{})};x.rh=(c.rh&&c.rh.length===5?c.rh:[100,100,100,100,100]).slice();
   x.lay=c.lay?JSON.parse(JSON.stringify(c.lay)):null;x.vr={...(c.vr||{})};
   x.lo=c.lo===0?0:1;x.ft=c.ft||'kb';x.bi=c.bi||'';x.bd=c.bd==null?30:c.bd;x.bb=c.bb|0;x.ko=c.ko==null?100:c.ko;x.gl=c.gl|0;
+  x.ksp={...(c.ksp||{})};x.gx=c.gx==null?5:c.gx;x.gy=c.gy==null?9:c.gy;x.bz=c.bz==null?100:c.bz;x.bx=c.bx|0;x.by=c.by|0;
   x.ao=c.act?1:0;if(c.pb)x.pb=c.pb;if(c.pt)x.pt=c.pt;
   x.dual=c.dual&&c.nt?1:0;
   if(x.dual){const n=core({...c,...cleanO(c.nt)});
@@ -864,11 +867,11 @@ function imported(text){
 const CH=[['kb','الخلفية'],['key','الأزرار'],['key2','أزرار خاصة'],['kt','لون الحروف'],['ac','زر الإدخال'],['act','عند الضغط'],['pb','فقاعة الحرف'],['pt','نص الفقاعة']];
 const PAL=['#000000','#1e1f22','#3a3d44','#8d93a0','#d3d7dd','#ffffff','#ff4d5e','#ff7a2f','#ff9f0a','#f5c542','#25d366','#2fbf8f','#3aa0ff','#6b7bff','#a66bff','#ff6bb5'];
 let ct,pk='kb',hsv=[0,0,0];
-function freshCt(){const b=THEMES.find(t=>t.id==='tolqar');return{id:null,name:'',kb:b.kb,key:b.key,key2:autoKey2(b.kb),kt:b.kt,ac:b.ac,rd:8,gr:0,bgr:0,sh:1,br:0,kwid:{},rh:[100,100,100,100,100],lay:null,vr:{},lo:1,ft:'kb',bi:'',bd:30,bb:0,ko:100,gl:0,dual:0,nt:null,man:{},ntm:{}}}
+function freshCt(){const b=THEMES.find(t=>t.id==='tolqar');return{id:null,name:'',kb:b.kb,key:b.key,key2:autoKey2(b.kb),kt:b.kt,ac:b.ac,rd:8,gr:0,bgr:0,sh:1,br:0,kwid:{},rh:[100,100,100,100,100],lay:null,vr:{},lo:1,ft:'kb',bi:'',bd:30,bb:0,ko:100,gl:0,ksp:{},gx:5,gy:9,bz:100,bx:0,by:0,dual:0,nt:null,man:{},ntm:{}}}
 function fromTheme(t){
   const o={id:t.id,name:t.name,kb:t.kb,key:t.key,key2:t.key2||autoKey2(t.kb),kt:t.kt,ac:t.ac,rd:t.rd==null?8:t.rd,gr:t.gr|0,bgr:t.bgr|0,sh:t.sh===0?0:1,br:t.br|0,
     kwid:{...(t.kwid||{})},rh:(t.rh&&t.rh.length===5?t.rh:[100,100,100,100,100]).slice(),lay:t.lay?JSON.parse(JSON.stringify(t.lay)):null,vr:{...(t.vr||{})},
-    lo:t.lo===0?0:1,ft:t.ft||'kb',bi:t.bi||'',bd:t.bd==null?30:t.bd,bb:t.bb|0,ko:t.ko==null?100:t.ko,gl:t.gl|0,dual:t.dual&&t.nt?1:0,nt:null,man:{key:1,key2:1,kt:1},ntm:{key:1,key2:1,kt:1}};
+    lo:t.lo===0?0:1,ft:t.ft||'kb',bi:t.bi||'',bd:t.bd==null?30:t.bd,bb:t.bb|0,ko:t.ko==null?100:t.ko,gl:t.gl|0,ksp:{...(t.ksp||{})},gx:t.gx==null?5:t.gx,gy:t.gy==null?9:t.gy,bz:t.bz==null?100:t.bz,bx:t.bx|0,by:t.by|0,dual:t.dual&&t.nt?1:0,nt:null,man:{key:1,key2:1,kt:1},ntm:{key:1,key2:1,kt:1}};
   if(t.ao)o.act=t.act;if(t.pb)o.pb=t.pb;if(t.pt)o.pt=t.pt;
   if(o.dual){const n=t.nt;o.nt={kb:n.kb,key:n.key,key2:n.key2,kt:n.kt,ac:n.ac};if(n.ao)o.nt.act=n.act;if(n.pb)o.nt.pb=n.pb;if(n.pt)o.nt.pt=n.pt}
   return o}
@@ -900,8 +903,18 @@ render(){
       <div class="kch" id="arKeys" style="direction:ltr"></div>
       <div style="display:flex;gap:8px;margin-top:12px"><button class="btn sm ghost" id="arL" style="flex:1">◀ يسار</button><button class="btn sm ghost" id="arR" style="flex:1">يمين ▶</button><button class="btn sm danger" id="arDel" style="flex:1">✕ حذف</button></div>
     </div>
+    <div class="card pad" style="margin-top:10px">
+      <div style="font-weight:600;margin-bottom:8px">التكبير والمسافات</div>
+      <div class="seg full" id="arScope"><button data-s="k" class="on">هذا الزر</button><button data-s="r">هذا الصف</button><button data-s="a">كل الأزرار</button></div>
+      <div class="hint2" style="margin:8px 2px 0">العرض والمسافة الجانبية يطبّقان على اختيارك أعلاه. العرض نسبي داخل الصف: كبّر الحروف وصغّر غيرها.</div>
+    </div>
     <div class="card" style="margin-top:10px">
       <div class="row"><div>عرض الزر: <b id="arKn">—</b><small>٨٠ = العرض الأساسي</small></div><span style="display:flex;align-items:center;gap:8px"><input type="range" id="arW" min="30" max="200" step="1" value="80"><span class="val" id="arWv" style="min-width:34px">80</span></span></div>
+      <div class="row"><div>مسافة جانبية للزر<small>مسافة إضافية على جانبي الزر</small></div><span style="display:flex;align-items:center;gap:8px"><input type="range" id="arSp" min="0" max="20" step="1" value="0"><span class="val" id="arSpv" style="min-width:34px">0</span></span></div>
+    </div>
+    <div class="card" style="margin-top:10px">
+      <div class="row"><div>المسافة بين الأزرار<small>٠ = الأزرار ملتصقة، ٥ = الأساسي</small></div><span style="display:flex;align-items:center;gap:8px"><input type="range" id="arGx" min="0" max="16" step="1" value="5"><span class="val" id="arGxv" style="min-width:34px">5</span></span></div>
+      <div class="row"><div>المسافة بين الصفوف<small>٩ = الأساسي</small></div><span style="display:flex;align-items:center;gap:8px"><input type="range" id="arGy" min="0" max="20" step="1" value="9"><span class="val" id="arGyv" style="min-width:34px">9</span></span></div>
     </div>
     <div class="card pad" style="margin-top:10px">
       <div style="font-weight:600;margin-bottom:4px">الضغط المطوّل: الأحرف المعتادة</div>
@@ -934,6 +947,12 @@ render(){
       <div class="row"><span>تعتيم الصورة</span><span style="display:flex;align-items:center;gap:8px"><input type="range" id="bgD" min="0" max="90"><span class="val" id="bgDv"></span></span></div>
       <div class="row"><span>تمويه الصورة</span><span style="display:flex;align-items:center;gap:8px"><input type="range" id="bgB" min="0" max="20"><span class="val" id="bgBv"></span></span></div>
       <div class="row"><span>شفافية الأزرار<small>الأزرار تصير شبه شفافة فوق الصورة</small></span><span style="display:flex;align-items:center;gap:8px"><input type="range" id="bgK" min="30" max="100"><span class="val" id="bgKv"></span></span></div>
+    </div>
+    <div class="card" style="margin-top:10px" id="bgArr">
+      <div class="row"><span>تكبير الصورة</span><span style="display:flex;align-items:center;gap:8px"><input type="range" id="bgZ" min="50" max="300"><span class="val" id="bgZv"></span></span></div>
+      <div class="row"><span>تحريك أفقي<small>يمين / يسار</small></span><span style="display:flex;align-items:center;gap:8px"><input type="range" id="bgX" min="-50" max="50"><span class="val" id="bgXv"></span></span></div>
+      <div class="row"><span>تحريك عمودي<small>أعلى / أسفل</small></span><span style="display:flex;align-items:center;gap:8px"><input type="range" id="bgY" min="-50" max="50"><span class="val" id="bgYv"></span></span></div>
+      <div style="padding:0 14px 12px"><button class="btn sm ghost" id="bgRst">إرجاع وضع الصورة</button></div>
     </div>
     <div class="card" style="margin-top:10px"><div class="row"><span>توهّج الأزرار</span></div><div style="padding:0 14px 12px"><div class="seg full" id="bgGl"><button data-g="0">بدون</button><button data-g="1">خفيف</button><button data-g="2">قوي</button></div></div></div>
   </div>
@@ -1030,6 +1049,15 @@ bind(B){
   const ensureLay=()=>{if(!ct.lay)ct.lay={};if(!ct.lay[arLang])ct.lay[arLang]=JSON.parse(JSON.stringify(ROWS_L[arLang]));if(!ct.lay.bot)ct.lay.bot=[...BOT];return ct.lay};
   const rowRef=i=>{const l=ensureLay();return i===4?l.bot:l[arLang][i-1]};
   const wOf=id=>ct.kwid[id]||80;
+  let arScope='k';
+  const SKIP=['space','enter','mode','lang','mic','shift','bksp'];
+  const scopeIds=()=>{
+    if(arScope==='k')return selKey?[selKey]:[];
+    if(arScope==='r')return rowKeys(selRow).filter(id=>!SKIP.includes(id));
+    const set=new Set(NUMR);['ar','en'].forEach(l=>{ROWS_L[l].forEach(r=>r.forEach(id=>set.add(id)));if(ct.lay&&ct.lay[l])ct.lay[l].forEach(r=>r.forEach(id=>set.add(id)))});
+    (ct.lay&&ct.lay.bot||BOT).forEach(id=>set.add(id));
+    return [...set].filter(id=>!SKIP.includes(id));
+  };
   const editable=()=>selRow>0;
   const arUI=()=>{
     q('#arLo').checked=ct.lo!==0;
@@ -1038,27 +1066,37 @@ bind(B){
     q('#arKeys').innerHTML=keys.map(id=>`<button class="ch ${selKey===id?'on':''}" data-k="${esc(id)}">${esc(kname(id))}${ct.kwid[id]?` <small style="opacity:.6">${ct.kwid[id]}</small>`:''}</button>`).join('');
     qa('#arRows [data-r]').forEach(b=>b.onclick=()=>{selRow=+b.dataset.r;selKey=null;arUI();draw()});
     qa('#arKeys [data-k]').forEach(b=>b.onclick=()=>{selKey=b.dataset.k;arUI();draw()});
-    const w=selKey?wOf(selKey):80;q('#arW').value=w;q('#arWv').textContent=w;q('#arKn').textContent=selKey?kname(selKey):'—';q('#arW').disabled=!selKey;
+    const ids=scopeIds(),ref=selKey&&ids.includes(selKey)?selKey:ids[0],w=ref?wOf(ref):80,sv=ref?(ct.ksp[ref]||0):0;
+    q('#arW').value=w;q('#arWv').textContent=w;q('#arSp').value=sv;q('#arSpv').textContent=sv;
+    q('#arKn').textContent=arScope==='k'?(selKey?kname(selKey):'—'):arScope==='r'?'كل الصف':'كل الأزرار';
+    q('#arW').disabled=q('#arSp').disabled=!ids.length;
+    qa('#arScope button').forEach(b=>b.classList.toggle('on',b.dataset.s===arScope));
+    q('#arGx').value=ct.gx;q('#arGxv').textContent=ct.gx;q('#arGy').value=ct.gy;q('#arGyv').textContent=ct.gy;
     q('#arVr').value=(selKey&&ct.vr[selKey])||'';q('#arVr').disabled=!selKey;
     const ed=editable();['#arL','#arR'].forEach(x=>q(x).disabled=!ed||!selKey);q('#arDel').disabled=!ed||!selKey||LOCK.includes(selKey);
     q('#arAdd').disabled=!ed;q('#arNew').disabled=!ed;q('#arResetRow').disabled=!ed;
   };
   const pickKey=id=>{for(let i=0;i<5;i++){if(rowKeys(i).includes(id)){selRow=i;selKey=id;q('#ntTabs [data-p="r"]').click();return}}};
   q('#arLo').onchange=e=>{ct.lo=e.target.checked?1:0;upd()};
-  q('#arW').oninput=e=>{if(!selKey)return;const v=+e.target.value;if(v===80)delete ct.kwid[selKey];else ct.kwid[selKey]=v;q('#arWv').textContent=v;upd()};
+  q('#arW').oninput=e=>{const ids=scopeIds();if(!ids.length)return;const v=+e.target.value;ids.forEach(id=>{if(v===80)delete ct.kwid[id];else ct.kwid[id]=v});q('#arWv').textContent=v;upd()};
+  q('#arSp').oninput=e=>{const ids=scopeIds();if(!ids.length)return;const v=+e.target.value;ids.forEach(id=>{if(v<=0)delete ct.ksp[id];else ct.ksp[id]=v});q('#arSpv').textContent=v;upd()};
+  q('#arSp').onchange=()=>arUI();
+  q('#arGx').oninput=e=>{ct.gx=+e.target.value;q('#arGxv').textContent=ct.gx;upd()};
+  q('#arGy').oninput=e=>{ct.gy=+e.target.value;q('#arGyv').textContent=ct.gy;upd()};
+  qa('#arScope button').forEach(b=>b.onclick=()=>{arScope=b.dataset.s;arUI()});
   q('#arW').onchange=()=>arUI();
   q('#arVr').oninput=e=>{if(!selKey)return;const v=e.target.value.trim();if(v)ct.vr[selKey]=v;else delete ct.vr[selKey];upd()};
   qa('[data-tok]').forEach(b=>b.onclick=()=>{if(!selKey)return;const i=q('#arVr');i.value=(i.value.trim()+' '+b.dataset.tok).trim();i.oninput({target:i})});
   const mv=d=>{const r=rowRef(selRow),i=r.indexOf(selKey),j=i+d;if(i<0||j<0||j>=r.length)return;[r[i],r[j]]=[r[j],r[i]];arUI();upd()};
   q('#arL').onclick=()=>mv(-1);q('#arR').onclick=()=>mv(1);
-  q('#arDel').onclick=()=>{if(!selKey||LOCK.includes(selKey))return;const r=rowRef(selRow),i=r.indexOf(selKey);if(i<0)return;r.splice(i,1);delete ct.kwid[selKey];delete ct.vr[selKey];selKey=r[Math.min(i,r.length-1)]||null;arUI();upd()};
+  q('#arDel').onclick=()=>{if(!selKey||LOCK.includes(selKey))return;const r=rowRef(selRow),i=r.indexOf(selKey);if(i<0)return;r.splice(i,1);delete ct.kwid[selKey];delete ct.ksp[selKey];delete ct.vr[selKey];selKey=r[Math.min(i,r.length-1)]||null;arUI();upd()};
   q('#arAdd').onclick=()=>{const t=q('#arNew').value.trim();if(!t||!editable())return;const r=rowRef(selRow);
     if(r.length>=(selRow===4?11:13)){toast('الصف ممتلئ');return}
     const id='x:'+t;if(r.includes(id)){toast('الزر موجود');return}
     const i=selRow===4?Math.max(0,r.indexOf('space')):r.includes(selKey)?r.indexOf(selKey)+1:(r.includes('bksp')?r.indexOf('bksp'):r.length);
     r.splice(i,0,id);selKey=id;q('#arNew').value='';arUI();upd()};
-  q('#arResetRow').onclick=()=>{if(!editable())return;const l=ensureLay();if(selRow===4)l.bot=[...BOT];else l[arLang][selRow-1]=[...ROWS_L[arLang][selRow-1]];selKey=null;arUI();upd()};
-  q('#arResetAll').onclick=()=>{ct.lay=null;ct.kwid={};ct.vr={};ct.rh=[100,100,100,100,100];selKey=null;arUI();dmUI();upd()};
+  q('#arResetRow').onclick=()=>{if(!editable())return;const l=ensureLay();rowKeys(selRow).forEach(id=>{delete ct.kwid[id];delete ct.ksp[id]});if(selRow===4)l.bot=[...BOT];else l[arLang][selRow-1]=[...ROWS_L[arLang][selRow-1]];selKey=null;arUI();upd()};
+  q('#arResetAll').onclick=()=>{ct.lay=null;ct.kwid={};ct.ksp={};ct.gx=5;ct.gy=9;ct.vr={};ct.rh=[100,100,100,100,100];selKey=null;arUI();dmUI();upd()};
   qa('#arLang button').forEach(b=>b.onclick=()=>{arLang=b.dataset.l;qa('#arLang button').forEach(x=>x.classList.toggle('on',x===b));selKey=null;arUI();draw()});
 
   /* ===== الأبعاد: ارتفاع كل صف ===== */
@@ -1072,10 +1110,13 @@ bind(B){
     qa('#ftList .ftopt').forEach(b=>b.onclick=()=>{ct.ft=b.dataset.f;ftUI();upd()})};
 
   /* ===== الخلفية والصورة ===== */
-  const bgUI=()=>{const has=!!ct.bi;q('#bgDel').hidden=!has;q('#bgCol').hidden=!has;q('#bgPick').textContent=has?'تغيير الصورة':'اختيار صورة';
+  const bgUI=()=>{const has=!!ct.bi;q('#bgDel').hidden=!has;q('#bgCol').hidden=!has;q('#bgArr').hidden=!has;q('#bgPick').textContent=has?'تغيير الصورة':'اختيار صورة';
     [['bgD','bd','%'],['bgB','bb',''],['bgK','ko','%']].forEach(([id,k,u])=>{q('#'+id).value=ct[k];q('#'+id+'v').textContent=ct[k]+u});
+    [['bgZ','bz','%'],['bgX','bx','%'],['bgY','by','%']].forEach(([id,k,u])=>{q('#'+id).value=ct[k];q('#'+id+'v').textContent=ct[k]+u});
     qa('#bgGl button').forEach(b=>b.classList.toggle('on',+b.dataset.g===(ct.gl|0)))};
   [['bgD','bd','%'],['bgB','bb',''],['bgK','ko','%']].forEach(([id,k,u])=>q('#'+id).oninput=e=>{ct[k]=+e.target.value;q('#'+id+'v').textContent=ct[k]+u;upd()});
+  [['bgZ','bz','%'],['bgX','bx','%'],['bgY','by','%']].forEach(([id,k,u])=>q('#'+id).oninput=e=>{ct[k]=+e.target.value;q('#'+id+'v').textContent=ct[k]+u;upd()});
+  q('#bgRst').onclick=()=>{ct.bz=100;ct.bx=0;ct.by=0;bgUI();upd()};
   qa('#bgGl button').forEach(b=>b.onclick=()=>{ct.gl=+b.dataset.g;bgUI();upd()});
   q('#bgPick').onclick=()=>q('#bgFile').click();
   q('#bgDel').onclick=()=>{ct.bi='';bgUI();upd()};
@@ -1084,7 +1125,7 @@ bind(B){
       const W=720,k=Math.min(1,W/im.width),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));
       c.getContext('2d').drawImage(im,0,0,c.width,c.height);
       let qv=.8,u=c.toDataURL('image/jpeg',qv);while(u.length>420000&&qv>.35){qv-=.15;u=c.toDataURL('image/jpeg',qv)}
-      ct.bi=u;bgUI();upd();toast('تمت إضافة الصورة')};im.onerror=()=>toast('تعذّر قراءة الصورة');im.src=rdr.result};
+      ct.bi=u;ct.bz=100;ct.bx=0;ct.by=0;bgUI();upd();toast('تمت إضافة الصورة')};im.onerror=()=>toast('تعذّر قراءة الصورة');im.src=rdr.result};
     rdr.readAsDataURL(f);e.target.value=''};
   q('#bgCol').onclick=()=>{const im=new Image();im.onload=()=>{
     const c=document.createElement('canvas');c.width=c.height=24;const x=c.getContext('2d');x.drawImage(im,0,0,24,24);
