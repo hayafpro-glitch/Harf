@@ -34,6 +34,7 @@ h2{font-size:13px;color:var(--muted);margin:22px 8px 8px;font-weight:500}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:4px 16px;margin-bottom:12px}
 .card.pad{padding:16px}.card.flat{padding:0;overflow:hidden}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--line);font-size:15px}
+[hidden]{display:none!important}
 .row:last-child{border-bottom:0}
 .row small{display:block;color:var(--muted);font-size:12px;margin-top:3px;line-height:1.6;font-weight:400}
 .row>div:first-child{min-width:0}
@@ -403,7 +404,7 @@ const THEMES=[
  {id:'aurora',name:'أورورا',tags:'تركوازي متحرك',sec:'more',kb:'linear-gradient(125deg,#0b1d3a,#2a0f4d,#07403a)',key:'rgba(255,255,255,.16)',kt:'#f2f6ff',ac:'#4de1c1',at:'#02201a',star:1},
  {id:'neon',name:'نيون',tags:'وردي متحرك توهج',sec:'more',kb:'#0a0a12',key:'#15151f',kt:'#f4f4ff',ac:'#ff3df0',at:'#16001a',star:1}
 ];
-const D={lang:'ar',digits:'western',sound:true,vibrate:true,preview:true,theme:'tolqar',kh:46,dblSpace:true,numRow:true,kw:100,fs:100,al:'center',tbMode:'auto',ti:2,fx:'pop',anim:true,
+const D={lang:'ar',digits:'western',sound:true,vibrate:true,preview:true,theme:'tolqar',kh:55,gx:-1,gy:-1,rw:[100,100,100,100,100],dblSpace:true,numRow:true,kw:100,fs:100,al:'center',tbMode:'auto',ti:2,fx:'pop',anim:true,
   phrases:[],shortcuts:[],userWords:[],trChip:true,trFloat:false,trTo:'auto',trTarget:'auto',trSide:'right',trY:30,trSize:1,trHide:8,
   learn:true,incognito:false,sgWords:true,sgNext:true,sgEmoji:true,autoFix:true,autoCap:true,scOn:true,
   swipe:true,swipeTrail:true,swipeSens:1,spaceCursor:true,voiceKey:true,voiceLang:'auto',voiceSpace:true,appLang:'ar',customThemes:[],stat_words:0,stat_clips:0};
@@ -412,13 +413,14 @@ reloadD();
 function set(k,v){D[k]=v;try{A.saveSettings(JSON.stringify({[k]:v}))}catch(e){}if(k==='theme')applyTheme()}
 const SCHEMA={
  bool:['sound','vibrate','preview','dblSpace','numRow','anim','trChip','trFloat','learn','incognito','sgWords','sgNext','sgEmoji','autoFix','autoCap','scOn','swipe','swipeTrail','spaceCursor','voiceKey','voiceSpace'],
- num:{kh:[34,72],kw:[50,100],fs:[80,150],ti:[1,8],swipeSens:[.5,2],trSize:[.7,1.5],trY:[0,100],trHide:[3,20]},
+ num:{kh:[34,72],gx:[-1,16],gy:[-1,20],kw:[50,100],fs:[80,150],ti:[1,8],swipeSens:[.5,2],trSize:[.7,1.5],trY:[0,100],trHide:[3,20]},
  en:{lang:['ar','en'],digits:['western','arabic'],theme:THEMES.map(t=>t.id),al:['center','left','right'],tbMode:['auto','show','hide'],fx:['none','pop','ripple','glow'],trTo:['auto',...LANGS.map(x=>x[0])],trSide:['right','left','center'],voiceLang:VLANGS.map(x=>x[0]),trTarget:['auto','ar','en'],appLang:['ar']}
 };
 function sanitize(o){
   const r={};if(!o||typeof o!=='object')return r;
   SCHEMA.bool.forEach(k=>{if(typeof o[k]==='boolean')r[k]=o[k]});
   Object.entries(SCHEMA.num).forEach(([k,[a,b]])=>{const v=+o[k];if(typeof o[k]==='number'&&isFinite(v))r[k]=Math.min(b,Math.max(a,v))});
+  if(Array.isArray(o.rw)&&o.rw.length===5)r.rw=o.rw.map(v=>Math.min(100,Math.max(50,Math.round(+v)||100)));
   Object.entries(SCHEMA.en).forEach(([k,l])=>{if(l.includes(o[k]))r[k]=o[k]});
   if(typeof o.theme==='string'&&/^c\d{1,14}$/.test(o.theme))r.theme=o.theme;
   if(Array.isArray(o.customThemes)){const H=/^#[0-9a-f]{6}$/i,F=['kb','key','key2','act','kt','ac','at','bg','panel','line','muted'];
@@ -467,6 +469,7 @@ const IC={
  down:'<path d="M12 4v12m0 0-4-4m4 4 4-4M4 19h16"/>',
  heart:'<path d="M12 20s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.5-9 9-9 9z"/>',
  chev:'<path d="m6 9 6 6 6-6"/>',
+ sliders:'<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
  tr:'<path d="M4 5h8M8 3v2M5.5 5c.6 3 2.6 5.3 5.5 6.8M10.5 5c-.8 3.2-3 5.4-6.5 7"/><path d="m12.5 20 4.2-10 4.3 10M14 16.5h5.4"/>',
  copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>'
 };
@@ -607,7 +610,7 @@ function renderThemes(){
     set('theme',b.dataset.t);toast('تم تطبيق الثيم على الكيبورد');renderThemes();renderCustomIfOpen()});
   const nt=$('#newTheme');if(nt)nt.onclick=()=>{ct=freshCt();pk='kb';PAGES.newtheme.title='ثيم جديد';openPage('newtheme')};
 }
-function renderCustomIfOpen(){if($('#chTheme'))renderCustom()}
+function renderCustomIfOpen(){if($('#lookHero'))renderCustom()}
 $('#tq').oninput=e=>{thQ=e.target.value;renderThemes()};
 document.querySelectorAll('#thTabs button').forEach(b=>b.onclick=()=>{thTab=b.dataset.f;document.querySelectorAll('#thTabs button').forEach(x=>x.classList.toggle('on',x===b));renderThemes()});
 
@@ -639,13 +642,7 @@ const SIM_LANGS=[['ar','العربية','مرحباً! هل يمكنك إعطا�
 function renderCustom(){
   $('#customBody').innerHTML=
   `<h2>المظهر</h2>
-   <div class="card"><div class="row"><div>الثيم الحالي<small>${esc((findTheme(D.theme)||THEMES[0]).name)}</small></div><button class="btn sm ghost" id="chTheme">تغيير الثيم</button></div>
-   ${range('kh','ارتفاع المفاتيح',34,72,'')}
-   ${range('kw','عرض الكيبورد',50,100,'%')}
-   ${range('fs','حجم الخط',80,150,'%')}
-   ${select('al','موضع الكيبورد',[['center','وسط'],['left','يسار'],['right','يمين']])}
-   ${select('fx','حركة الضغط',[['none','بدون'],['pop','تصغير'],['ripple','موجة'],['glow','توهّج']])}
-   ${toggle('anim','تحريك المظاهر الحيّة','أورورا ونيون')}</div>
+   <button class="hero2" id="lookHero">${ICO('sliders')}<span class="t"><b>تخصيص الكيبورد</b><small>معاينة حيّة للكيبورد: الارتفاع، العرض، المسافات، عرض كل صف، حجم الخط. الثيم الحالي: ${esc((findTheme(D.theme)||THEMES[0]).name)}.</small></span><svg class="ch" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
    <h2>اللغات والكتابة</h2>
    <div class="card">
    ${toggle('numRow','صف الأرقام فوق الحروف')}
@@ -661,7 +658,7 @@ function renderCustom(){
    <div class="card">${toggle('sound','صوت النقر')}${toggle('vibrate','الاهتزاز')}</div>`;
   const B=$('#customBody');bindGeneric(B);
   $('#trHero').onclick=()=>openPage('copytr');
-  $('#chTheme').onclick=()=>{go('home');setTimeout(()=>{const g=$('#thGrid');if(g)g.scrollIntoView({behavior:'smooth',block:'start'})},60)};
+  $('#lookHero').onclick=()=>openPage('look');
   let pt;$('#ph').oninput=e=>{clearTimeout(pt);const v=e.target.value;pt=setTimeout(()=>set('phrases',v.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,40)),400)};
 }
 
@@ -691,7 +688,7 @@ function openPage(id){
   $('#sub').classList.add('show');$('#subBody').scrollTop=0;
   const B=$('#subBody');bindGeneric(B);accordion(B);P.bind&&P.bind(B);
 }
-function closePage(){if(!subOpen)return false;const was=subOpen;subOpen=null;if(was==='copytr'&&$('#trHero'))renderCustom();$('#sub').classList.remove('show');$('#subBody').classList.remove('nt');return true}
+function closePage(){if(!subOpen)return false;const was=subOpen;subOpen=null;if((was==='copytr'||was==='look')&&$('#trHero'))renderCustom();$('#sub').classList.remove('show');$('#subBody').classList.remove('nt');return true}
 $('#subBack').onclick=closePage;
 const rerender=()=>{const y=$('#subBody').scrollTop;const id=subOpen;if(!id)return;const B=$('#subBody');B.innerHTML='<div>'+PAGES[id].render()+'</div>';bindGeneric(B);accordion(B);PAGES[id].bind&&PAGES[id].bind(B);B.scrollTop=y};
 
@@ -1076,6 +1073,62 @@ function fromTheme(t){
   return o}
 function editTheme(id){const t=(D.customThemes||[]).find(x=>x.id===id);if(!t)return;ct=fromTheme(t);pk='kb';PAGES.newtheme.title='تعديل الثيم';openPage('newtheme')}
 ct=freshCt();
+PAGES.look={title:'تخصيص الكيبورد',
+render(){
+  const th=findTheme(D.theme)||THEMES[0],isC=/^c\d+$/.test(D.theme)&&(D.customThemes||[]).some(t=>t.id===D.theme);
+  return `<div class="pvw"><div class="ntbar"><button class="btn sm ghost" id="lkLang" style="height:38px">العربية</button><span style="flex:1"></span><span class="hint2" style="margin:0">معاينة مباشرة: غيّر وشوف النتيجة</span></div><iframe id="lkFrame" class="ntf" src="keyboard.html?preview=1" scrolling="no" title="معاينة"></iframe></div>
+  <h2>الحجم</h2>
+  <div class="card">${range('kh','ارتفاع المفاتيح',34,72,'')}${range('kw','عرض الكيبورد',50,100,'%')}${range('fs','حجم الخط',80,150,'%')}${select('al','موضع الكيبورد',[['center','وسط'],['left','يسار'],['right','يمين']])}</div>
+  <h2>المسافات</h2>
+  <div class="card">
+    <div class="row"><div>المسافة بين الأزرار<small>٠ = ملتصقة، ٥ = الأساسي</small></div><span style="display:flex;align-items:center;gap:8px"><input type="range" id="lkGx" min="0" max="16" step="1"><span class="val" id="lkGxv" style="min-width:34px"></span></span></div>
+    <div class="row"><div>المسافة بين الصفوف<small>٩ = الأساسي</small></div><span style="display:flex;align-items:center;gap:8px"><input type="range" id="lkGy" min="0" max="20" step="1"><span class="val" id="lkGyv" style="min-width:34px"></span></span></div>
+  </div>
+  <h2>عرض كل صف</h2>
+  <div class="hint2" style="margin:0 2px 8px">صغّر أي صف ليصير أضيق ويتوسّط، والنتيجة تظهر فوراً في المعاينة. ١٠٠٪ = عرض كامل.</div>
+  <div class="card" id="lkRows"></div>
+  <h2>الشكل</h2>
+  <div class="card"><div class="row"><div>الثيم الحالي<small>${esc(th.name)}</small></div><button class="btn sm ghost" id="lkTheme">تغيير الثيم</button></div>
+  ${select('fx','حركة الضغط',[['none','بدون'],['pop','تصغير'],['ripple','موجة'],['glow','توهّج']])}
+  ${toggle('anim','تحريك المظاهر الحيّة','أورورا ونيون')}</div>
+  <div class="card pad" style="margin-top:10px"><div class="hint2" style="margin:0 0 8px">ألوان الكيبورد وترتيب أزراره وعرض كل زر تُعدَّل من محرّر الثيم.</div>
+    <div style="display:flex;gap:8px"><button class="btn sm ghost" id="lkEdit" style="flex:1">${isC?'تعديل ثيمي الحالي':'ثيم جديد بألوانك'}</button><button class="btn sm ghost" id="lkReset" style="flex:1">↺ إرجاع الأساسي</button></div></div>
+  <div style="height:16px"></div>`},
+bind(B){
+  B.classList.add('nt');
+  const q=s=>B.querySelector(s),qa=s=>B.querySelectorAll(s);
+  const frame=q('#lkFrame');let ready=false,lang='ar';
+  const curTh=()=>(D.customThemes||[]).find(t=>t.id===D.theme)||null;
+  const draw=()=>{if(!ready||!frame.contentWindow)return;
+    frame.contentWindow.postMessage({harf:'cfg',theme:curTh(),tid:D.theme,cts:D.customThemes||[],sel:'',
+      s:{kh:D.kh,kw:D.kw,fs:D.fs,al:D.al,numRow:D.numRow,digits:D.digits,fx:D.fx,anim:D.anim,lang,voiceKey:D.voiceKey,gx:D.gx,gy:D.gy,rw:D.rw}},'*')};
+  const onMsg=e=>{
+    if(!document.body.contains(frame)){window.removeEventListener('message',onMsg);return}
+    if(e.source!==frame.contentWindow)return;const d=e.data||{};
+    if(d.harf==='ready'){ready=true;draw()}
+    else if(d.harf==='h'&&d.h>0){frame.style.height=d.h+'px'}};
+  window.addEventListener('message',onMsg);frame.addEventListener('load',()=>{ready=true;draw()});
+  q('#lkLang').onclick=e=>{lang=lang==='ar'?'en':'ar';e.currentTarget.textContent=lang==='ar'?'العربية':'English';draw()};
+  /* الإعدادات العامة: أي تغيير يحدّث المعاينة */
+  qa('input[type=range][data-k]').forEach(i=>i.addEventListener('input',()=>setTimeout(draw,0)));
+  qa('select[data-sel]').forEach(i=>i.addEventListener('change',()=>setTimeout(draw,0)));
+  qa('input[type=checkbox][data-k]').forEach(i=>i.addEventListener('change',()=>setTimeout(draw,0)));
+  /* المسافات: إن لم تُضبط تُقرأ من الثيم الحالي */
+  const effG=k=>{if(D[k]>=0)return D[k];const t=curTh();return t&&t.lo!==0&&t[k]!=null?t[k]:(k==='gx'?5:9)};
+  [['gx','#lkGx','#lkGxv'],['gy','#lkGy','#lkGyv']].forEach(([k,a,b])=>{const r=q(a),v=q(b);r.value=effG(k);v.textContent=r.value;
+    r.oninput=()=>{v.textContent=r.value;set(k,+r.value);draw()}});
+  /* عرض كل صف */
+  const RNL=['الأرقام','الصف ١','الصف ٢','الصف ٣','السفلي'];
+  const rwv=()=>Array.isArray(D.rw)&&D.rw.length===5?D.rw.slice():[100,100,100,100,100];
+  const a0=rwv();
+  q('#lkRows').innerHTML=RNL.map((n,i)=>`<div class="row"><span>${n}</span><span style="display:flex;align-items:center;gap:8px"><input type="range" data-rw="${i}" min="50" max="100" step="1" value="${a0[i]}"><span class="val" style="min-width:42px">${a0[i]}%</span></span></div>`).join('');
+  qa('#lkRows input').forEach(r=>r.oninput=()=>{const a=rwv();a[+r.dataset.rw]=+r.value;r.parentNode.querySelector('.val').textContent=r.value+'%';set('rw',a);draw()});
+  /* أزرار */
+  q('#lkTheme').onclick=()=>{closePage();go('home');setTimeout(()=>{const g=$('#thGrid');if(g)g.scrollIntoView({behavior:'smooth',block:'start'})},60)};
+  q('#lkEdit').onclick=()=>{if(/^c\d+$/.test(D.theme)&&(D.customThemes||[]).some(t=>t.id===D.theme))editTheme(D.theme);else{ct=freshCt();pk='kb';PAGES.newtheme.title='ثيم جديد';openPage('newtheme')}};
+  arm(q('#lkReset'),'اضغط مرة ثانية للتأكيد',()=>{
+    set('kh',55);set('kw',100);set('fs',100);set('al','center');set('gx',-1);set('gy',-1);set('rw',[100,100,100,100,100]);rerender()});
+}};
 PAGES.newtheme={title:'ثيم جديد',
 render(){
   const bases=THEMES.filter(t=>isHex(t.kb)&&isHex(t.key));
@@ -1175,7 +1228,7 @@ bind(B){
   const night=()=>cm==='n'&&ct.dual&&ct.nt;
   const draw=()=>{if(!ready||!frame.contentWindow)return;
     frame.contentWindow.postMessage({harf:'cfg',theme:{...fillTheme(ct),id:'c0'},sel:selKey||'',
-      s:{kh:D.kh,kw:D.kw,fs:D.fs,al:D.al,numRow:D.numRow,digits:D.digits,fx:D.fx,anim:D.anim,lang:arLang,voiceKey:D.voiceKey,forceNight:ct.dual&&ct.nt?!!night():null}},'*')};
+      s:{kh:D.kh,kw:D.kw,fs:D.fs,al:D.al,numRow:D.numRow,digits:D.digits,fx:D.fx,anim:D.anim,lang:arLang,voiceKey:D.voiceKey,gx:D.gx,gy:D.gy,rw:D.rw,forceNight:ct.dual&&ct.nt?!!night():null}},'*')};
   const onMsg=e=>{
     if(!document.body.contains(frame)){window.removeEventListener('message',onMsg);return}
     if(e.source!==frame.contentWindow)return;const d=e.data||{};
@@ -1280,8 +1333,8 @@ bind(B){
   q('#arW').oninput=e=>{const ids=scopeIds();if(!ids.length)return;const v=+e.target.value;ids.forEach(id=>{if(v===80)delete ct.kwid[id];else ct.kwid[id]=v});q('#arWv').textContent=v;upd()};
   q('#arSp').oninput=e=>{const ids=scopeIds();if(!ids.length)return;const v=+e.target.value;ids.forEach(id=>{if(v<=0)delete ct.ksp[id];else ct.ksp[id]=v});q('#arSpv').textContent=v;upd()};
   q('#arSp').onchange=()=>arUI();
-  q('#arGx').oninput=e=>{ct.gx=+e.target.value;q('#arGxv').textContent=ct.gx;upd()};
-  q('#arGy').oninput=e=>{ct.gy=+e.target.value;q('#arGyv').textContent=ct.gy;upd()};
+  q('#arGx').oninput=e=>{if(D.gx>=0)set('gx',-1);ct.gx=+e.target.value;q('#arGxv').textContent=ct.gx;upd()};
+  q('#arGy').oninput=e=>{if(D.gy>=0)set('gy',-1);ct.gy=+e.target.value;q('#arGyv').textContent=ct.gy;upd()};
   qa('#arScope button').forEach(b=>b.onclick=()=>{arScope=b.dataset.s;arUI()});
   q('#arW').onchange=()=>arUI();
   q('#arVr').oninput=e=>{if(!selKey)return;const v=e.target.value.trim();if(v)ct.vr[selKey]=v;else delete ct.vr[selKey];upd()};

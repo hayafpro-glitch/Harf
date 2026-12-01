@@ -364,7 +364,7 @@ function makeMock(){
 }
 
 /* ---------- state ---------- */
-const S={lang:'ar',mode:'letters',shift:0,digits:'western',sound:true,vibrate:true,preview:true,theme:'tolqar',kh:46,dblSpace:true,numRow:true,kw:100,fs:100,al:'center',tbMode:'auto',ti:2,fx:'pop',anim:true,trChip:true,trTo:'auto',phrases:[],shortcuts:[],userWords:[],trTarget:'auto',kind:'text',enter:'enter'};
+const S={lang:'ar',mode:'letters',shift:0,digits:'western',sound:true,vibrate:true,preview:true,theme:'tolqar',kh:55,dblSpace:true,numRow:true,kw:100,fs:100,al:'center',tbMode:'auto',ti:2,fx:'pop',anim:true,trChip:true,trTo:'auto',phrases:[],shortcuts:[],userWords:[],trTarget:'auto',kind:'text',enter:'enter'};
 const store={get:(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set:(k,v)=>{if(PREVIEW)return;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 function loadPrefs(){try{Object.assign(S,JSON.parse(A.loadSettings()||'{}'))}catch(e){}}
 loadPrefs();
@@ -569,7 +569,8 @@ function applyW(el,sp){
   const g=CUR&&CUR.lo!==0&&CUR.ksp;if(g){const v=+g[keyId(sp)];if(v>0)el.style.marginInline=v+'px'}
   if(PREVIEW&&PV_SEL&&keyId(sp)===PV_SEL)el.classList.add('pvsel');
 }
-function rowH(el,i){const a=CUR&&CUR.lo!==0&&CUR.rh,m=a&&+a[i]>0?a[i]/100:1;if(m!==1)el.style.setProperty('--kh',(S.kh*m).toFixed(1)+'px')}
+function rowH(el,i){const a=CUR&&CUR.lo!==0&&CUR.rh,m=a&&+a[i]>0?a[i]/100:1;if(m!==1)el.style.setProperty('--kh',(S.kh*m).toFixed(1)+'px');
+  const w=Array.isArray(S.rw)?+S.rw[i]:0;if(w>=50&&w<100){el.style.width=w+'%';el.style.marginInline='auto'}}
 const FONTS={ios:"-apple-system,'SF Pro Text','Helvetica Neue',Arial,'Noto Sans Arabic',sans-serif",sys:"system-ui,'Noto Sans Arabic',Roboto,sans-serif",naskh:"'Noto Naskh Arabic','Amiri','Traditional Arabic',serif",mono:"ui-monospace,Menlo,Consolas,'Noto Sans Arabic',monospace"};
 const TOK={'{time}':'🕒','{date}':'📅','{hijri}':'☪'};
 function resolveTok(t){
@@ -693,6 +694,7 @@ function render(){
     if(ct.lo!==0){sp('--gx',(ct.gx==null?5:ct.gx)+'px');sp('--gy',(ct.gy==null?9:ct.gy)+'px')}else{root.style.removeProperty('--gx');root.style.removeProperty('--gy')}}
   else{Object.values(CP).concat(['--text'],XP).forEach(p=>root.style.removeProperty(p));root.dataset.theme=S.theme}
   root.style.setProperty('--kh',S.kh+'px');
+  if(S.gx>=0)root.style.setProperty('--gx',S.gx+'px');if(S.gy>=0)root.style.setProperty('--gy',S.gy+'px');
   kbdEl.classList.toggle('bgimg',!!(ct&&ct.bi&&/^data:image\//.test(ct.bi)));
   keysEl.innerHTML='';
   const dir=S.lang==='ar'?'rtl':'ltr';
@@ -1199,8 +1201,10 @@ if(!window.Android&&!PREVIEW){const t=$('#devta');['input','click','keyup'].forE
 /* ---------- init ---------- */
 try{start(JSON.parse(A.editorInfo()))}catch(e){start({})}
 if(PREVIEW){
-  window.addEventListener('message',e=>{const d=e.data;if(!d||d.harf!=='cfg'||!d.theme)return;
-    Object.assign(S,d.s||{});S.customThemes=[d.theme];S.theme=d.theme.id;PV_SEL=d.sel||'';
+  window.addEventListener('message',e=>{const d=e.data;if(!d||d.harf!=='cfg')return;
+    Object.assign(S,d.s||{});
+    if(d.theme){S.customThemes=[d.theme];S.theme=d.theme.id}else{S.customThemes=d.cts||[];S.theme=d.tid||'tolqar'}
+    PV_SEL=d.sel||'';
     S.mode='letters';S.shift=0;S.kind='text';render()});
   try{parent.postMessage({harf:'ready'},'*')}catch(e){}
 }
