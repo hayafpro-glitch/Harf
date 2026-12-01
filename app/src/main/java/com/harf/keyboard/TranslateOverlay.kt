@@ -161,11 +161,18 @@ class TranslateOverlay(base: Context, private val insertText: (String) -> Boolea
 
     // ------------------------------------------------------------ الزر العائم
 
+    private var hideMs = 8000L
+
     private fun scheduleHide() {
         hideRun?.let { main.removeCallbacks(it) }
         val run = Runnable { hideBubble() }
         hideRun = run
-        main.postDelayed(run, 8000)
+        main.postDelayed(run, hideMs)
+    }
+
+    /** يحفظ مكان الزر الجديد (الجانب والارتفاع) ليراه التطبيق وتُفتح به المرة القادمة. */
+    private fun saveSpot(side: String, yPct: Int) {
+        try { Prefs.merge(ctx, JSONObject().put("trSide", side).put("trY", yPct).toString()) } catch (e: Exception) { }
     }
 
     fun showBubble(clip: String) {
@@ -173,21 +180,34 @@ class TranslateOverlay(base: Context, private val insertText: (String) -> Boolea
         hideBubble()
         val p = pal()
         val dm = ctx.resources.displayMetrics
-        val r = dp(28).toFloat()
-        val corners = floatArrayOf(r, r, 0f, 0f, 0f, 0f, r, r)
+        val sw = dm.widthPixels
+        val sh = dm.heightPixels
 
+        // إعدادات المستخدم: الحجم والجانب والارتفاع ومدة البقاء
+        val st = try { JSONObject(Prefs.load(ctx)) } catch (e: Exception) { JSONObject() }
+        val scale = st.optDouble("trSize", 1.0).toFloat().coerceIn(0.7f, 1.5f)
+        var side = st.optString("trSide", "right").let { if (it == "left" || it == "center") it else "right" }
+        val yPct = st.optDouble("trY", 30.0).toFloat().coerceIn(0f, 100f)
+        hideMs = (st.optDouble("trHide", 8.0).coerceIn(3.0, 20.0) * 1000).toLong()
+        fun sd(v: Int): Int = (dp(v) * scale + 0.5f).toInt()
+
+        fun corners(s: String): FloatArray {
+            val r = sd(28).toFloat()
+            return when (s) {
+                "left" -> floatArrayOf(0f, 0f, r, r, r, r, 0f, 0f)
+                "center" -> floatArrayOf(r, r, r, r, r, r, r, r)
+                else -> floatArrayOf(r, r, 0f, 0f, 0f, 0f, r, r)
+            }
+        }
+
+        val pad = sd(14)
         val frame = FrameLayout(ctx)
-        frame.setPadding(dp(16), dp(12), 0, dp(12))
+        frame.setPadding(pad, sd(12), pad, sd(12))
         frame.clipChildren = false
         frame.clipToPadding = false
 
         // هالة تنبض خلف الزر
-        val halo = View(ctx).apply {
-            background = GradientDrawable().apply {
-                setColor(withAlpha(p.accent, 150))
-                cornerRadii = corners
-            }
-        }
+        val halo = View(ctx)
         frame.addView(halo, FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
 
@@ -195,63 +215,98 @@ class TranslateOverlay(base: Context, private val insertText: (String) -> Boolea
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
-            setPadding(dp(16), dp(11), dp(18), dp(11))
-            background = GradientDrawable(
-                GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(p.accent2, p.accent)
-            ).apply {
-                cornerRadii = corners
-                setStroke(dp(1), withAlpha(Color.WHITE, 90))
-            }
+            setPadding(sd(16), sd(11), sd(18), sd(11))
             elevation = dp(8).toFloat()
         }
+        fun applyShape() {
+            val c = corners(side)
+            halo.background = GradientDrawable().apply {
+                setColor(withAlpha(p.accent, 150))
+                cornerRadii = c
+            }
+            row.background = GradientDrawable(
+                GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(p.accent2, p.accent)
+            ).apply {
+                cornerRadii = c
+                setStroke(dp(1), withAlpha(Color.WHITE, 90))
+            }
+        }
+        applyShape()
+
         val icon = ImageView(ctx).apply {
             setImageResource(R.drawable.ic_translate)
             setColorFilter(p.onAcc)
         }
-        row.addView(icon, LinearLayout.LayoutParams(dp(26), dp(26)))
+        row.addView(icon, LinearLayout.LayoutParams(sd(26), sd(26)))
         val label = TextView(ctx).apply {
             this.text = "ترجمه"
             setTextColor(p.onAcc)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f * scale)
             typeface = Typeface.DEFAULT_BOLD
         }
         val llp = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
         )
-        llp.marginStart = dp(8)
+        llp.marginStart = sd(8)
         row.addView(label, llp)
         frame.addView(row, FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT))
+
+        frame.measure(
+            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+        )
+        val fw = frame.measuredWidth
+        val fh = frame.measuredHeight
+        fun xFor(s: String): Int = when (s) {
+            "left" -> -pad
+            "center" -> (sw - fw) / 2
+            else -> sw - fw + pad
+        }
 
         val lp = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.WRAP_CONTENT,
             overlayType(),
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
+                WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
             PixelFormat.TRANSLUCENT
         )
-        lp.gravity = Gravity.TOP or Gravity.RIGHT
-        lp.x = 0
-        lp.y = (dm.heightPixels * 0.30f).toInt()
+        lp.gravity = Gravity.TOP or Gravity.LEFT
+        lp.x = xFor(side)
+        lp.y = ((sh - fh) * yPct / 100f).toInt().coerceAtLeast(0)
 
-        // لمس تفاعلي: اضغط لفتح الترجمة، أو اسحب لأعلى/أسفل لتغيير مكان الزر
+        // لمس تفاعلي: اضغط لفتح الترجمة، أو اسحب الزر إلى أي مكان؛ يلتصق بأقرب جانب ويحفظ مكانه
+        var downX = 0f
         var downY = 0f
+        var startX = 0
         var startY = 0
         var moved = false
         frame.setOnTouchListener { v, e ->
             when (e.action) {
                 MotionEvent.ACTION_DOWN -> {
+                    downX = e.rawX
                     downY = e.rawY
+                    startX = lp.x
                     startY = lp.y
                     moved = false
                     hideRun?.let { main.removeCallbacks(it) }
                     v.animate().scaleX(0.93f).scaleY(0.93f).setDuration(80).start()
                 }
                 MotionEvent.ACTION_MOVE -> {
+                    val dx = (e.rawX - downX).toInt()
                     val dy = (e.rawY - downY).toInt()
-                    if (abs(dy) > dp(6)) moved = true
+                    if (abs(dx) > dp(6) || abs(dy) > dp(6)) moved = true
                     if (moved) {
-                        lp.y = (startY + dy).coerceIn(0, dm.heightPixels - dp(90))
+                        lp.x = (startX + dx).coerceIn(-pad, sw - fw + pad)
+                        lp.y = (startY + dy).coerceIn(0, (sh - fh).coerceAtLeast(0))
+                        val c = (lp.x + fw / 2f) / sw
+                        val ns = if (c > 0.66f) "right" else if (c < 0.34f) "left" else "center"
+                        if (ns != side) {
+                            side = ns
+                            applyShape()
+                        }
                         try { wm.updateViewLayout(frame, lp) } catch (ex: Exception) { }
                     }
                 }
@@ -262,6 +317,19 @@ class TranslateOverlay(base: Context, private val insertText: (String) -> Boolea
                         hideBubble()
                         openCard(clip)
                     } else {
+                        // التصاق ناعم بالجانب الأقرب ثم حفظ المكان
+                        val from = lp.x
+                        val to = xFor(side)
+                        ValueAnimator.ofInt(from, to).apply {
+                            duration = 200
+                            addUpdateListener { a ->
+                                lp.x = a.animatedValue as Int
+                                try { wm.updateViewLayout(frame, lp) } catch (ex: Exception) { }
+                            }
+                            start()
+                        }
+                        val room = (sh - fh).coerceAtLeast(1)
+                        saveSpot(side, (lp.y * 100f / room).toInt().coerceIn(0, 100))
                         scheduleHide()
                     }
                 }
@@ -280,10 +348,18 @@ class TranslateOverlay(base: Context, private val insertText: (String) -> Boolea
             return
         }
 
-        // دخول من حافة الشاشة بارتداد خفيف
-        frame.translationX = dp(170).toFloat()
-        frame.animate().translationX(0f).setDuration(420)
-            .setInterpolator(OvershootInterpolator(1.15f)).start()
+        // دخول ناعم: من الحافة بارتداد، أو تكبير من الوسط
+        if (side == "center") {
+            frame.alpha = 0f
+            frame.scaleX = 0.6f
+            frame.scaleY = 0.6f
+            frame.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(340)
+                .setInterpolator(OvershootInterpolator(1.4f)).start()
+        } else {
+            frame.translationX = (if (side == "left") -dp(170) else dp(170)).toFloat()
+            frame.animate().translationX(0f).setDuration(420)
+                .setInterpolator(OvershootInterpolator(1.15f)).start()
+        }
 
         // وميض ونبض مستمر: هالة تتوسع وتخفت، والزر يتنفس، والأيقونة تهتز بلطف
         bubbleAnim = ValueAnimator.ofFloat(0f, 1f).apply {
@@ -295,9 +371,9 @@ class TranslateOverlay(base: Context, private val insertText: (String) -> Boolea
                 halo.scaleX = 1f + 0.16f * t
                 halo.scaleY = 1f + 0.34f * t
                 halo.alpha = 0.85f * (1f - t)
-                val s = 1f + 0.035f * sin(t * 2.0 * Math.PI).toFloat()
-                row.scaleX = s
-                row.scaleY = s
+                val sc = 1f + 0.035f * sin(t * 2.0 * Math.PI).toFloat()
+                row.scaleX = sc
+                row.scaleY = sc
                 icon.rotation = 9f * sin(t * 2.0 * Math.PI).toFloat()
             }
             start()

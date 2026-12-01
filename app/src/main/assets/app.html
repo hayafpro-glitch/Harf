@@ -212,6 +212,34 @@ input[type=range].hue::-webkit-slider-thumb{-webkit-appearance:none;width:26px;h
 .tl .it{position:relative;padding:4px 0 12px}
 .tl .it::before{content:'';position:absolute;inset-inline-start:-18px;top:11px;width:10px;height:10px;border-radius:50%;background:var(--accent)}
 .tl .it b{font-size:14.5px}.tl .it small{display:block;color:var(--muted);font-size:13px;line-height:1.9;margin-top:2px}
+
+/* ---------- انسخ وترجم ---------- */
+@keyframes trring{0%{transform:scale(.9);opacity:.9}100%{transform:scale(1.9);opacity:0}}
+@keyframes trbr{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+.hero2{display:flex;align-items:center;gap:14px;width:100%;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 22%,var(--panel)),var(--panel) 70%);border-radius:22px;padding:16px;margin-bottom:12px;color:var(--text);font:inherit;text-align:start}
+.hero2:active{filter:brightness(1.1)}
+.hero2 .ico{width:52px;height:52px;border-radius:17px;background:var(--accent);color:var(--accentText)}
+.hero2 .ico svg{width:28px;height:28px}
+.hero2 .t{flex:1;min-width:0}.hero2 .t b{display:block;font-size:18px}.hero2 .t small{display:block;color:var(--muted);font-size:12.5px;margin-top:3px;line-height:1.7}
+.hero2 .ch{width:20px;height:20px;stroke:var(--muted);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.trstep{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:14px;margin-bottom:12px}
+.trstep .sh{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.trstep .n{width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--accentText);display:grid;place-items:center;font-weight:800;font-size:14px;flex-shrink:0}
+.trstep .sh b{font-size:15.5px}
+.trstep p{margin:0 0 10px;color:var(--muted);font-size:13px;line-height:1.8}
+.trstep svg{width:100%;height:auto;display:block;border-radius:14px;background:var(--bg);font-family:inherit}
+.pr{transform-box:fill-box;transform-origin:center;animation:trring 1.8s ease-out infinite}
+.trph{position:relative;height:310px;border-radius:24px;border:1px solid var(--line);background:var(--bg);overflow:hidden;touch-action:none;margin:4px 0 10px;user-select:none;-webkit-user-select:none}
+.trph .ln{position:absolute;height:9px;border-radius:5px;background:var(--key2)}
+.trph .bb{position:absolute;border-radius:16px;background:var(--key);height:46px}
+.trph .gh{position:absolute;inset:auto 0 0 0;height:34px;border-top:1px solid var(--line);background:var(--panel);opacity:.8}
+.trb{position:absolute;display:flex;align-items:center;gap:7px;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 78%,#fff),var(--accent));color:var(--accentText);font-weight:800;padding:.6em .9em;cursor:grab;touch-action:none;white-space:nowrap;transition:left .25s,top .25s,border-radius .25s;animation:trbr 1.6s ease-in-out infinite;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.trb.dragging{transition:none;animation:none;cursor:grabbing;filter:brightness(1.1)}
+.trb svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.trph .hint{position:absolute;top:8px;inset-inline:0;text-align:center;font-size:11.5px;color:var(--muted)}
+.sample{background:var(--key2);border-radius:14px;padding:12px;font-size:15px;line-height:1.8;direction:ltr;text-align:left;margin:10px 0}
+.stbadge{display:inline-block;font-size:11.5px;padding:2px 9px;border-radius:20px;font-weight:700;background:color-mix(in srgb,var(--accent) 20%,transparent);color:var(--accent)}
+.stbadge.off{background:var(--key2);color:var(--muted)}
 .demo{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:10px;margin:12px 0}
 .demo svg{width:100%;height:auto;display:block}
 .trail{stroke-dasharray:420;stroke-dashoffset:420;animation:draw 2.6s ease-in-out infinite}
@@ -331,7 +359,7 @@ const THEMES=[
  {id:'neon',name:'نيون',tags:'وردي متحرك توهج',sec:'more',kb:'#0a0a12',key:'#15151f',kt:'#f4f4ff',ac:'#ff3df0',at:'#16001a',star:1}
 ];
 const D={lang:'ar',digits:'western',sound:true,vibrate:true,preview:true,theme:'tolqar',kh:46,dblSpace:true,numRow:true,kw:100,fs:100,al:'center',tbMode:'auto',ti:2,fx:'pop',anim:true,
-  phrases:[],shortcuts:[],userWords:[],trChip:true,trFloat:false,trTo:'auto',trTarget:'auto',
+  phrases:[],shortcuts:[],userWords:[],trChip:true,trFloat:false,trTo:'auto',trTarget:'auto',trSide:'right',trY:30,trSize:1,trHide:8,
   learn:true,incognito:false,sgWords:true,sgNext:true,sgEmoji:true,autoFix:true,autoCap:true,scOn:true,
   swipe:true,swipeTrail:true,swipeSens:1,spaceCursor:true,voiceKey:true,voiceLang:'auto',voiceSpace:true,appLang:'ar',customThemes:[],stat_words:0,stat_clips:0};
 function reloadD(){try{Object.assign(D,JSON.parse(A.loadSettings()||'{}'))}catch(e){}}
@@ -339,8 +367,8 @@ reloadD();
 function set(k,v){D[k]=v;try{A.saveSettings(JSON.stringify({[k]:v}))}catch(e){}if(k==='theme')applyTheme()}
 const SCHEMA={
  bool:['sound','vibrate','preview','dblSpace','numRow','anim','trChip','trFloat','learn','incognito','sgWords','sgNext','sgEmoji','autoFix','autoCap','scOn','swipe','swipeTrail','spaceCursor','voiceKey','voiceSpace'],
- num:{kh:[34,72],kw:[50,100],fs:[80,150],ti:[1,8],swipeSens:[.5,2]},
- en:{lang:['ar','en'],digits:['western','arabic'],theme:THEMES.map(t=>t.id),al:['center','left','right'],tbMode:['auto','show','hide'],fx:['none','pop','ripple','glow'],trTo:['auto',...LANGS.map(x=>x[0])],voiceLang:VLANGS.map(x=>x[0]),trTarget:['auto','ar','en'],appLang:['ar']}
+ num:{kh:[34,72],kw:[50,100],fs:[80,150],ti:[1,8],swipeSens:[.5,2],trSize:[.7,1.5],trY:[0,100],trHide:[3,20]},
+ en:{lang:['ar','en'],digits:['western','arabic'],theme:THEMES.map(t=>t.id),al:['center','left','right'],tbMode:['auto','show','hide'],fx:['none','pop','ripple','glow'],trTo:['auto',...LANGS.map(x=>x[0])],trSide:['right','left','center'],voiceLang:VLANGS.map(x=>x[0]),trTarget:['auto','ar','en'],appLang:['ar']}
 };
 function sanitize(o){
   const r={};if(!o||typeof o!=='object')return r;
@@ -394,6 +422,7 @@ const IC={
  down:'<path d="M12 4v12m0 0-4-4m4 4 4-4M4 19h16"/>',
  heart:'<path d="M12 20s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.5-9 9-9 9z"/>',
  chev:'<path d="m6 9 6 6 6-6"/>',
+ tr:'<path d="M4 5h8M8 3v2M5.5 5c.6 3 2.6 5.3 5.5 6.8M10.5 5c-.8 3.2-3 5.4-6.5 7"/><path d="m12.5 20 4.2-10 4.3 10M14 16.5h5.4"/>',
  copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>'
 };
 const I=n=>`<svg viewBox="0 0 24 24">${IC[n]}</svg>`;
@@ -546,6 +575,16 @@ document.querySelectorAll('#thTabs button').forEach(b=>b.onclick=()=>{thTab=b.da
 /* ---------- المميزات ---------- */
 function ovOK(){try{return A.overlayGranted?!!A.overlayGranted():true}catch(e){return true}}
 function trPermUI(){const r=$('#trPerm');if(r)r.hidden=!(D.trFloat&&!ovOK())}
+function trPreview(){
+  const ph=$('#trPh'),b=$('#trB');if(!ph||!b)return;
+  const sz=+D.trSize||1,sv=b.querySelector('svg');
+  b.style.fontSize=(13*sz)+'px';sv.style.width=sv.style.height='1.35em';
+  const side=D.trSide||'right';
+  b.style.borderRadius=side==='right'?'999px 0 0 999px':side==='left'?'0 999px 999px 0':'999px';
+  const W=ph.clientWidth,H=ph.clientHeight,w=b.offsetWidth,h=b.offsetHeight;
+  b.style.left=(side==='right'?W-w:side==='left'?0:(W-w)/2)+'px';
+  b.style.top=((+D.trY>=0?+D.trY:30)/100*(H-h))+'px';
+}
 function renderCustom(){
   $('#customBody').innerHTML=
   `<h2>المظهر</h2>
@@ -564,20 +603,13 @@ function renderCustom(){
    ${select('tbMode','شريط الأدوات',[['auto','يتبدّل مع الاقتراحات'],['show','الصفان ظاهران دائماً'],['hide','الاقتراحات فقط']])}
    ${range('ti','عودة الشريط بعد التوقف',1,8,' ث')}</div>
    <h2>الترجمة</h2>
-   <div class="card">
-   ${toggle('trChip','زر «ترجمه» عند النسخ والتحديد','يظهر أربع ثوانٍ في شريط الاقتراحات')}
-   ${select('trTo','الترجمة إلى',[['auto','تلقائي (للعربية، والعربي للإنجليزية)'],...LANGS])}
-   ${toggle('trFloat','انسخ للترجمة (زر عائم)','انسخ نصاً في أي تطبيق فيظهر زر «ترجمه» على حافة الشاشة. لا يُرسل شيء قبل أن تضغطه')}
-   <div class="row" id="trPerm" hidden><div>يلزم إذن «الظهور فوق التطبيقات»<small>اضغط، فعّل الإذن لهياف، ثم ارجع</small></div><button class="btn sm" id="trPermBtn">منح الإذن</button></div></div>
+   <button class="hero2" id="trHero">${ICO('tr')}<span class="t"><b>انسخ وترجم</b><small>انسخ أي نص في أي تطبيق فتظهر ترجمته فوراً. حدّد مكان الزر وحجمه وجرّبه.</small></span><span class="stbadge ${(D.trFloat||D.trChip)?'':'off'}">${(D.trFloat||D.trChip)?'مفعّل':'متوقف'}</span><svg class="ch" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
    <h2>عبارات سريعة</h2>
    <div class="card pad"><textarea id="ph" placeholder="سطر لكل عبارة، وتظهر في زر العبارات بالكيبورد">${esc((D.phrases||[]).join('\n'))}</textarea></div>
    <h2>الصوت والاهتزاز</h2>
    <div class="card">${toggle('sound','صوت النقر')}${toggle('vibrate','الاهتزاز')}</div>`;
   const B=$('#customBody');bindGeneric(B);
-  const tf=B.querySelector('input[data-k="trFloat"]');
-  if(tf)tf.onchange=()=>{set('trFloat',tf.checked);if(tf.checked&&!ovOK()){try{A.openOverlaySettings()}catch(e){}toast('فعّل «السماح بالظهور فوق التطبيقات» لهياف ثم ارجع')}trPermUI()};
-  $('#trPermBtn').onclick=()=>{try{A.openOverlaySettings()}catch(e){}};
-  trPermUI();
+  $('#trHero').onclick=()=>openPage('copytr');
   $('#chTheme').onclick=()=>{go('home');setTimeout(()=>{const g=$('#thGrid');if(g)g.scrollIntoView({behavior:'smooth',block:'start'})},60)};
   let pt;$('#ph').oninput=e=>{clearTimeout(pt);const v=e.target.value;pt=setTimeout(()=>set('phrases',v.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,40)),400)};
 }
@@ -608,7 +640,7 @@ function openPage(id){
   $('#sub').classList.add('show');$('#subBody').scrollTop=0;
   const B=$('#subBody');bindGeneric(B);accordion(B);P.bind&&P.bind(B);
 }
-function closePage(){if(!subOpen)return false;subOpen=null;$('#sub').classList.remove('show');$('#subBody').classList.remove('nt');return true}
+function closePage(){if(!subOpen)return false;const was=subOpen;subOpen=null;if(was==='copytr'&&$('#trHero'))renderCustom();$('#sub').classList.remove('show');$('#subBody').classList.remove('nt');return true}
 $('#subBack').onclick=closePage;
 const rerender=()=>{const y=$('#subBody').scrollTop;const id=subOpen;if(!id)return;const B=$('#subBody');B.innerHTML='<div>'+PAGES[id].render()+'</div>';bindGeneric(B);accordion(B);PAGES[id].bind&&PAGES[id].bind(B);B.scrollTop=y};
 
@@ -650,6 +682,83 @@ typing:{title:'الكتابة والاقتراحات',render:()=>`
    const a=D.userWords||[];if(a.includes(w)){toast('الكلمة موجودة');return}
    if(a.length>=300){toast('وصلت للحد الأقصى (300)');return}
    set('userWords',[w,...a]);$('#uwIn').value='';draw();toast('تمت الإضافة')};
+ }},
+
+copytr:{title:'انسخ وترجم',render:()=>`
+ <div class="demo" style="padding:14px"><div style="display:flex;gap:12px;align-items:center">${ICO('tr')}<div style="font-size:13.5px;line-height:1.8;color:var(--muted)"><b style="color:var(--text);font-size:16px">ترجمة فورية من أي تطبيق</b><br>انسخ نصاً في واتساب أو تويتر أو المتصفح، فيظهر زر «ترجمه» تضغطه لتفتح الترجمة. لا يُرسل شيء قبل أن تضغط.</div></div></div>
+ <h2>التفعيل</h2><div class="card">
+ ${toggle('trFloat','الزر العائم فوق التطبيقات','يظهر عند نسخ نص في أي تطبيق')}
+ <div class="row" id="trPerm" hidden><div>يلزم إذن «الظهور فوق التطبيقات»<small>اضغط، فعّل الإذن لهياف، ثم ارجع</small></div><button class="btn sm" id="trPermBtn">منح الإذن</button></div>
+ ${toggle('trChip','زر «ترجمه» في شريط الكيبورد','يظهر عند النسخ أو التحديد أثناء الكتابة')}
+ ${select('trTo','الترجمة إلى',[['auto','تلقائي (للعربية، والعربي للإنجليزية)'],...LANGS])}</div>
+ <h2>كيف تعمل؟</h2>
+ <div class="trstep"><div class="sh"><span class="n">1</span><b>حدّد النص وانسخه</b></div><p>حدّد الكلام الذي تريد ترجمته في أي تطبيق، ثم اضغط «نسخ».</p><svg viewBox="0 0 300 150" aria-hidden="true"><rect x="18" y="52" width="196" height="78" rx="14" fill="var(--key)"/>
+<rect x="32" y="66" width="120" height="8" rx="4" fill="var(--muted)" opacity=".55"/>
+<rect x="32" y="82" width="164" height="8" rx="4" fill="var(--accent)" opacity=".45"/>
+<rect x="32" y="98" width="140" height="8" rx="4" fill="var(--accent)" opacity=".45"/>
+<rect x="32" y="114" width="80" height="8" rx="4" fill="var(--muted)" opacity=".55"/>
+<rect x="64" y="14" width="176" height="32" rx="16" fill="var(--panel)" stroke="var(--line)"/>
+<circle class="pr" cx="100" cy="30" r="13" fill="var(--accent)"/><circle cx="100" cy="30" r="13" fill="var(--accent)"/>
+<rect x="96" y="26" width="8" height="9" rx="1.5" fill="none" stroke="var(--accentText)" stroke-width="1.8"/><path d="M98 26v-2h-5v9h2" fill="none" stroke="var(--accentText)" stroke-width="1.8"/>
+<rect x="140" y="26" width="18" height="8" rx="4" fill="var(--muted)" opacity=".6"/><rect x="176" y="26" width="18" height="8" rx="4" fill="var(--muted)" opacity=".6"/><rect x="208" y="26" width="18" height="8" rx="4" fill="var(--muted)" opacity=".6"/></svg></div>
+ <div class="trstep"><div class="sh"><span class="n">2</span><b>اضغط زر «ترجمه»</b></div><p>يظهر الزر على حافة الشاشة بلون كيبوردك. اضغطه، أو اسحبه إلى المكان الذي تريد.</p><svg viewBox="0 0 300 150" aria-hidden="true"><rect x="18" y="14" width="214" height="122" rx="14" fill="var(--key)"/>
+<rect x="32" y="30" width="130" height="8" rx="4" fill="var(--muted)" opacity=".5"/><rect x="32" y="46" width="170" height="8" rx="4" fill="var(--muted)" opacity=".5"/><rect x="32" y="62" width="110" height="8" rx="4" fill="var(--muted)" opacity=".5"/>
+<rect x="60" y="104" width="130" height="22" rx="11" fill="var(--panel)" stroke="var(--line)"/><text x="125" y="119" text-anchor="middle" font-size="11" fill="var(--text)">تم النسخ إلى الحافظة</text>
+<path class="pr" d="M300 52h-84a22 22 0 0 0 0 44h84z" fill="var(--accent)"/>
+<path d="M300 52h-84a22 22 0 0 0 0 44h84z" fill="var(--accent)"/>
+<text x="258" y="80" text-anchor="middle" font-size="15" font-weight="800" fill="var(--accentText)">ترجمه</text>
+<path d="M229 62h10M234 59v3M231 62c1 4 4 7 7 8M238 62c-1 4-4 7-8 8" fill="none" stroke="var(--accentText)" stroke-width="1.6" stroke-linecap="round"/></svg></div>
+ <div class="trstep"><div class="sh"><span class="n">3</span><b>اقرأ الترجمة وانسخها أو أدرجها</b></div><p>تظهر نافذة الترجمة مع اللغة المكتشفة. غيّر لغة الهدف من القائمة، ثم انسخ النتيجة أو أدرجها في الحقل.</p><svg viewBox="0 0 300 150" aria-hidden="true"><rect x="30" y="8" width="240" height="134" rx="18" fill="var(--panel)" stroke="var(--accent)" stroke-opacity=".6"/>
+<rect x="128" y="13" width="44" height="4" rx="2" fill="var(--accent)"/>
+<circle cx="250" cy="34" r="11" fill="var(--accent)"/><text x="250" y="39" text-anchor="middle" font-size="12" font-weight="800" fill="var(--accentText)">文</text>
+<text x="232" y="32" text-anchor="end" font-size="12" font-weight="700" fill="var(--text)">ترجمة هياف</text><text x="232" y="45" text-anchor="end" font-size="8.5" fill="var(--muted)">اللغة المكتشفة: English</text>
+<circle cx="52" cy="34" r="10" fill="var(--key)"/><text x="52" y="38" text-anchor="middle" font-size="10" fill="var(--text)">✕</text>
+<rect x="44" y="54" width="212" height="22" rx="8" fill="var(--key)"/><text x="250" y="69" text-anchor="end" font-size="10.5" fill="var(--text)">I'm really interested in your plan!</text>
+<rect x="150" y="82" width="106" height="20" rx="10" fill="var(--accent)" fill-opacity=".2" stroke="var(--accent)" stroke-opacity=".7"/><text x="203" y="96" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--accent)">العربية  ▾</text>
+<text x="250" y="116" text-anchor="end" font-size="12" font-weight="700" fill="var(--accent)">أنا مهتم حقاً بخطتك!</text>
+<rect x="44" y="124" width="100" height="14" rx="7" fill="none" stroke="var(--accent)" stroke-opacity=".7"/><text x="94" y="134" text-anchor="middle" font-size="8.5" font-weight="700" fill="var(--accent)">نسخ</text>
+<rect x="152" y="124" width="104" height="14" rx="7" fill="var(--accent)"/><text x="204" y="134" text-anchor="middle" font-size="8.5" font-weight="800" fill="var(--accentText)">إدراج</text></svg></div>
+ <h2>مكان الزر وحجمه</h2>
+ <div class="card pad" style="padding-bottom:6px">
+  <div class="trph" id="trPh"><div class="hint">اسحب الزر إلى المكان الذي تريد</div>
+   <div class="ln" style="top:40px;right:18px;width:46%"></div><div class="ln" style="top:58px;right:18px;width:64%"></div>
+   <div class="bb" style="top:92px;left:18px;width:62%"></div><div class="bb" style="top:146px;right:18px;width:54%"></div>
+   <div class="ln" style="top:206px;right:18px;width:58%"></div><div class="ln" style="top:224px;right:18px;width:36%"></div><div class="gh"></div>
+   <div class="trb" id="trB"><svg viewBox="0 0 24 24"><path d="M4 5h8M8 3v2M5.5 5c.6 3 2.6 5.3 5.5 6.8M10.5 5c-.8 3.2-3 5.4-6.5 7"/><path d="m12.5 20 4.2-10 4.3 10M14 16.5h5.4"/></svg><span>ترجمه</span></div>
+  </div>
+  ${seg('trSide','الجانب',[['right','يمين'],['center','وسط'],['left','يسار']])}
+  ${range('trY','الارتفاع على الشاشة',0,100,'%')}
+  ${range('trSize','حجم الزر',.7,1.5,'',.05,'x')}
+  ${range('trHide','مدة بقاء الزر',3,20,' ث')}
+ </div>
+ <div class="note">تقدر أيضاً تسحب الزر الحقيقي فوق أي تطبيق، ويحفظ مكانه الجديد تلقائياً.</div>
+ <h2>جرّبه الآن</h2>
+ <div class="card pad"><div class="sample" id="trSample">Hello! Can you give me a warranty on this phone?</div><button class="btn" id="trCopy">${I('copy')}انسخ هذا النص للتجربة</button></div>
+ ${info('بعد النسخ يظهر الزر فوق التطبيق. إن لم يظهر فتأكد من تفعيل الزر العائم ومنح إذن «الظهور فوق التطبيقات»، ومن أن هياف هي لوحة المفاتيح الحالية.','info')}`,
+ bind:B=>{
+  const tf=B.querySelector('input[data-k="trFloat"]');
+  if(tf)tf.onchange=()=>{set('trFloat',tf.checked);if(tf.checked&&!ovOK()){try{A.openOverlaySettings()}catch(e){}toast('فعّل «السماح بالظهور فوق التطبيقات» لهياف ثم ارجع')}trPermUI()};
+  $('#trPermBtn').onclick=()=>{try{A.openOverlaySettings()}catch(e){}};
+  trPermUI();
+  $('#trCopy').onclick=()=>{const t=$('#trSample').textContent;let ok=false;try{navigator.clipboard.writeText(t);ok=true}catch(e){}
+   if(!ok){try{const r=document.createRange();r.selectNodeContents($('#trSample'));const sl=getSelection();sl.removeAllRanges();sl.addRange(r);ok=document.execCommand('copy');sl.removeAllRanges()}catch(e){}}
+   toast(ok?'تم النسخ، انتظر ظهور زر الترجمة':'تعذّر النسخ')};
+  const ph=$('#trPh'),b=$('#trB');
+  const setSeg=v=>{const g=B.querySelector('[data-seg="trSide"]');g&&g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.v===v))};
+  const setRange=(k,v)=>{const i=B.querySelector('input[data-k="'+k+'"]');if(i)i.value=v;const e=$('#v-'+k);if(e)e.textContent=v+((i&&i.dataset.unit)||'')};
+  ['trY','trSize'].forEach(k=>{const i=B.querySelector('input[data-k="'+k+'"]');i&&i.addEventListener('input',trPreview)});
+  B.querySelectorAll('[data-seg="trSide"] button').forEach(x=>x.addEventListener('click',trPreview));
+  let drag=null;
+  b.onpointerdown=e=>{try{b.setPointerCapture(e.pointerId)}catch(x){}const r=b.getBoundingClientRect();drag={dx:e.clientX-r.left,dy:e.clientY-r.top};b.classList.add('dragging')};
+  b.onpointermove=e=>{if(!drag)return;const r=ph.getBoundingClientRect(),W=r.width,H=r.height,w=b.offsetWidth,h=b.offsetHeight;
+   const x=Math.min(W-w,Math.max(0,e.clientX-r.left-drag.dx)),y=Math.min(H-h,Math.max(0,e.clientY-r.top-drag.dy));b.style.left=x+'px';b.style.top=y+'px';
+   const c=(x+w/2)/W;b.style.borderRadius=c>.66?'999px 0 0 999px':c<.34?'0 999px 999px 0':'999px'};
+  const end=()=>{if(!drag)return;drag=null;b.classList.remove('dragging');
+   const W=ph.clientWidth,H=ph.clientHeight,w=b.offsetWidth,h=b.offsetHeight,x=parseFloat(b.style.left)||0,y=parseFloat(b.style.top)||0;
+   const c=(x+w/2)/W,side=c>.66?'right':c<.34?'left':'center',yp=Math.round(Math.min(100,Math.max(0,y/Math.max(1,H-h)*100)));
+   set('trSide',side);set('trY',yp);setSeg(side);setRange('trY',yp);trPreview()};
+  b.onpointerup=end;b.onpointercancel=end;
+  setTimeout(trPreview,60);setTimeout(trPreview,300);
  }},
 
 swipe:{title:'الكتابة بالسحب',render:()=>`
