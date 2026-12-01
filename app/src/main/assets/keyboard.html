@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>هياف برو</title>
+<title>كيبورد هياف برو</title>
 <style>
 :root{
   --bg:#0d1117;--panel:#161b22;--kb:#1b2028;--key:#2d343e;--key2:#222831;--keyActive:#465061;
@@ -57,6 +57,13 @@ body:not(.dev){background:var(--kb)}
 :root[data-theme="neon"] .key{box-shadow:0 0 0 1px rgba(255,61,240,.35),0 0 10px rgba(255,61,240,.18)}
 :root[data-theme="neon"] .key.accent{animation:pls 2.4s ease-in-out infinite}
 @keyframes pls{50%{box-shadow:0 0 16px var(--accent)}}
+:root[data-theme="ruby"]{--bg:#1a0709;--panel:#2a0d11;--kb:#2a0b10;--key:#5a1620;--key2:#45101a;--keyActive:#8a2434;--keyText:#ffeaee;--text:#ffe9ec;--muted:#d19aa3;--line:#5a1a24;--accent:#ff4d5e;--accentText:#2a0005}
+:root[data-theme="gold"]{--bg:#14110a;--panel:#1d1810;--kb:#1f1a0f;--key:#3a2f14;--key2:#2d2410;--keyActive:#6b5620;--keyText:#fff2cc;--text:#fff1c9;--muted:#c2ae78;--line:#3d3216;--accent:#f5c542;--accentText:#1f1500}
+:root[data-theme="rose"]{--bg:#1a0a14;--panel:#2a1020;--kb:#2a0f20;--key:#5a2142;--key2:#451a33;--keyActive:#8c3566;--keyText:#ffe9f4;--text:#ffe6f3;--muted:#d79cbd;--line:#55203f;--accent:#ff6bb5;--accentText:#2a0016}
+:root[data-theme="mint"]{--bg:#eaf7f1;--panel:#ffffff;--kb:#cfe9dd;--key:#ffffff;--key2:#a9cdbd;--keyActive:#b9dccd;--keyText:#0e2a1f;--text:#0e2a1f;--muted:#4f6e60;--line:#bcd8ca;--accent:#12a56f;--accentText:#ffffff}
+:root[data-theme="graphite"]{--bg:#101113;--panel:#1a1b1e;--kb:#1e1f22;--key:#34363b;--key2:#28292d;--keyActive:#50535a;--keyText:#f0f1f3;--text:#eceef0;--muted:#9a9ea6;--line:#34363b;--accent:#c4c9d4;--accentText:#111214}
+:root[data-theme="sunset"]{--bg:#1a0c08;--panel:#2a140c;--kb:#2b130b;--key:#5c2a14;--key2:#471f0f;--keyActive:#8f4420;--keyText:#fff0e6;--text:#ffeadb;--muted:#d9a98a;--line:#5a2a16;--accent:#ff7a2f;--accentText:#230d00}
+:root[data-theme="midnight"]{--bg:#05060f;--panel:#0a0c1c;--kb:#090b1a;--key:#181c3c;--key2:#11142e;--keyActive:#2a3170;--keyText:#e8ebff;--text:#e6e9ff;--muted:#8c93c4;--line:#1d2248;--accent:#6b7bff;--accentText:#060a2a}
 .kbd[data-anim="0"],.kbd[data-anim="0"] .key{animation:none!important}
 .emo-grid.ph{grid-template-columns:repeat(2,1fr);gap:6px;align-content:start}
 .ph-k{border:0;background:var(--key);color:var(--keyText);border-radius:10px;min-height:44px;font:inherit;font-size:15px;padding:6px;line-height:1.4}
@@ -129,7 +136,7 @@ select{background:var(--key);color:var(--text);border:0;border-radius:8px;paddin
 .x{border:0;background:var(--key2);color:var(--text);width:34px;height:34px;border-radius:50%;font-size:15px}
 .card{flex:1;overflow-y:auto;padding:0 16px 14px;touch-action:pan-y}
 .opt{display:flex;justify-content:space-between;align-items:center;padding:11px 2px;border-bottom:1px solid var(--line);gap:12px;font-size:15px}
-.swatches{display:flex;gap:10px}
+.swatches{display:flex;flex-wrap:wrap;gap:10px}
 .sw{width:32px;height:32px;border-radius:50%;border:2px solid transparent;padding:0}
 .sw.on{border-color:var(--text)}
 .seg{display:flex;background:var(--key2);border-radius:10px;padding:3px}
@@ -229,7 +236,7 @@ input[type=range]{accent-color:var(--accent);width:140px}
 </div>
 
 <div class="sheet" id="sheet">
-  <div class="card-h"><b>إعدادات هياف برو</b><button class="x" id="closeSheet">✕</button></div>
+  <div class="card-h"><b>إعدادات كيبورد هياف برو</b><button class="x" id="closeSheet">✕</button></div>
   <div class="card">
     <div class="opt"><span>لوحة مفاتيح أخرى</span><button class="btn ghost" id="oPicker">تبديل</button></div>
     <div class="opt"><span>المظهر</span><div class="swatches" id="themes"></div></div>
@@ -277,7 +284,7 @@ const A=window.Android||makeMock();
 function makeMock(){
   document.body.classList.add('dev');
   const t=document.createElement('textarea');t.id='devta';t.dir='auto';t.setAttribute('inputmode','none');
-  t.placeholder='وضع التجربة في المتصفح — على الجوال تكتب «هياف برو» في أي تطبيق';
+  t.placeholder='وضع التجربة في المتصفح — على الجوال تكتب «كيبورد هياف برو» في أي تطبيق';
   document.body.insertBefore(t,document.body.firstChild);
   const seg=window.Intl&&Intl.Segmenter?new Intl.Segmenter(undefined,{granularity:'grapheme'}):null;
   const set=(s,a,b)=>t.setRangeText(s,a,b,'end');
@@ -751,7 +758,7 @@ document.addEventListener('pointermove',e=>{
   if(p.pop){if(Math.abs(e.clientX-p.x0)>6)selectPop(p,e.clientX);return}
   if(p.sw){
     const q=p.sw,x=e.clientX,y=e.clientY;q.pts.push([x,y]);
-    if(!q.on&&Math.hypot(x-q.x0,y-q.y0)>34/(S.swipeSens||1)){q.on=true;clearTimeout(p.t);hidePreview();p.el.classList.remove('active');q.keys=swKeys();trailStart()}
+    if(!q.on&&Math.hypot(x-q.x0,y-q.y0)>42/(S.swipeSens||1)){q.on=true;clearTimeout(p.t);hidePreview();p.el.classList.remove('active');q.keys=swKeys();trailStart()}
     if(q.on){const k=swHit(q.keys,x,y);if(k&&k.ch!==q.seq[q.seq.length-1])q.seq.push(k.ch);trailDraw(q.pts);return}
   }
   if(p.sp.type==='space'&&S.spaceCursor!==false){
@@ -771,7 +778,7 @@ function finish(p,commit){
   if(p.sw&&p.sw.on)setTimeout(trailClear,90);
   if(p.pop){const v=p.pop[p.sel];closePopup();if(commit&&v){if(v==='☺'){S.mode='emoji';render()}else typeChar(v)}return}
   if(!commit||p.done)return;
-  if(p.sw&&p.sw.on){commitSwipe(p.sw);return}
+  if(p.sw&&p.sw.on){if(p.sw.seq.length<2){typeChar(p.sp.ch);return}commitSwipe(p.sw);return}
   const sp=p.sp;
   switch(sp.type){
     case'char':typeChar(sp.ch);break;
@@ -815,7 +822,7 @@ function selectPop(p,x){
 function closePopup(){popEl.classList.remove('show')}
 
 /* ---------- toolbar ---------- */
-const THEMES=[['tolqar','#ff9f0a','#14161b'],['dark','#2fbf8f','#1b2028'],['light','#0f9d6e','#d3d7dd'],['desert','#d9a441','#2a2014'],['ocean','#3aa0ff','#0f2236'],['emerald','#25d366','#0f3a1f'],['violet','#a66bff','#241442'],['aurora','#4de1c1','#0b1d3a'],['neon','#ff3df0','#0a0a12']];
+const THEMES=[['tolqar','#ff9f0a','#14161b'],['dark','#2fbf8f','#1b2028'],['light','#0f9d6e','#d3d7dd'],['desert','#d9a441','#2a2014'],['ocean','#3aa0ff','#0f2236'],['emerald','#25d366','#0f3a1f'],['violet','#a66bff','#241442'],['aurora','#4de1c1','#0b1d3a'],['neon','#ff3df0','#0a0a12'],['ruby','#ff4d5e','#2a0b10'],['gold','#f5c542','#1f1a0f'],['rose','#ff6bb5','#2a0f20'],['mint','#12a56f','#cfe9dd'],['graphite','#c4c9d4','#1e1f22'],['sunset','#ff7a2f','#2b130b'],['midnight','#6b7bff','#090b1a']];
 document.querySelectorAll('.tb').forEach(b=>tap(b,()=>{
   tick('char');const a=b.dataset.act;
   if(a==='settings')openSettings();
@@ -898,8 +905,9 @@ function renderChip(){
   const bar=document.createElement('div');bar.className='trbar';
   suggEl.append(c,m,ps,bar);
 }
-function checkSel(){
+function checkSel(hs){
   if(priv()||S.trChip===false)return;
+  if(hs===false){lastSel='';return}
   let s='';try{s=(A.selected()||'').trim()}catch(e){}
   if(!s){lastSel='';return}
   if(s===lastSel)return;lastSel=s;
@@ -1056,7 +1064,7 @@ function renderClip(){
 
 /* ---------- lifecycle hooks called from Android ---------- */
 let rq=0;
-function refresh(){cancelAnimationFrame(rq);rq=requestAnimationFrame(()=>{if(P)return;checkSel();updateSugg();if(autoCap())render()})}
+function refresh(hs){cancelAnimationFrame(rq);rq=requestAnimationFrame(()=>{if(P)return;checkSel(hs);updateSugg();if(autoCap())render()})}
 function applyClears(){
   const a=+(S.clearLearnAt||0);
   if(a>+store.get('harf.clL',0)){freq={};learnedBi={};store.set('harf.freq',{});store.set('harf.bi',{});store.set('harf.clL',a);dictPool=null;SWL=null}

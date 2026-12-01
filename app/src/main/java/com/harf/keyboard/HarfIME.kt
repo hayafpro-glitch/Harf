@@ -124,7 +124,7 @@ class HarfIME : InputMethodService() {
         candidatesStart: Int, candidatesEnd: Int
     ) {
         super.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd)
-        if (pageReady) js("harf.refresh()")
+        if (pageReady) js("harf.refresh(${newSelStart != newSelEnd})")
     }
 
     override fun onDestroy() {
