@@ -349,7 +349,7 @@ input[type=range]{accent-color:var(--accent);width:140px}
     <div class="opt" style="display:block"><span>عباراتك المخصصة (سطر لكل عبارة)</span><textarea class="ph-ta" id="oPh"></textarea></div>
     <div class="opt"><span>الكلمات المتعلَّمة</span><button class="btn ghost" id="oForget">مسح</button></div>
     <div class="grp">اللمس والصوت</div>
-    <label class="opt"><span>صوت النقر</span><input type="checkbox" id="oSound"></label>
+    <label class="opt"><span>صوت النقر</span><input type="checkbox" id="oSound"></label><div class="opt"><span>النمط الصوتي</span><select id="oSoundStyle"><option value="soft">ناعم</option><option value="classic">كلاسيكي</option><option value="mechanical">ميكانيكي</option><option value="glass">زجاجي</option><option value="typewriter">آلة كاتبة</option><option value="silent">صامت</option></select></div><div class="opt"><span>مستوى الصوت</span><input type="range" min="0" max="100" id="oSoundVolume"></div>
     <label class="opt"><span>الاهتزاز</span><input type="checkbox" id="oVib"></label>
     <label class="opt"><span>تكبير الحرف عند الضغط</span><input type="checkbox" id="oPrev"></label>
     <div class="grp">شريط الأدوات والترجمة</div>
@@ -449,20 +449,18 @@ function makeMock(){
     copy:()=>{try{navigator.clipboard.writeText(t.value.slice(t.selectionStart,t.selectionEnd)||t.value)}catch(e){}return true},
     paste:()=>{navigator.clipboard&&navigator.clipboard.readText().then(s=>{set(s,t.selectionStart,t.selectionEnd);refresh()}).catch(()=>{});return true},
     vibrate:ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}},
-    sound:k=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),c=ac.currentTime;
-      o.type='triangle';o.frequency.value={space:1050,bksp:850,enter:700}[k]||1700;g.gain.setValueAtTime(.05,c);g.gain.exponentialRampToValueAtTime(.0001,c+.045);
-      o.connect(g).connect(ac.destination);o.start(c);o.stop(c+.05)}catch(e){}},
+    sound:(k,style,volume)=>{try{if(window.Harf&&typeof window.Harf.sound==='function'){window.Harf.sound(k,style,volume);return}ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),c=ac.currentTime;const f={space:style==='glass'?1200:950,bksp:style==='mechanical'?520:720,enter:style==='typewriter'?420:620}[k]||({mechanical:1150,glass:2100,typewriter:1450,classic:1650}[style]||1350);o.type=style==='glass'?'sine':style==='mechanical'?'square':'triangle';o.frequency.setValueAtTime(f,c);g.gain.setValueAtTime(Math.max(.001,(volume||60)/100*.035),c);g.gain.exponentialRampToValueAtTime(.0001,c+(style==='typewriter'?.065:.045));o.connect(g).connect(ac.destination);o.start(c);o.stop(c+.07)}catch(e){}},
     setHeight:()=>{},hide:()=>toast('إخفاء اللوحة'),picker:()=>toast('قائمة لوحات المفاتيح'),nextKeyboard:()=>{}
   };
 }
 
 /* ---------- state ---------- */
-const S={lang:'ar',mode:'letters',shift:0,digits:'western',sound:true,vibrate:true,preview:true,theme:'tolqar',kh:55,dblSpace:true,numRow:true,kw:100,fs:100,al:'center',tbMode:'auto',fx:'pop',anim:true,trChip:true,trTo:'auto',phrases:[],shortcuts:[],userWords:[],trTarget:'auto',kind:'text',enter:'enter'};
+const S={lang:'ar',mode:'letters',shift:0,digits:'western',sound:true,soundStyle:'soft',soundVolume:65,soundLetters:true,soundSpace:true,soundDelete:true,soundEnter:true,vibrate:true,preview:true,theme:'tolqar',kh:55,dblSpace:true,numRow:true,kw:100,fs:100,al:'center',tbMode:'auto',fx:'pop',anim:true,trChip:true,trTo:'auto',phrases:[],shortcuts:[],userWords:[],trTarget:'auto',kind:'text',enter:'enter'};
 const store={get:(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set:(k,v)=>{if(PREVIEW)return;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 function loadPrefs(){try{Object.assign(S,JSON.parse(A.loadSettings()||'{}'))}catch(e){}}
 loadPrefs();
 S.mode='letters';S.shift=0;
-function save(){const o={};['lang','digits','sound','vibrate','preview','theme','kh','dblSpace','numRow','kw','fs','al','tbMode','fx','anim','trChip','trTo','phrases'].forEach(k=>o[k]=S[k]);try{A.saveSettings(JSON.stringify(o))}catch(e){}}
+function save(){const o={};['lang','digits','sound','soundStyle','soundVolume','soundLetters','soundSpace','soundDelete','soundEnter','vibrate','preview','theme','kh','dblSpace','numRow','kw','fs','al','tbMode','fx','anim','trChip','trTo','phrases'].forEach(k=>o[k]=S[k]);try{A.saveSettings(JSON.stringify(o))}catch(e){}}
 
 /* ---------- layouts ---------- */
 const L={
@@ -673,7 +671,7 @@ function syncLangBtns(){
 /* ---------- feedback ---------- */
 function tick(kind,quiet){
   if(S.vibrate&&!quiet)A.vibrate(kind==='char'?8:12);
-  if(S.sound&&!quiet)A.sound(kind);
+  if(S.sound&&!quiet&&((kind==='char'&&S.soundLetters!==false)||(kind==='space'&&S.soundSpace!==false)||(kind==='bksp'&&S.soundDelete!==false)||(kind==='enter'&&S.soundEnter!==false)))A.sound(kind,S.soundStyle||'soft',S.soundVolume==null?65:S.soundVolume);
 }
 let toastT;
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),1300)}
@@ -1419,7 +1417,7 @@ function openSettings(){
   const th=$('#themes');th.innerHTML='';
   THEMES.forEach(([n,a,k])=>{const b=document.createElement('button');b.className='sw'+(S.theme===n?' on':'');b.style.background=`linear-gradient(135deg,${a} 50%,${k} 50%)`;
     b.onclick=()=>{S.theme=n;save();render();openSettings()};th.appendChild(b)});
-  $('#oSound').checked=S.sound;$('#oVib').checked=S.vibrate;$('#oPrev').checked=S.preview;$('#oDbl').checked=S.dblSpace;$('#oNum').checked=S.numRow;$('#oKh').value=S.kh;$('#oKw').value=S.kw;$('#oFs').value=S.fs;$('#oAl').value=S.al;$('#oTb').value=S.tbMode;$('#oFx').value=S.fx;$('#oAn').checked=S.anim;$('#oPh').value=(S.phrases||[]).join('\n');
+  $('#oSound').checked=S.sound;$('#oSoundStyle').value=S.soundStyle||'soft';$('#oSoundVolume').value=S.soundVolume==null?65:S.soundVolume;$('#oVib').checked=S.vibrate;$('#oPrev').checked=S.preview;$('#oDbl').checked=S.dblSpace;$('#oNum').checked=S.numRow;$('#oKh').value=S.kh;$('#oKw').value=S.kw;$('#oFs').value=S.fs;$('#oAl').value=S.al;$('#oTb').value=S.tbMode;$('#oFx').value=S.fx;$('#oAn').checked=S.anim;$('#oPh').value=(S.phrases||[]).join('\n');
   document.querySelectorAll('#oDig button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.digits));
   fillLangSelect($('#oTrTo'),true);$('#oTrTo').value=S.trTo||'auto';$('#oTrChip').checked=S.trChip!==false;
   $('#sheet').classList.add('show');
@@ -1430,7 +1428,7 @@ $('#oPicker').onclick=()=>{closeSettings();A.picker()};
 $('#oForget').onclick=()=>{freq={};learnedBi={};store.set('harf.freq',{});store.set('harf.bi',{});toast('تم مسح الكلمات المتعلَّمة');updateSugg()};
 $('#oTrChip').onchange=e=>{S.trChip=e.target.checked;save()};
 $('#oTrTo').onchange=e=>{S.trTo=e.target.value;save()};
-$('#oSound').onchange=e=>{S.sound=e.target.checked;save()};
+$('#oSound').onchange=e=>{S.sound=e.target.checked;save()};$('#oSoundStyle').onchange=e=>{S.soundStyle=e.target.value;save()};$('#oSoundVolume').oninput=e=>{S.soundVolume=+e.target.value;save()};
 $('#oVib').onchange=e=>{S.vibrate=e.target.checked;save()};
 $('#oPrev').onchange=e=>{S.preview=e.target.checked;save()};
 $('#oNum').onchange=e=>{S.numRow=e.target.checked;save();render()};

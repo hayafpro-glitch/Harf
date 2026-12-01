@@ -11,27 +11,10 @@ android {
         applicationId = "com.harf.keyboard"
         minSdk = 24
         targetSdk = 34
-        versionCode = 31
-        versionName = "31"
+        versionCode = 32
+        versionName = "32"
     }
 
-    // توقيع ثابت: كل نسخة تُبنى بنفس المفتاح فيعمل التحديث فوق النسخة المثبّتة بدون حذفها
-    signingConfigs {
-        create("hayaf") {
-            storeFile = file("hayaf.jks")
-            storePassword = "hayaf2026"
-            keyAlias = "hayaf"
-            keyPassword = "hayaf2026"
-        }
-    }
-
-    buildTypes {
-        debug { signingConfig = signingConfigs.getByName("hayaf") }
-        release {
-            isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("hayaf")
-        }
-    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

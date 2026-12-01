@@ -8,6 +8,7 @@ import android.content.Intent
 import android.graphics.Color
 import android.inputmethodservice.InputMethodService
 import android.media.AudioManager
+import android.media.ToneGenerator
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -41,6 +42,8 @@ class HarfIME : InputMethodService() {
     private var pageReady = false
     private val main = Handler(Looper.getMainLooper())
     private val audio by lazy { getSystemService(Context.AUDIO_SERVICE) as AudioManager }
+    @Volatile private var keyTone: ToneGenerator? = null
+    @Volatile private var keyToneLevel: Int = -1
     @Suppress("DEPRECATION")
     private val vibrator: Vibrator? by lazy {
         if (Build.VERSION.SDK_INT >= 31)
@@ -169,6 +172,9 @@ class HarfIME : InputMethodService() {
                 .removePrimaryClipChangedListener(clipListener)
         } catch (e: Exception) { }
         overlayObj?.destroy()
+        try { keyTone?.release() } catch (_: Exception) { }
+        keyTone = null
+        keyToneLevel = -1
         overlayObj = null
         webView?.destroy()
         webView = null
@@ -346,6 +352,29 @@ class HarfIME : InputMethodService() {
             c.deleteSurroundingText(lastGraphemeLength(b), 0)
         }
 
+        // حذف عدة أحرف دفعة واحدة (للضغط المطوّل السريع) — بالحرف فقط، استدعاء واحد للنظام
+        @JavascriptInterface
+        fun backspaceN(count: Int) {
+            val c = ic ?: return
+            val sel = c.getSelectedText(0)
+            if (!sel.isNullOrEmpty()) { c.commitText("", 1); return }
+            val n = count.coerceIn(1, 16)
+            var b = c.getTextBeforeCursor(n * 12 + 16, 0)?.toString() ?: ""
+            if (b.isEmpty()) {
+                for (i in 0 until n) sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL)
+                return
+            }
+            var total = 0
+            for (i in 0 until n) {
+                if (b.isEmpty()) break
+                val len = lastGraphemeLength(b)
+                if (len <= 0) break
+                total += len
+                b = b.substring(0, b.length - len)
+            }
+            if (total > 0) c.deleteSurroundingText(total, 0)
+        }
+
         @JavascriptInterface
         fun deleteWord() {
             val c = ic ?: return
@@ -416,14 +445,21 @@ class HarfIME : InputMethodService() {
         }
 
         @JavascriptInterface
-        fun sound(kind: String) {
-            val fx = when (kind) {
-                "space" -> AudioManager.FX_KEYPRESS_SPACEBAR
-                "bksp" -> AudioManager.FX_KEYPRESS_DELETE
-                "enter" -> AudioManager.FX_KEYPRESS_RETURN
-                else -> AudioManager.FX_KEYPRESS_STANDARD
+        fun sound(kind: String, style: String, volume: Int) {
+            if (style == "silent" || volume <= 0) return
+            val tone = when (style) {
+                "mechanical" -> when (kind) { "space" -> ToneGenerator.TONE_DTMF_2; "bksp" -> ToneGenerator.TONE_DTMF_8; "enter" -> ToneGenerator.TONE_DTMF_4; else -> ToneGenerator.TONE_DTMF_6 }
+                "glass" -> when (kind) { "space" -> ToneGenerator.TONE_PROP_ACK; "bksp" -> ToneGenerator.TONE_PROP_NACK; "enter" -> ToneGenerator.TONE_PROP_BEEP; else -> ToneGenerator.TONE_PROP_BEEP2 }
+                "typewriter" -> when (kind) { "space" -> ToneGenerator.TONE_CDMA_KEYPAD_VOLUME_KEY_LITE; "bksp" -> ToneGenerator.TONE_CDMA_ABBR_ALERT; "enter" -> ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD; else -> ToneGenerator.TONE_CDMA_KEYPAD_VOLUME_KEY_LITE }
+                "classic" -> when (kind) { "space" -> ToneGenerator.TONE_DTMF_0; "bksp" -> ToneGenerator.TONE_DTMF_9; "enter" -> ToneGenerator.TONE_DTMF_1; else -> ToneGenerator.TONE_DTMF_5 }
+                else -> when (kind) { "space" -> ToneGenerator.TONE_PROP_BEEP; "bksp" -> ToneGenerator.TONE_PROP_NACK; "enter" -> ToneGenerator.TONE_PROP_ACK; else -> ToneGenerator.TONE_PROP_BEEP2 }
             }
-            audio.playSoundEffect(fx, -1f)
+            try {
+                val level = volume.coerceIn(0, 100)
+                if (keyTone == null || keyToneLevel != level) { try { keyTone?.release() } catch (_: Exception) { }; keyTone = ToneGenerator(AudioManager.STREAM_SYSTEM, level); keyToneLevel = level }
+                val gen = keyTone ?: return
+                gen.startTone(tone, if (kind == "enter") 75 else 32)
+            } catch (_: Exception) { }
         }
 
         @JavascriptInterface

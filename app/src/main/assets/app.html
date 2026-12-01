@@ -427,7 +427,7 @@ const THEMES=[
  {id:'aurora',name:'أورورا',tags:'تركوازي متحرك',sec:'more',kb:'linear-gradient(125deg,#0b1d3a,#2a0f4d,#07403a)',key:'rgba(255,255,255,.16)',kt:'#f2f6ff',ac:'#4de1c1',at:'#02201a',star:1},
  {id:'neon',name:'نيون',tags:'وردي متحرك توهج',sec:'more',kb:'#0a0a12',key:'#15151f',kt:'#f4f4ff',ac:'#ff3df0',at:'#16001a',star:1}
 ];
-const D={lang:'ar',digits:'western',sound:true,vibrate:true,preview:true,theme:'tolqar',kh:55,gx:-1,gy:-1,rw:[100,100,100,100,100],dblSpace:true,numRow:true,kw:100,fs:100,al:'center',tbMode:'auto',fx:'pop',anim:true,
+const D={lang:'ar',digits:'western',sound:true,soundStyle:'soft',soundVolume:65,soundLetters:true,soundSpace:true,soundDelete:true,soundEnter:true,vibrate:true,preview:true,theme:'tolqar',kh:55,gx:-1,gy:-1,rw:[100,100,100,100,100],dblSpace:true,numRow:true,kw:100,fs:100,al:'center',tbMode:'auto',fx:'pop',anim:true,
   phrases:[],shortcuts:[],userWords:[],trChip:true,trFloat:false,trTo:'auto',trTarget:'auto',trSide:'right',trY:30,trSize:1,trHide:8,
   learn:true,incognito:false,sgWords:true,sgNext:true,sgEmoji:true,autoFix:true,autoCap:true,scOn:true,
   swipe:true,swipeTrail:true,swipeSens:1,spaceCursor:true,voiceKey:true,voiceLang:'auto',voiceSpace:true,appLang:'ar',customThemes:[],stat_words:0,stat_clips:0};
@@ -435,9 +435,9 @@ function reloadD(){try{Object.assign(D,JSON.parse(A.loadSettings()||'{}'))}catch
 reloadD();
 function set(k,v){D[k]=v;try{A.saveSettings(JSON.stringify({[k]:v}))}catch(e){}if(k==='theme')applyTheme()}
 const SCHEMA={
- bool:['sound','vibrate','preview','dblSpace','numRow','anim','trChip','trFloat','learn','incognito','sgWords','sgNext','sgEmoji','autoFix','autoCap','scOn','swipe','swipeTrail','spaceCursor','voiceKey','voiceSpace'],
- num:{kh:[34,72],gx:[-1,16],gy:[-1,20],kw:[50,100],fs:[80,150],swipeSens:[.5,2],trSize:[.7,1.5],trY:[0,100],trHide:[3,20]},
- en:{lang:['ar','en'],digits:['western','arabic'],theme:THEMES.map(t=>t.id),al:['center','left','right'],tbMode:['auto','show','hide'],fx:['none','pop','ripple','glow'],trTo:['auto',...LANGS.map(x=>x[0])],trSide:['right','left','center'],voiceLang:VLANGS.map(x=>x[0]),trTarget:['auto','ar','en'],appLang:['ar']}
+ bool:['sound','soundLetters','soundSpace','soundDelete','soundEnter','vibrate','preview','dblSpace','numRow','anim','trChip','trFloat','learn','incognito','sgWords','sgNext','sgEmoji','autoFix','autoCap','scOn','swipe','swipeTrail','spaceCursor','voiceKey','voiceSpace'],
+ num:{soundVolume:[0,100],kh:[34,72],gx:[-1,16],gy:[-1,20],kw:[50,100],fs:[80,150],swipeSens:[.5,2],trSize:[.7,1.5],trY:[0,100],trHide:[3,20]},
+ en:{soundStyle:['soft','classic','mechanical','glass','typewriter','silent'],lang:['ar','en'],digits:['western','arabic'],theme:THEMES.map(t=>t.id),al:['center','left','right'],tbMode:['auto','show','hide'],fx:['none','pop','ripple','glow'],trTo:['auto',...LANGS.map(x=>x[0])],trSide:['right','left','center'],voiceLang:VLANGS.map(x=>x[0]),trTarget:['auto','ar','en'],appLang:['ar']}
 };
 function sanitize(o){
   const r={};if(!o||typeof o!=='object')return r;
@@ -517,6 +517,7 @@ const IC={
  arrR:'<path d="M5 12h14m0 0-6-6m6 6-6 6"/>',
  thumb:'<path d="M7 10v12"/><path d="M15 5.9 14 10h5.8a2 2 0 0 1 1.9 2.6l-2.3 8a2 2 0 0 1-1.9 1.4H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.8a2 2 0 0 0 1.8-1.1L12 2a3.1 3.1 0 0 1 3 3.9z"/>',
  pin:'<path d="M12 17v5M9 3h6l-1 6 3 3v2H7v-2l3-3z"/>',
+ sound:'<path d="M3 10v4h4l5 4V6l-5 4z"/><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a9 9 0 0 1 0 11"/>',
  more:'<circle cx="12" cy="5" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="12" cy="19" r="1.3"/>',
  send:'<path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/>',
  search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
@@ -721,9 +722,10 @@ function renderCustom(){
    <h2>عبارات سريعة</h2>
    <div class="card pad"><textarea id="ph" placeholder="سطر لكل عبارة، وتظهر في زر العبارات بالكيبورد">${esc((D.phrases||[]).join('\n'))}</textarea></div>
    <h2>الصوت والاهتزاز</h2>
-   <div class="card">${toggle('sound','صوت النقر')}${toggle('vibrate','الاهتزاز')}</div>`;
+   <button class="hero2" id="soundHero">${ICO('sound')}<span class="t"><b>صوت كيبورد هياف برو</b><small>أنماط صوتية مستقلة للحروف والمسافة والحذف وEnter.</small></span><svg class="ch" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button><div class="card">${toggle('vibrate','الاهتزاز')}</div>`;
   const B=$('#customBody');bindGeneric(B);
   $('#trHero').onclick=()=>openPage('copytr');
+  $('#soundHero')?.addEventListener('click',()=>openPage('soundpro'));
   $('#lookHero').onclick=()=>openPage('look');
   $('#tbHero').onclick=()=>openPage('tbar');
   let pt;$('#ph').oninput=e=>{clearTimeout(pt);const v=e.target.value;pt=setTimeout(()=>set('phrases',v.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,40)),400)};
@@ -731,7 +733,7 @@ function renderCustom(){
 
 /* ---------- المزيد ---------- */
 const MORE=[
- ['الكتابة',[['typing','type','الكتابة والاقتراحات','التنبؤ، التصحيح، قاموسي','اقتراحات تنبؤ تصحيح قاموس كلمات رموز تعبيرية'],['swipe','swipe','الكتابة بالسحب','السحب، الحساسية، الأثر','سحب تمرير gesture حساسية'],['voice','mic','الإدخال الصوتي','الميكروفون ولغة الصوت','صوت إملاء ميكروفون'],['shortcuts','bolt','الاختصارات','اختصارات وعبارات متكررة','اختصار عبارات نص لصق']]],
+ ['الكتابة',[['soundpro','sound','صوت كيبورد هياف برو','أصوات مستقلة للحروف والمسافة والحذف والإدخال','صوت نقر لوحة مفاتيح نغمة صوت الحروف المسافة حذف انتر'] ,['typing','type','الكتابة والاقتراحات','التنبؤ، التصحيح، قاموسي','اقتراحات تنبؤ تصحيح قاموس كلمات رموز تعبيرية'],['swipe','swipe','الكتابة بالسحب','السحب، الحساسية، الأثر','سحب تمرير gesture حساسية'],['voice','mic','الإدخال الصوتي','الميكروفون ولغة الصوت','صوت إملاء ميكروفون'],['shortcuts','bolt','الاختصارات','اختصارات وعبارات متكررة','اختصار عبارات نص لصق']]],
  ['البيانات والخصوصية',[['privacy','shield','الخصوصية والأمان','التعلّم، وضع الخصوصية، مسح البيانات','خصوصية أمان حماية'],['backup','cloud','النسخ الاحتياطي','تصدير واستيراد محلي','نسخ احتياطي استيراد تصدير'],['lang','globe','لغة التطبيق','العربية · English قيد التطوير','لغة']]],
  ['الدعم',[['help','help','المساعدة والدعم','الأسئلة الشائعة وحل المشكلات','مساعدة دعم مشكلة فحص'],['share','share','شارك التطبيق','أرسل كيبورد هياف برو لأصدقائك','مشاركة رابط'],['about','user','حول المطور','الإصدار، التواصل، التراخيص','مطور حول إصدار تراخيص']]]
 ];
@@ -855,6 +857,22 @@ tbar:{title:'ترتيب الأشرطة',render:()=>`
  <div class="tbe-zone hid" data-z="0" data-empty="لا توجد أزرار مخفية"></div>
  <div class="card pad" id="tbeNote" hidden style="margin-top:12px;border-color:var(--accent)"><div style="color:var(--muted);font-size:13px;line-height:1.8">لا يوجد زر لغة في الشريطين، لذلك سيظهر مفتاح 🌐 تلقائياً في الصف السفلي لتبديل اللغة.</div></div>
  <button class="btn ghost" id="tbeReset" style="margin:16px 0 8px;width:100%">إرجاع الترتيب الأساسي</button>`,bind:B=>tbeBind(B)},
+
+soundpro:{title:'صوت كيبورد هياف برو',render:()=>`
+ <div class="demo" style="padding:16px"><div style="display:flex;align-items:center;gap:12px">${ICO('sound')}<div><b style="font-size:17px">صوتك… بأسلوبك</b><div style="color:var(--muted);font-size:13px;line-height:1.7">اختر طابعاً صوتياً متوازناً، واضبط مستوى الصوت لكل نوع من المفاتيح.</div></div></div></div>
+ <h2>التحكم الرئيسي</h2><div class="card">
+ ${toggle('sound','تفعيل أصوات لوحة المفاتيح','تشغيل أو إيقاف جميع الأصوات')}
+ ${select('soundStyle','النمط الصوتي',[['soft','ناعم — هادئ ومريح'],['classic','كلاسيكي — نقرة واضحة'],['mechanical','ميكانيكي — إحساس لوحة احترافية'],['glass','زجاجي — نغمة خفيفة'],['typewriter','آلة كاتبة — نقر مميز'],['silent','صامت — بدون نغمة']])}
+ ${range('soundVolume','مستوى الصوت',0,100,'%')}
+ <button class="btn" id="soundPreview" style="width:100%;margin:12px 0 4px">▶ تجربة الصوت</button></div>
+ <h2>أصوات مستقلة للمفاتيح</h2><div class="card">
+ ${toggle('soundLetters','الحروف والأرقام','نقرة خفيفة عند كتابة الحروف')}
+ ${toggle('soundSpace','زر المسافة','نغمة أعمق ومختلفة للمسافة')}
+ ${toggle('soundDelete','زر الحذف','نقرة قصيرة مميزة عند حذف حرف أو كلمة')}
+ ${toggle('soundEnter','زر الإدخال Enter','نغمة تأكيد عند الانتقال لسطر جديد أو إرسال')}
+ </div>
+ ${info('تُحفظ اختياراتك على الجهاز. قد يتأثر مستوى الصوت النهائي بإعدادات صوت النظام ووضع الصامت في الهاتف.','info')}
+ `,bind:B=>{const preview=()=>{try{if(typeof A.sound==='function'){A.sound('char',D.soundStyle,D.soundVolume);return}}catch(e){}try{const C=window.AudioContext||window.webkitAudioContext;if(!C)throw 0;const c=window._harfPreviewAudio||(window._harfPreviewAudio=new C()),o=c.createOscillator(),g=c.createGain(),t=c.currentTime;o.type=D.soundStyle==='glass'?'sine':D.soundStyle==='mechanical'?'square':'triangle';o.frequency.value=D.soundStyle==='glass'?1900:D.soundStyle==='mechanical'?1100:D.soundStyle==='typewriter'?1450:1350;g.gain.setValueAtTime(Math.max(.001,D.soundVolume/100*.04),t);g.gain.exponentialRampToValueAtTime(.0001,t+.06);o.connect(g).connect(c.destination);o.start(t);o.stop(t+.065)}catch(e){toast('تعذّر تشغيل المعاينة على هذا الجهاز')} };$('#soundPreview').onclick=preview;}},
 
 typing:{title:'الكتابة والاقتراحات',render:()=>`
  ${tryBox()}
