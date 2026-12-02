@@ -134,6 +134,21 @@ body:not(.dev){background:var(--kbBg,var(--kb))}
 .ph-chip{flex:0 0 auto;height:28px;padding:0 12px;border-radius:14px;border:1px solid color-mix(in srgb,var(--accent) 60%,transparent);background:var(--key);color:var(--keyText);font:inherit;font-size:13px;white-space:nowrap}
 .ph-chip.on{background:var(--accent);color:#fff;font-weight:700}
 .ph-wrap.hascats .emo-grid.ph{height:calc(var(--kh)*3 + 18px - 34px)}
+.calcpad{display:flex;flex-direction:column;gap:6px;padding:0 2px;direction:ltr}
+.ctop{display:flex;gap:6px}
+.ctop .key{flex:0 0 24%;height:calc(var(--kh)*.95);font-size:18px}
+.key.cdisp{flex:1 1 auto;min-width:0;flex-direction:column;align-items:flex-end;justify-content:center;padding:0 12px;overflow:hidden;pointer-events:none}
+.cdisp .ce{font-size:13px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;min-height:16px}
+.cdisp .cr{font-size:24px;font-weight:700;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.cgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.cgrid .key{height:calc(var(--kh)*.8);font-size:22px}
+.cgrid .key.fn,.cgrid .key.accent{font-size:20px}
+.padwrap{display:flex;flex-direction:column;gap:6px;padding:0 2px}
+.cpad{height:calc(var(--kh)*3 + 6px);border:2px dashed color-mix(in srgb,var(--accent) 60%,transparent);border-radius:14px;display:flex;align-items:center;justify-content:center;text-align:center;direction:rtl;touch-action:none;color:var(--keyText);font-size:16px;line-height:1.8;padding:0 18px;user-select:none;-webkit-user-select:none}
+.cpad small{opacity:.65;font-size:13px}
+.cpad.sel{background:color-mix(in srgb,var(--accent) 22%,transparent);border-style:solid}
+.cpbar{display:flex;gap:6px}
+.cpbar .key{flex:1;height:calc(var(--kh)*.8);font-size:15px}
 .ph-k.hasm::after{content:'';position:absolute;left:5px;bottom:4px;width:5px;height:5px;border-radius:50%;background:var(--accent)}
 .ph-k{position:relative}
 .ph-k.sel{outline:2px solid var(--accent)}
@@ -747,7 +762,8 @@ function tap(el,fn){
 }
 
 /* ---------- rendering ---------- */
-const dig=s=>S.digits==='arabic'?s.replace(/[0-9]/g,d=>AR_DIG[d]):s;
+const digOnly=()=>(S.kind||'text')!=='text';
+const dig=s=>(S.digits==='arabic'&&!digOnly())?s.replace(/[0-9]/g,d=>AR_DIG[d]):s;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* ---------- أيقونات المفاتيح (بدل الرموز النصية) ---------- */
 const KP={
@@ -786,8 +802,10 @@ const KP={
  share:'<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.9l7.6-4.4M8.2 13.1l7.6 4.4"/>',
  edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'
 };
-const LI={'⌫':'bksp','⇧':'shift','🌐':'globe','🎤':'mic','↵':'enter','➤':'send','⌕':'search','✓':'check','←':'arrL','→':'arrR','⇤':'tabL','⇥':'tabR','␣':'space','↩':'back','☺':'smile','＋':'plus','📌':'pin','⋮':'more','🕘':'clock','😀':'smile','👍':'thumb','❤️':'heart','🌿':'leaf','☕':'cup','⚽':'ball','🇾🇪':'flag','🕒':'clock','📅':'calendar','☪':'hijri'};
+const LI={'🖩':'calc','⌖':'pad','⌫':'bksp','⇧':'shift','🌐':'globe','🎤':'mic','↵':'enter','➤':'send','⌕':'search','✓':'check','←':'arrL','→':'arrR','⇤':'tabL','⇥':'tabR','␣':'space','↩':'back','☺':'smile','＋':'plus','📌':'pin','⋮':'more','🕘':'clock','😀':'smile','👍':'thumb','❤️':'heart','🌿':'leaf','☕':'cup','⚽':'ball','🇾🇪':'flag','🕒':'clock','📅':'calendar','☪':'hijri'};
 const kic=n=>'<svg class="ki" viewBox="0 0 24 24">'+KP[n]+'</svg>';
+KP.calc='<rect x="4.5" y="2.5" width="15" height="19" rx="2.5"/><path d="M8 7h8M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/>';
+KP.pad='<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M12 8v8M8 12h8M10 10l-2 2 2 2M14 10l2 2-2 2"/>';
 const lbl=t=>LI[t]?kic(LI[t]):esc(t);
 const ENTER={send:['➤','➤'],search:['⌕','⌕'],go:['←','→'],next:['⇤','⇥'],done:['✓','✓'],enter:['↵','↵']};
 function specOf(lab,ri,ci){
@@ -1235,6 +1253,9 @@ function render(){
   if(S.mode==='emoji'){renderEmoji();reportHeight();return}
   if(S.mode==='phrases'){renderPhrases();reportHeight();return}
   if(S.mode==='clip'){renderClip();reportHeight();return}
+  if(S.mode!=='calc')calcFrom=S.mode;
+  if(S.mode==='calc'){renderCalc();reportHeight();return}
+  if(S.mode==='pad'){renderPad();reportHeight();return}
   if(S.mode==='num'){renderNum();reportHeight();return}
   let rows;
   if(S.mode==='letters')rows=S.lang==='ar'?(S.shift?L.arShift:L.ar):L.en;
@@ -1442,7 +1463,9 @@ function finish(p,commit){
     case'shift':toggleShift();break;
     case'mode':S.mode=sp.to;S.shift=0;autoCap();render();break;
     case'lang':switchLang();break;
-    case'digs':S.digits=S.digits==='arabic'?'western':'arabic';save();render();break;
+    case'digs':if(digOnly()){toast('هذي الخانة تقبل الأرقام الإنجليزية فقط');break}S.digits=S.digits==='arabic'?'western':'arabic';save();render();break;
+    case'calc':calcKey(sp.k);break;
+    case'padact':padAct(sp.a);break;
     case'clipadd':addCur();break;
     case'mic':doVoice();break;
     case'cat':emoCat=sp.cat;render();break;
@@ -1494,9 +1517,11 @@ const TBI={
  harakat:{t:"التشكيل",x:"عَ"},
  translate:{t:"ترجمة",i:'<path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/>'},
  langAr:{t:"العربية",x:"ع"},
+ calc:{t:"حاسبة",i:KP.calc},
+ pad:{t:"تحريك المؤشر",i:KP.pad},
  langEn:{t:"English",i:'<circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5a14.5 14.5 0 0 1 0 19M12 2.5a14.5 14.5 0 0 0 0 19"/>'}
 };
-const TB_DEF1=['hide','selectall','copy','cut','paste','delword','theme'],TB_DEF2=['settings','clip','emoji','phrases','harakat','translate','langAr','langEn'],TB_MAX=8;
+const TB_DEF1=['hide','selectall','copy','cut','paste','delword','theme','pad'],TB_DEF2=['settings','clip','emoji','phrases','harakat','translate','langAr','langEn'],TB_MAX=8;
 /* أزرار الشريطين وترتيبها: من الإعدادات (tb1 / tb2)، وما لم يُذكر فيهما يكون مخفياً */
 function tbLists(){
   const ok=a=>Array.isArray(a)?a.filter(x=>typeof x==='string'&&TBI[x]):null;
@@ -1535,6 +1560,8 @@ function tbAct(a){
   if(a==='clip'&&EDIT){clEditEnd(false)}
   else if(a==='clip'){grabClip();S.mode=S.mode==='clip'?'letters':'clip';clOpen=null;render()}
   if(a==='phrases'){S.mode=S.mode==='phrases'?'letters':'phrases';render()}
+  if(a==='calc'){S.mode=S.mode==='calc'?(calcFrom&&calcFrom!=='calc'?calcFrom:'letters'):'calc';render()}
+  if(a==='pad'){S.mode=S.mode==='pad'?'letters':'pad';render()}
   if(a==='langAr')setLang('ar');
   if(a==='langEn')setLang('en');
   if(a==='translate')translateText();
@@ -1713,9 +1740,107 @@ function addClip(cat,v,t){v=(v||'').trim();if(!v||v.length>2000)return false;con
 function sensitiveClip(){try{return !!(A.clipSensitive&&A.clipSensitive())}catch(e){return false}}
 function grabClip(force){if(priv()||sensitiveClip())return;let t='';try{t=(A.clipText&&A.clipText())||''}catch(e){}t=t.trim();if(!t||(t===lastClip&&!force))return;lastClip=t;CL.__last=t;store.set('harf.lastclip',t);addClip('الحافظة',t);if(S.mode==='clip')render()}
 function addCur(){let t='';try{t=(A.selected()||'').trim()}catch(e){}if(!t){try{t=(A.clipText&&A.clipText()||'').trim()}catch(e){}}if(!t){toast('حدّد نصاً أو انسخه ثم اضغط زر الإضافة');return}addClip(clCat,t);toast('تمت الإضافة');render()}
+
+/* ---------- الحاسبة ---------- */
+var calcE='',calcR='',calcDone=false,calcFrom='letters';
+function calcEval(e){
+  const tk=e.match(/\d*\.?\d+|\d+\.|[+\-*\/%]/g)||[];let i=0;
+  const num=()=>{let neg=false;while(tk[i]==='-'||tk[i]==='+'){if(tk[i]==='-')neg=!neg;i++}
+    if(i>=tk.length||/^[*\/%]$/.test(tk[i]))throw 0;let v=parseFloat(tk[i++]);if(isNaN(v))throw 0;
+    while(tk[i]==='%'){v/=100;i++}return neg?-v:v};
+  const term=()=>{let v=num();while(tk[i]==='*'||tk[i]==='/'){const o=tk[i++],r=num();if(o==='*')v*=r;else{if(r===0)throw 0;v/=r}}return v};
+  const expr=()=>{let v=term();while(tk[i]==='+'||tk[i]==='-'){const o=tk[i++],r=term();v=o==='+'?v+r:v-r}return v};
+  if(!tk.length)throw 0;const v=expr();if(i<tk.length||!isFinite(v))throw 0;
+  return parseFloat(v.toPrecision(12));
+}
+const calcFmt=v=>{const a=Math.abs(v);return String((a>=1e15||(a>0&&a<1e-7))?v.toPrecision(8).replace(/\.?0+(e|$)/,'$1'):v)};
+function calcShowE(){return dig(calcE.replace(/\*/g,'×').replace(/\//g,'÷').replace(/-/g,'−'))}
+function calcLive(){
+  if(calcR)return dig(calcR);
+  if(!/[+\-*\/%]/.test(calcE.replace(/^-/,'')))return '';
+  try{return dig(calcFmt(calcEval(calcE)))}catch(e){return ''}
+}
+var calcEl=null,calcRl=null;
+function calcPaint(){if(!calcEl)return;calcEl.textContent=calcE?calcShowE():' ';calcRl.textContent=calcDone?dig(calcR):(calcLive()||(calcE?'':dig('0')))}
+function calcKey(k){
+  const isOp=c=>/^[+\-*\/]$/.test(c);
+  if(k==='C'){calcE='';calcR='';calcDone=false}
+  else if(k==='del'){if(calcDone){calcE='';calcR='';calcDone=false}else calcE=calcE.slice(0,-1)}
+  else if(k==='='){try{if(calcE){calcR=calcFmt(calcEval(calcE));calcDone=true}}catch(e){toast('عملية غير صحيحة')}}
+  else if(k==='ins'){
+    let r=calcR;
+    if(!r&&calcE){try{r=calcFmt(calcEval(calcE))}catch(e){toast('عملية غير صحيحة');return}}
+    if(!r){toast('لا توجد نتيجة');return}
+    insert(dig(r));updateSugg();S.mode=calcFrom&&calcFrom!=='calc'?calcFrom:'letters';render();return;
+  }
+  else{
+    if(calcDone){if(isOp(k)||k==='%')calcE=calcR;else calcE='';calcDone=false;calcR=''}
+    const last=calcE.slice(-1),cur=(calcE.match(/[\d.]*$/)||[''])[0];
+    if(/^\d$/.test(k))calcE+=k;
+    else if(k==='.'){if(cur.indexOf('.')<0)calcE+=cur?'.':'0.'}
+    else if(k==='%'){if(/\d/.test(last))calcE+='%'}
+    else if(isOp(k)){
+      if(!calcE){if(k==='-')calcE='-'}
+      else if(isOp(last)){if(calcE.length>1||k==='-')calcE=calcE.slice(0,-1)+k}
+      else calcE+=k;
+    }
+  }
+  gvib(6);calcPaint();
+}
+function renderCalc(){
+  const wrap=document.createElement('div');wrap.className='calcpad';
+  const top=document.createElement('div');top.className='ctop';
+  const d=document.createElement('div');d.className='key cdisp';
+  calcEl=document.createElement('div');calcEl.className='ce';calcRl=document.createElement('div');calcRl.className='cr';
+  d.appendChild(calcEl);d.appendChild(calcRl);top.appendChild(d);
+  top.appendChild(makeKey({type:'calc',k:'ins',label:'إدراج',cls:'accent'}));
+  wrap.appendChild(top);
+  const g=document.createElement('div');g.className='cgrid';
+  const K=(l,k,c)=>({type:'calc',k,label:l,cls:c||''});
+  [K('C','C','fn'),K('⌫','del','fn'),K('%','%','fn'),K('÷','/','fn'),
+   K(dig('7'),'7'),K(dig('8'),'8'),K(dig('9'),'9'),K('×','*','fn'),
+   K(dig('4'),'4'),K(dig('5'),'5'),K(dig('6'),'6'),K('−','-','fn'),
+   K(dig('1'),'1'),K(dig('2'),'2'),K(dig('3'),'3'),K('+','+','fn'),
+   {type:'mode',to:(calcFrom&&calcFrom!=='calc'?calcFrom:'letters'),label:'↩',cls:'fn'},K(dig('0'),'0'),K('.','.'),K('=','=','accent')
+  ].forEach(c=>g.appendChild(makeKey(c)));
+  wrap.appendChild(g);keysEl.appendChild(wrap);calcPaint();
+}
+
+/* ---------- لوحة تحريك المؤشر (تراك باد) ---------- */
+function padAct(a){
+  if(a==='selectall')A.selectAll();
+  else if(a==='copy'){if(A.copy()){toast('تم النسخ');setTimeout(grabClip,150)}}
+  else if(a==='paste'){A.paste();setTimeout(updateSugg,60)}
+}
+function renderPad(){
+  const wrap=document.createElement('div');wrap.className='padwrap';
+  const sf=document.createElement('div');sf.className='cpad';
+  sf.innerHTML='<div>اسحب بإصبعك لتحريك المؤشر<br><small>اضغط مطولاً ثم اسحب لتحديد النص</small></div>';
+  let id=-1,lx=0,ly=0,x0=0,y0=0,ax=0,ay=0,sel=false,moved=false,t=null;
+  const STEP_X=14,STEP_Y=30;
+  sf.addEventListener('pointerdown',e=>{id=e.pointerId;try{sf.setPointerCapture(id)}catch(_){}
+    lx=x0=e.clientX;ly=y0=e.clientY;ax=ay=0;sel=false;moved=false;
+    t=setTimeout(()=>{if(!moved){let ok=false;try{ok=A.selBegin()}catch(_){}
+      if(ok){sel=true;sf.classList.add('sel');gvib(15)}}},550)});
+  sf.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;
+    const dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;
+    if(!moved&&(Math.abs(e.clientX-x0)>10||Math.abs(e.clientY-y0)>10)){moved=true;if(!sel)clearTimeout(t)}
+    ax+=dx;ay+=dy;
+    const nx=Math.trunc(ax/STEP_X);
+    if(nx){ax-=nx*STEP_X;const n=S.lang==='ar'?-nx:nx;try{sel?A.extend(n):A.move(n)}catch(_){}gvib(3)}
+    if(!sel){const ny=Math.trunc(ay/STEP_Y);if(ny){ay-=ny*STEP_Y;try{A.moveV(ny)}catch(_){}gvib(3)}}});
+  const end=()=>{clearTimeout(t);id=-1;sel=false;sf.classList.remove('sel');setTimeout(updateSugg,40)};
+  sf.addEventListener('pointerup',end);sf.addEventListener('pointercancel',end);
+  wrap.appendChild(sf);
+  const bar=document.createElement('div');bar.className='cpbar';
+  [{type:'mode',to:'letters',label:'↩',cls:'fn'},{type:'padact',a:'selectall',label:'تحديد الكل',cls:'fn'},{type:'padact',a:'copy',label:'نسخ',cls:'fn'},{type:'padact',a:'paste',label:'لصق',cls:'fn'},{type:'bksp',label:'⌫',cls:'fn'}]
+    .forEach(c=>bar.appendChild(makeKey(c)));
+  wrap.appendChild(bar);keysEl.appendChild(wrap);
+}
 function renderNum(){
   const wrap=document.createElement('div');wrap.className='numpad';
   const side=document.createElement('div');side.className='nside';
+  side.appendChild(makeKey({type:'mode',to:'calc',label:'🖩',cls:'fn'}));
   ['.','+','×','/','-',',','=','%','(',')',':',';','@','#','*','&','!','؟','،','"',"'"].forEach(c=>side.appendChild(makeKey({type:'char',ch:c,raw:c,label:c,cls:'fn'})));
   wrap.appendChild(side);
   const g=document.createElement('div');g.className='ngrid';

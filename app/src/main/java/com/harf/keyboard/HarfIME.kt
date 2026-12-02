@@ -426,6 +426,38 @@ class HarfIME : InputMethodService() {
             c.setSelection(p, p)
         }
 
+        private var selAnchor = -1
+        private var selFocus = -1
+
+        /** بدء تحديد بالسحب من لوحة المؤشر: يثبّت نقطة البداية */
+        @JavascriptInterface
+        fun selBegin(): Boolean {
+            val c = ic ?: return false
+            val et = c.getExtractedText(ExtractedTextRequest(), 0) ?: return false
+            if (et.text == null || et.selectionStart < 0) return false
+            selAnchor = et.startOffset + et.selectionStart
+            selFocus = et.startOffset + et.selectionEnd
+            return true
+        }
+
+        /** توسيع التحديد n حرفاً (سالب = لليسار منطقياً) */
+        @JavascriptInterface
+        fun extend(n: Int) {
+            val c = ic ?: return
+            if (selAnchor < 0) return
+            val et = c.getExtractedText(ExtractedTextRequest(), 0) ?: return
+            val max = et.startOffset + (et.text?.length ?: 0)
+            selFocus = (selFocus + n).coerceIn(0, max)
+            c.setSelection(minOf(selAnchor, selFocus), maxOf(selAnchor, selFocus))
+        }
+
+        /** تحريك المؤشر n سطراً (سالب = للأعلى) */
+        @JavascriptInterface
+        fun moveV(n: Int) {
+            val code = if (n < 0) KeyEvent.KEYCODE_DPAD_UP else KeyEvent.KEYCODE_DPAD_DOWN
+            repeat(abs(n)) { sendDownUpKeyEvents(code) }
+        }
+
         @JavascriptInterface
         fun enter() {
             val ei = currentInputEditorInfo
