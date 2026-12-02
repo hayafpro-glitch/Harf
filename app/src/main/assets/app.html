@@ -144,7 +144,7 @@ input[type=range].hue::-webkit-slider-thumb{-webkit-appearance:none;width:26px;h
 .li:last-child{border-bottom:0}.li:active{background:var(--key2)}
 .li .t{flex:1;min-width:0}.li .t b{display:block;font-size:16px;font-weight:600}
 .li .t small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.li .ch{width:20px;height:20px;stroke:var(--muted);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.li .ch{width:20px;height:20px;stroke:var(--muted);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;background:none;border:0;padding:0;border-radius:0;min-width:0;display:block}
 .ico{width:44px;height:44px;border-radius:14px;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent);display:grid;place-items:center;flex-shrink:0}
 .ico svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .ico.sm{width:36px;height:36px;border-radius:11px}.ico.sm svg{width:19px;height:19px}
@@ -165,6 +165,8 @@ input[type=range].hue::-webkit-slider-thumb{-webkit-appearance:none;width:26px;h
 .chip{display:inline-flex;align-items:center;gap:6px;background:var(--key2);color:var(--text);border-radius:20px;padding:7px 12px;font-size:14px;border:0;font-family:inherit}
 .chip button{border:0;background:transparent;color:var(--muted);font-size:15px;padding:0 2px;line-height:1}
 .chip.act{background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent)}
+.chip svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.chip small{opacity:.7;font-size:11.5px}
 .sc{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
 .sc:last-child{border-bottom:0}
 .sc b{background:var(--key2);color:var(--accent);padding:4px 10px;border-radius:9px;font-size:14px;flex-shrink:0;max-width:38%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -235,7 +237,7 @@ input[type=range].hue::-webkit-slider-thumb{-webkit-appearance:none;width:26px;h
 .tbe-c.ph{opacity:.3}
 .tbe-g{position:fixed;z-index:99999;pointer-events:none;margin:0;box-shadow:0 10px 26px rgba(0,0,0,.45);transform:scale(1.12);background:var(--accent)!important;color:var(--accentText)!important}
 .tbe-g span{color:inherit}
-.hero2 .ch{width:20px;height:20px;stroke:var(--muted);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hero2 .ch{width:20px;height:20px;stroke:var(--muted);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;background:none;border:0;padding:0;border-radius:0;min-width:0;display:block}
 .trstep{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:14px;margin-bottom:12px}
 .trstep .sh{display:flex;align-items:center;gap:10px;margin-bottom:8px}
 .trstep .n{width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--accentText);display:grid;place-items:center;font-weight:800;font-size:14px;flex-shrink:0}
@@ -428,7 +430,7 @@ const THEMES=[
  {id:'neon',name:'نيون',tags:'وردي متحرك توهج',sec:'more',kb:'#0a0a12',key:'#15151f',kt:'#f4f4ff',ac:'#ff3df0',at:'#16001a',star:1}
 ];
 const D={lang:'ar',digits:'western',sound:true,soundStyle:'iphone',soundStyleLetters:'inherit',soundStyleSpace:'inherit',soundStyleDelete:'inherit',soundStyleEnter:'inherit',soundStyleToolbar:'inherit',soundVolume:65,soundLetters:true,soundSpace:true,soundDelete:true,soundEnter:true,soundToolbar:true,vibrate:false,vibrateAdaptive:true,vibrateGestures:true,vibrateLetters:true,vibrateSpace:true,vibrateDelete:true,vibrateEnter:true,vibrateToolbar:true,vibrateStyle:'medium',vibrateIntensity:70,vibrateCustomMs:12,preview:true,theme:'tolqar',kh:55,gx:-1,gy:-1,rw:[100,100,100,100,100],dblSpace:true,numRow:true,kw:100,fs:100,al:'center',tbMode:'auto',fx:'pop',anim:true,
-  phrases:[],shortcuts:[],userWords:[],trChip:true,trFloat:false,trTo:'auto',trTarget:'auto',trSide:'right',trY:30,trSize:1,trHide:8,
+  phrases:[],phraseGroups:null,shortcuts:[],userWords:[],trChip:true,trFloat:false,trTo:'auto',trTarget:'auto',trSide:'right',trY:30,trSize:1,trHide:8,
   learn:true,incognito:false,sgWords:true,sgNext:true,sgEmoji:true,autoFix:true,autoCap:true,scOn:true,
   swipe:true,swipeTrail:true,swipeSens:1,spaceCursor:true,voiceKey:true,voiceLang:'auto',voiceSpace:true,appLang:'ar',customThemes:[],stat_words:0,stat_clips:0};
 function reloadD(){try{Object.assign(D,JSON.parse(A.loadSettings()||'{}'))}catch(e){}}
@@ -464,6 +466,7 @@ function sanitize(o){
       if(HX(t.pb))x.pb=t.pb;if(HX(t.pt))x.pt=t.pt;
       x.dual=0;if(t.dual&&t.nt&&typeof t.nt==='object'&&F.every(f=>HX(t.nt[f]))){x.dual=1;x.nt={};F.forEach(f=>x.nt[f]=t.nt[f]);x.nt.ao=t.nt.ao?1:0;x.nt.pb=HX(t.nt.pb)?t.nt.pb:'';x.nt.pt=HX(t.nt.pt)?t.nt.pt:''}
       return x}).slice(0,12)}
+  if(Array.isArray(o.phraseGroups)){const pg=o.phraseGroups.filter(g=>g&&typeof g.n==='string'&&g.n.trim()&&Array.isArray(g.p)).slice(0,8).map(g=>({n:g.n.trim().slice(0,16),p:g.p.filter(x=>typeof x==='string'&&x.trim()).map(x=>x.trim().slice(0,300)).slice(0,60)}));if(pg.length)r.phraseGroups=pg}
   if(Array.isArray(o.phrases))r.phrases=o.phrases.filter(x=>typeof x==='string'&&x.trim()).map(x=>x.trim().slice(0,200)).slice(0,40);
   if(Array.isArray(o.shortcuts)){const seen=new Set();r.shortcuts=o.shortcuts.filter(x=>x&&typeof x.k==='string'&&typeof x.v==='string'&&x.k&&x.v&&!/\s/.test(x.k)&&x.k.length<=30).map(x=>({k:x.k,v:x.v.slice(0,2000)})).filter(x=>!seen.has(x.k)&&seen.add(x.k)).slice(0,100)}
   ['tb1','tb2'].forEach(k=>{if(Array.isArray(o[k]))r[k]=[...new Set(o[k].filter(x=>typeof x==='string'&&TBS[x]))].slice(0,8)});
@@ -488,6 +491,9 @@ const IC={
  doc:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
  bug:'<rect x="8" y="7" width="8" height="12" rx="4"/><path d="M12 7V4M8 11H4M16 11h4M8 16H5M16 16h3M9 4l1.5 2M15 4l-1.5 2"/>',
  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+ chat:'<path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5l-5.1 1.5L5 15.9A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 10h7M8.5 13.5h4.5"/>',
+ pup:'<path d="m6 15 6-6 6 6"/>',
+ pdn:'<path d="m6 9 6 6 6-6"/>',
  edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
  trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
  up:'<path d="M12 16V4m0 0L8 8m4-4 4 4M4 15v4h16v-4"/>',
@@ -706,34 +712,39 @@ function trPreview(){
   const sb=$('#simB');if(sb&&!sb.hidden)placeTrBubble($('#simScr'),sb);
 }
 const SIM_LANGS=[['ar','العربية','مرحباً! هل يمكنك إعطائي ضمان لهذا الهاتف؟'],['fr','Français','Bonjour ! Pouvez-vous me donner une garantie sur ce téléphone ?'],['es','Español','¡Hola! ¿Puede darme una garantía para este teléfono?'],['de','Deutsch','Hallo! Können Sie mir eine Garantie auf dieses Telefon geben?'],['tr','Türkçe','Merhaba! Bana bu telefon için bir garanti verebilir misiniz?'],['ur','اردو','ہیلو! کیا آپ مجھے اس فون پر وارنٹی دے سکتے ہیں؟'],['ru','Русский','Здравствуйте! Можете ли вы дать мне гарантию на этот телефон?'],['it','Italiano','Ciao! Puoi darmi una garanzia su questo telefono?']];
+/* ---------- العبارات السريعة: بيانات مشتركة مع الكيبورد (phraseGroups) ---------- */
+const PH_DEF=()=>[{"n": "أذكار", "p": ["سبحان الله وبحمده", "سبحان الله العظيم", "الحمد لله رب العالمين", "لا إله إلا الله", "الله أكبر", "أستغفر الله وأتوب إليه", "لا حول ولا قوة إلا بالله", "اللهم صلِّ وسلِّم على نبينا محمد", "حسبي الله ونعم الوكيل", "ما شاء الله لا قوة إلا بالله", "بسم الله", "إن شاء الله"]}, {"n": "تحيات", "p": ["السلام عليكم ورحمة الله وبركاته", "وعليكم السلام ورحمة الله وبركاته", "صباح الخير", "مساء الخير", "أهلاً وسهلاً", "حياك الله", "جزاك الله خيراً", "بارك الله فيك", "يعطيك العافية", "الله يعافيك", "مع السلامة", "كل عام وأنتم بخير"]}, {"n": "أعمال", "p": ["تم استلام طلبك وجاري العمل عليه", "شكراً لتواصلك، كيف أقدر أخدمك؟", "سيتم الرد عليك في أقرب وقت", "نعتذر عن التأخير", "تفضل بزيارة موقعنا", "السعر شامل التوصيل", "هل تحتاج أي مساعدة أخرى؟", "شكراً لثقتكم بنا"]}];
+function phGetG(){
+  if(Array.isArray(D.phraseGroups)&&D.phraseGroups.length)return D.phraseGroups.map(g=>({n:g.n,p:g.p.slice()}));
+  const g=PH_DEF();g.push({n:'مخصصة',p:(D.phrases||[]).slice()});return g;
+}
+const phCount=()=>phGetG().reduce((n,g)=>n+g.p.length,0);
 function renderCustom(){
   $('#customBody').innerHTML=
   `<h2>المظهر</h2>
-   <button class="hero2" id="lookHero">${ICO('sliders')}<span class="t"><b>تخصيص الكيبورد</b><small>معاينة حيّة للكيبورد: الارتفاع، العرض، المسافات، عرض كل صف، حجم الخط. الثيم الحالي: ${esc((findTheme(D.theme)||THEMES[0]).name)}.</small></span><svg class="ch" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
-   <button class="hero2" id="tbHero">${ICO('tbar')}<span class="t"><b>ترتيب الأشرطة</b><small>رتّب أزرار الشريطين العلويين بالسحب والإفلات، وانقلها بين الشريطين، وأخفِ ما لا تحتاجه.</small></span><svg class="ch" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+   <div class="card flat">
+   <button class="li" id="lookHero">${ICO('sliders')}<span class="t"><b>تخصيص الكيبورد</b><small>الثيم: ${esc((findTheme(D.theme)||THEMES[0]).name)} · الأبعاد والخط</small></span><svg class="ch" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+   <button class="li" id="tbHero">${ICO('tbar')}<span class="t"><b>ترتيب الأشرطة</b><small>رتّب أزرار الشريطين بالسحب وأخفِ ما لا تحتاجه</small></span><svg class="ch" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button></div>
    <h2>اللغات والكتابة</h2>
-   <div class="card">
-   ${toggle('numRow','صف الأرقام فوق الحروف')}
-   ${seg('digits','شكل الأرقام',[['western','123'],['arabic','١٢٣']])}
-   ${toggle('preview','تكبير الحرف عند الضغط')}
-   ${select('tbMode','شريط الأدوات',[['auto','يتبدّل مع الاقتراحات'],['show','الصفان ظاهران دائماً'],['hide','الاقتراحات فقط']])}</div>
+   <div class="card flat"><button class="li" id="ltHero">${ICO('type')}<span class="t"><b>اللغات والكتابة</b><small>الأرقام، تكبير الحرف، وشريط الأدوات</small></span><svg class="ch" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button></div>
    <h2>الترجمة</h2>
-   <button class="hero2" id="trHero">${ICO('tr')}<span class="t"><b>انسخ وترجم</b><small>انسخ أي نص في أي تطبيق فتظهر ترجمته فوراً. حدّد مكان الزر وحجمه وجرّبه.</small></span><span class="stbadge ${(D.trFloat||D.trChip)?'':'off'}">${(D.trFloat||D.trChip)?'مفعّل':'متوقف'}</span><svg class="ch" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
-   <h2>عبارات سريعة</h2>
-   <div class="card pad"><textarea id="ph" placeholder="سطر لكل عبارة، وتظهر في زر العبارات بالكيبورد">${esc((D.phrases||[]).join('\n'))}</textarea></div>
+   <div class="card flat"><button class="li" id="trHero">${ICO('tr')}<span class="t"><b>انسخ وترجم</b><small>ترجمة فورية لأي نص تنسخه</small></span><span class="stbadge ${(D.trFloat||D.trChip)?'':'off'}">${(D.trFloat||D.trChip)?'مفعّل':'متوقف'}</span><svg class="ch" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button></div>
+   <h2>العبارات السريعة</h2>
+   <div class="card flat"><button class="li" id="phHero">${ICO('chat')}<span class="t"><b>العبارات السريعة</b><small>أذكار، تحيات، أعمال… أضف وعدّل ورتّب</small></span><span class="stbadge">${phCount()} عبارة</span><svg class="ch" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button></div>
    <h2>الصوت والاهتزاز</h2>
-   <button class="hero2" id="soundHero">${ICO('sound')}<span class="t"><b>صوت كيبورد هياف برو</b><small>أنماط صوتية مستقلة لكل مفتاح، واهتزاز ذكي يتكيّف مع كتابتك.</small></span><span class="stbadge ${D.sound||D.vibrate?'':'off'}">${D.sound||D.vibrate?'مفعّل':'متوقف'}</span><svg class="ch" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>`;
+   <div class="card flat"><button class="li" id="soundHero">${ICO('sound')}<span class="t"><b>صوت كيبورد هياف برو</b><small>أنماط صوتية لكل مفتاح واهتزاز ذكي</small></span><span class="stbadge ${D.sound||D.vibrate?'':'off'}">${D.sound||D.vibrate?'مفعّل':'متوقف'}</span><svg class="ch" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button></div>`;
   const B=$('#customBody');bindGeneric(B);
   $('#trHero').onclick=()=>openPage('copytr');
   $('#soundHero')?.addEventListener('click',()=>openPage('soundpro'));
+  $('#ltHero').onclick=()=>openPage('langtype');
+  $('#phHero').onclick=()=>openPage('phrases');
   $('#lookHero').onclick=()=>openPage('look');
   $('#tbHero').onclick=()=>openPage('tbar');
-  let pt;$('#ph').oninput=e=>{clearTimeout(pt);const v=e.target.value;pt=setTimeout(()=>set('phrases',v.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,40)),400)};
 }
 
 /* ---------- المزيد ---------- */
 const MORE=[
- ['الكتابة',[['soundpro','sound','صوت كيبورد هياف برو','أنماط صوتية لكل مفتاح، واهتزاز ذكي مستقل','صوت نقر لوحة مفاتيح نغمة صوت الحروف المسافة حذف انتر اهتزاز لمس شدة haptic'] ,['typing','type','الكتابة والاقتراحات','التنبؤ، التصحيح، قاموسي','اقتراحات تنبؤ تصحيح قاموس كلمات رموز تعبيرية'],['swipe','swipe','الكتابة بالسحب','السحب، الحساسية، الأثر','سحب تمرير gesture حساسية'],['voice','mic','الإدخال الصوتي','الميكروفون ولغة الصوت','صوت إملاء ميكروفون'],['shortcuts','bolt','الاختصارات','اختصارات وعبارات متكررة','اختصار عبارات نص لصق']]],
+ ['الكتابة',[['soundpro','sound','صوت كيبورد هياف برو','أنماط صوتية لكل مفتاح، واهتزاز ذكي مستقل','صوت نقر لوحة مفاتيح نغمة صوت الحروف المسافة حذف انتر اهتزاز لمس شدة haptic'] ,['phrases','chat','العبارات السريعة','تصنيفات، إضافة، تعديل وترتيب','عبارات سريعة أذكار تحيات ردود قوالب رسائل'],['typing','type','الكتابة والاقتراحات','التنبؤ، التصحيح، قاموسي','اقتراحات تنبؤ تصحيح قاموس كلمات رموز تعبيرية'],['swipe','swipe','الكتابة بالسحب','السحب، الحساسية، الأثر','سحب تمرير gesture حساسية'],['voice','mic','الإدخال الصوتي','الميكروفون ولغة الصوت','صوت إملاء ميكروفون'],['shortcuts','bolt','الاختصارات','اختصارات وعبارات متكررة','اختصار عبارات نص لصق']]],
  ['البيانات والخصوصية',[['privacy','shield','الخصوصية والأمان','التعلّم، وضع الخصوصية، مسح البيانات','خصوصية أمان حماية'],['backup','cloud','النسخ الاحتياطي','تصدير واستيراد محلي','نسخ احتياطي استيراد تصدير'],['lang','globe','لغة التطبيق','العربية · English قيد التطوير','لغة']]],
  ['الدعم',[['help','help','المساعدة والدعم','الأسئلة الشائعة وحل المشكلات','مساعدة دعم مشكلة فحص'],['share','share','شارك التطبيق','أرسل كيبورد هياف برو لأصدقائك','مشاركة رابط'],['about','user','حول المطور','الإصدار، التواصل، التراخيص','مطور حول إصدار تراخيص']]]
 ];
@@ -757,7 +768,7 @@ function openPage(id){
   $('#sub').classList.add('show');$('#subBody').scrollTop=0;
   const B=$('#subBody');bindGeneric(B);accordion(B);P.bind&&P.bind(B);
 }
-function closePage(){if(!subOpen)return false;const was=subOpen;subOpen=null;if((was==='copytr'||was==='look')&&$('#trHero'))renderCustom();$('#sub').classList.remove('show');$('#subBody').classList.remove('nt');return true}
+function closePage(){if(!subOpen)return false;const was=subOpen;subOpen=null;if($('#trHero'))renderCustom();$('#sub').classList.remove('show');$('#subBody').classList.remove('nt');return true}
 $('#subBack').onclick=closePage;
 const rerender=()=>{const y=$('#subBody').scrollTop;const id=subOpen;if(!id)return;const B=$('#subBody');B.innerHTML='<div>'+PAGES[id].render()+'</div>';bindGeneric(B);accordion(B);PAGES[id].bind&&PAGES[id].bind(B);B.scrollTop=y};
 
@@ -927,6 +938,91 @@ soundpro:{title:'صوت كيبورد هياف برو',render:()=>{
  };
  }},
 
+ langtype:{title:'اللغات والكتابة',render:()=>`
+ <h2>الأرقام والحروف</h2><div class="card">
+ ${toggle('numRow','صف الأرقام فوق الحروف','يضيف صفاً للأرقام أعلى لوحة الحروف')}
+ ${seg('digits','شكل الأرقام',[['western','123'],['arabic','١٢٣']])}
+ ${toggle('preview','تكبير الحرف عند الضغط','يظهر الحرف مكبّراً فوق المفتاح أثناء الكتابة')}</div>
+ <h2>شريط الأدوات</h2><div class="card">
+ ${select('tbMode','وضع الشريط',[['auto','يتبدّل مع الاقتراحات'],['show','الصفان ظاهران دائماً'],['hide','الاقتراحات فقط']])}</div>
+ `},
+phrases:{title:'العبارات السريعة',render:()=>`
+ ${info('عباراتك تظهر في زر العبارات بالكيبورد. أضف وعدّل ورتّب في أي تصنيف، وأنشئ تصنيفاتك الخاصة.','info')}
+ <h2>التصنيفات <span class="badge" id="phGCount"></span></h2>
+ <div class="card pad">
+  <div class="chips" id="phTabs" style="padding-top:0"></div>
+  <div class="add" id="phCatForm" style="display:none;padding:0 0 12px"><input type="text" id="phCatName" maxlength="16" placeholder="اسم التصنيف (مثال: عملاء، عائلة)" autocomplete="off"><div style="display:flex;gap:8px"><button class="btn" id="phCatSave">حفظ</button><button class="btn ghost" id="phCatCancel" style="width:40%">إلغاء</button></div></div>
+  <div id="phCatBar" style="display:flex;gap:8px;flex-wrap:wrap;padding-bottom:2px"><button class="chip act" id="phRename">${I('edit')}<span>تسمية</span></button><button class="chip act" id="phBack"><span>تقديم</span></button><button class="chip act" id="phFwd"><span>تأخير</span></button><button class="chip" id="phDelCat" style="color:var(--danger)">${I('trash')}<span>حذف التصنيف</span></button></div>
+ </div>
+ <h2><span id="phFormTitle">إضافة عبارة</span></h2>
+ <div class="card pad"><div class="add" style="padding:0">
+  <textarea id="phText" maxlength="300" placeholder="اكتب العبارة التي تتكرر عليك…"></textarea>
+  <div class="row" style="padding:0;border:0"><span>التصنيف</span><select id="phSel"></select></div>
+  <div style="display:flex;gap:8px"><button class="btn" id="phSave">إضافة</button><button class="btn ghost" id="phCancel" style="display:none;width:40%">إلغاء</button></div>
+ </div></div>
+ <h2><span id="phListTitle"></span> <span class="badge" id="phCount"></span></h2>
+ <div class="card"><div id="phList"></div></div>
+ <button class="btn ghost" id="phReset" style="width:100%;margin-top:12px">استعادة العبارات الافتراضية</button>
+ `,bind:B=>{
+  let G=phGetG(),cur=0,edit=null,catMode=null;
+  const put=()=>set('phraseGroups',G);
+  const iconB=(a,v,i,ic,lab,dis,cls)=>`<button ${cls?`class="${cls}" `:''}data-${a}="${i}" aria-label="${lab}" ${dis?'disabled style="opacity:.25"':''}>${I(ic)}</button>`;
+  const drawTabs=()=>{
+   $('#phTabs').innerHTML=G.map((g,i)=>`<button class="chip ${i===cur?'act':''}" data-t="${i}">${esc(g.n)} <small>${g.p.length}</small></button>`).join('')+(G.length<8?'<button class="chip" id="phAddCat">+ تصنيف</button>':'');
+   $('#phTabs').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{cur=+b.dataset.t;catForm(null);drawAll()});
+   const ac=$('#phAddCat');if(ac)ac.onclick=()=>catForm('new');
+   $('#phGCount').textContent=G.length+'/8';
+   $('#phSel').innerHTML=G.map((g,i)=>`<option value="${i}">${esc(g.n)}</option>`).join('');
+   $('#phSel').value=String(edit?edit.g:cur);
+   $('#phBack').disabled=cur===0;$('#phFwd').disabled=cur===G.length-1;
+   $('#phBack').style.opacity=cur===0?.35:1;$('#phFwd').style.opacity=cur===G.length-1?.35:1;
+  };
+  const drawList=()=>{
+   const g=G[cur],a=g.p;
+   $('#phListTitle').textContent='عبارات «'+g.n+'»';$('#phCount').textContent=a.length+'/60';
+   $('#phList').innerHTML=a.length?a.map((t,i)=>`<div class="sc" style="align-items:flex-start"><span style="white-space:normal;overflow:visible;text-overflow:clip;color:var(--text);line-height:1.7;padding-top:4px">${esc(t)}</span>${iconB('u',0,i,'pup','أعلى',i===0)}${iconB('dn',0,i,'pdn','أسفل',i===a.length-1)}${iconB('e',0,i,'edit','تعديل',false)}${iconB('d',0,i,'trash','حذف',false,'del')}</div>`).join(''):'<div class="empty">لا توجد عبارات في هذا التصنيف بعد</div>';
+   const L=$('#phList');
+   L.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{const i=+b.dataset.u;[a[i-1],a[i]]=[a[i],a[i-1]];put();drawList()});
+   L.querySelectorAll('[data-dn]').forEach(b=>b.onclick=()=>{const i=+b.dataset.dn;[a[i+1],a[i]]=[a[i],a[i+1]];put();drawList()});
+   L.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{const i=+b.dataset.e;edit={g:cur,i};$('#phText').value=a[i];$('#phSel').value=String(cur);$('#phSave').textContent='حفظ التعديل';$('#phFormTitle').textContent='تعديل عبارة';$('#phCancel').style.display='';$('#subBody').scrollTop=0;$('#phText').focus()});
+   L.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const i=+b.dataset.d;a.splice(i,1);if(edit&&edit.g===cur){if(edit.i===i)resetForm();else if(edit.i>i)edit.i--}put();drawTabs();drawList()});
+  };
+  const drawAll=()=>{drawTabs();drawList()};
+  const resetForm=()=>{edit=null;$('#phText').value='';$('#phSave').textContent='إضافة';$('#phFormTitle').textContent='إضافة عبارة';$('#phCancel').style.display='none';$('#phSel').value=String(cur)};
+  const catForm=m=>{catMode=m;$('#phCatForm').style.display=m?'':'none';if(m){$('#phCatName').value=m==='rename'?G[cur].n:'';$('#phCatName').focus()}};
+  /* التصنيفات */
+  $('#phRename').onclick=()=>catForm('rename');
+  $('#phCatCancel').onclick=()=>catForm(null);
+  $('#phCatSave').onclick=()=>{
+   const n=$('#phCatName').value.trim().slice(0,16);
+   if(!n){toast('اكتب اسم التصنيف');return}
+   if(G.some((g,i)=>g.n===n&&!(catMode==='rename'&&i===cur))){toast('هذا التصنيف موجود');return}
+   if(catMode==='new'){if(G.length>=8){toast('وصلت للحد الأقصى (8 تصنيفات)');return}G.push({n,p:[]});cur=G.length-1}else G[cur].n=n;
+   put();catForm(null);drawAll();toast('تم الحفظ');
+  };
+  $('#phBack').onclick=()=>{if(cur>0){[G[cur-1],G[cur]]=[G[cur],G[cur-1]];cur--;put();drawAll()}};
+  $('#phFwd').onclick=()=>{if(cur<G.length-1){[G[cur+1],G[cur]]=[G[cur],G[cur+1]];cur++;put();drawAll()}};
+  arm($('#phDelCat'),'اضغط مرة أخرى للحذف',()=>{
+   if(G.length<=1){toast('لازم يبقى تصنيف واحد على الأقل');return}
+   G.splice(cur,1);cur=Math.min(cur,G.length-1);edit=null;put();resetForm();catForm(null);drawAll();toast('تم حذف التصنيف');
+  });
+  /* العبارات */
+  $('#phCancel').onclick=()=>{resetForm();drawTabs()};
+  $('#phSave').onclick=()=>{
+   const t=$('#phText').value.replace(/\s+$/,'').replace(/^\s+/,'');
+   if(!t){toast('اكتب العبارة أولاً');return}
+   const to=+$('#phSel').value,tg=G[to];if(!tg)return;
+   const same=edit&&edit.g===to;
+   if(tg.p.some((x,i)=>x===t&&!(same&&i===edit.i))){toast('هذه العبارة موجودة في «'+tg.n+'»');return}
+   if(edit){
+    if(same)tg.p[edit.i]=t;
+    else{if(tg.p.length>=60){toast('التصنيف ممتلئ (60 عبارة)');return}G[edit.g].p.splice(edit.i,1);tg.p.push(t)}
+   }else{if(tg.p.length>=60){toast('التصنيف ممتلئ (60 عبارة)');return}tg.p.push(t)}
+   const was=!!edit;cur=to;put();resetForm();drawAll();toast(was?'تم حفظ التعديل':'تمت الإضافة');
+  };
+  arm($('#phReset'),'اضغط مرة أخرى للتأكيد',()=>{set('phraseGroups',null);G=phGetG();cur=0;resetForm();catForm(null);drawAll();toast('تمت استعادة العبارات الافتراضية')});
+  drawAll();
+ }},
  typing:{title:'الكتابة والاقتراحات',render:()=>`
  ${tryBox()}
  <h2>الاقتراحات</h2><div class="card">
@@ -1166,7 +1262,7 @@ backup:{title:'النسخ الاحتياطي',render:()=>`
   <li><i></i><div>كل الإعدادات والتفضيلات<small>المظهر، الأحجام، الصوت، الترجمة، الكتابة بالسحب، الإملاء…</small></div></li>
   <li><i></i><div>الاختصارات: ${(D.shortcuts||[]).length}</div></li>
   <li><i></i><div>القاموس الشخصي: ${(D.userWords||[]).length}</div></li>
-  <li><i></i><div>العبارات السريعة: ${(D.phrases||[]).length}</div></li></ul>
+  <li><i></i><div>العبارات السريعة: ${phCount()}</div></li></ul>
   <div class="note" style="padding-bottom:0">لا تتضمّن النسخة الكلمات المتعلَّمة أو سجل الحافظة، حمايةً لخصوصيتك.</div></div>
  <div style="display:flex;flex-direction:column;gap:10px;margin-top:6px">
   <button class="btn" id="bkOut">${I('up')}تصدير التفضيلات</button>

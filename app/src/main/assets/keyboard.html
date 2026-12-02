@@ -98,6 +98,9 @@ body:not(.dev){background:var(--kbBg,var(--kb))}
 .emo-grid.ph{grid-template-columns:repeat(2,1fr);gap:6px;align-content:start}
 .ph-k{border:0;background:var(--key);color:var(--keyText);border-radius:10px;min-height:44px;font:inherit;font-size:15px;padding:6px;line-height:1.4}
 .ph-k.press{background:var(--keyActive)}
+.emo-tab.ph-tab{font-size:14px;padding:0 12px;white-space:nowrap;flex:1 0 auto;opacity:.7}
+.emo-tab.ph-tab.on{opacity:1;background:var(--key2)}
+.ph-add{margin-top:10px;border:0;background:var(--key2);color:var(--accent);border-radius:10px;padding:8px 14px;font:inherit;font-size:14px}
 .key.cat.t{font-size:14px;opacity:.7}
 textarea.ph-ta{width:100%;min-height:80px;background:var(--key);color:var(--text);border:0;border-radius:10px;padding:8px;font:inherit;font-size:14px;margin-top:6px}
 .toolbar.t2{height:42px;margin:0 2px 6px;border-bottom:1px solid var(--line);padding:0}
@@ -346,7 +349,7 @@ input[type=range]{accent-color:var(--accent);width:140px}
     <label class="opt"><span>صف الأرقام فوق الحروف</span><input type="checkbox" id="oNum"></label>
     <label class="opt"><span>مسافتان متتاليتان = نقطة</span><input type="checkbox" id="oDbl"></label>
     <div class="opt"><span>شكل الأرقام</span><div class="seg" id="oDig"><button data-v="western">123</button><button data-v="arabic">١٢٣</button></div></div>
-    <div class="opt" style="display:block"><span>عباراتك المخصصة (سطر لكل عبارة)</span><textarea class="ph-ta" id="oPh"></textarea></div>
+    <div class="opt"><span>العبارات السريعة</span><button class="btn ghost" id="oPhOpen">إدارة العبارات</button></div>
     <div class="opt"><span>الكلمات المتعلَّمة</span><button class="btn ghost" id="oForget">مسح</button></div>
     <div class="grp">اللمس والصوت</div>
     <label class="opt"><span>صوت النقر</span><input type="checkbox" id="oSound"></label><div class="opt"><span>النمط الصوتي</span><select id="oSoundStyle"><option value="click">نقرة</option><option value="typewriter">كاتبة</option><option value="bubble">فقاعة</option><option value="wood">خشبي</option><option value="system">النظام</option><option value="iphone">آيفون</option></select></div><div class="opt"><span>مستوى الصوت</span><input type="range" min="0" max="100" id="oSoundVolume"></div>
@@ -925,10 +928,20 @@ let phCat='أذكار';
 const PH={'أذكار':['سبحان الله وبحمده','سبحان الله العظيم','الحمد لله رب العالمين','لا إله إلا الله','الله أكبر','أستغفر الله وأتوب إليه','لا حول ولا قوة إلا بالله','اللهم صلِّ وسلِّم على نبينا محمد','حسبي الله ونعم الوكيل','ما شاء الله لا قوة إلا بالله','بسم الله','إن شاء الله'],
 'تحيات':['السلام عليكم ورحمة الله وبركاته','وعليكم السلام ورحمة الله وبركاته','صباح الخير','مساء الخير','أهلاً وسهلاً','حياك الله','جزاك الله خيراً','بارك الله فيك','يعطيك العافية','الله يعافيك','مع السلامة','كل عام وأنتم بخير'],
 'أعمال':['تم استلام طلبك وجاري العمل عليه','شكراً لتواصلك، كيف أقدر أخدمك؟','سيتم الرد عليك في أقرب وقت','نعتذر عن التأخير','تفضل بزيارة موقعنا','السعر شامل التوصيل','هل تحتاج أي مساعدة أخرى؟','شكراً لثقتكم بنا']};
+/* التصنيفات من إعدادات التطبيق (phraseGroups)، وإلا الافتراضية + «مخصصة» القديمة */
+function phGroups(){
+  if(Array.isArray(S.phraseGroups)&&S.phraseGroups.length)return S.phraseGroups;
+  const g=Object.keys(PH).map(n=>({n,p:PH[n]}));g.push({n:'مخصصة',p:S.phrases||[]});return g;
+}
 function renderPhrases(){
+  const G=phGroups(),cur=G.find(g=>g.n===phCat)||G[0];phCat=cur.n;
   const grid=document.createElement('div');grid.className='emo-grid ph';grid.style.direction='rtl';
-  const list=phCat==='مخصصة'?(S.phrases||[]):PH[phCat];
-  if(!list.length)grid.innerHTML='<div class="emo-empty" style="grid-column:1/-1">أضف عباراتك من الإعدادات</div>';
+  const list=cur.p||[];
+  if(!list.length){
+    const em=document.createElement('div');em.className='emo-empty';em.innerHTML='لا توجد عبارات هنا<br>';
+    const ab=document.createElement('button');ab.type='button';ab.className='ph-add';ab.textContent='أضف عباراتك';
+    ab.addEventListener('pointerup',()=>openApp('phrases'));em.appendChild(ab);grid.appendChild(em);
+  }
   list.forEach(t=>{
     const b=document.createElement('button');b.type='button';b.className='ph-k';b.textContent=t;let y0=0;
     b.addEventListener('pointerdown',e=>{y0=e.clientY;b.classList.add('press')});
@@ -939,9 +952,17 @@ function renderPhrases(){
   keysEl.appendChild(grid);
   const tabs=document.createElement('div');tabs.className='row';tabs.dir='ltr';
   tabs.appendChild(makeKey({type:'mode',to:'letters',label:S.lang==='ar'?'أبج':'ABC',cls:'fn w15'}));
-  ['أذكار','تحيات','أعمال','مخصصة'].forEach(c=>{const b=document.createElement('button');b.type='button';b.className='key cat t'+(c===phCat?' on':'');b.innerHTML='<span class="lb">'+c+'</span>';tap(b,()=>{phCat=c;render()});tabs.appendChild(b)});
+  const sc=document.createElement('div');sc.className='emo-tabs';sc.dir=S.lang==='ar'?'rtl':'ltr';
+  G.forEach(g=>{const b=document.createElement('button');b.type='button';b.className='emo-tab ph-tab'+(g.n===phCat?' on':'');b.textContent=g.n;b.dataset.n=g.n;sc.appendChild(b)});
+  let dn=null,x0=0;
+  sc.addEventListener('pointerdown',e=>{const b=e.target.closest('.ph-tab');dn=b;x0=e.clientX;if(b)b.classList.add('press')});
+  sc.addEventListener('pointermove',e=>{if(dn&&Math.abs(e.clientX-x0)>8){dn.classList.remove('press');dn=null}});
+  sc.addEventListener('pointercancel',()=>{if(dn)dn.classList.remove('press');dn=null});
+  sc.addEventListener('pointerup',()=>{const b=dn;dn=null;if(!b)return;b.classList.remove('press');tick('char');phCat=b.dataset.n;render()});
+  tabs.appendChild(sc);
   tabs.appendChild(makeKey({type:'bksp',label:'⌫',cls:'fn w15'}));
   keysEl.appendChild(tabs);
+  requestAnimationFrame(()=>{const on=sc.querySelector('.ph-tab.on');if(!on)return;const a=on.getBoundingClientRect(),b=sc.getBoundingClientRect();sc.scrollLeft+=(a.left+a.width/2)-(b.left+b.width/2)});
 }
 function renderEmoji(){
   hideTone();
@@ -1436,7 +1457,7 @@ function openSettings(){
   const th=$('#themes');th.innerHTML='';
   THEMES.forEach(([n,a,k])=>{const b=document.createElement('button');b.className='sw'+(S.theme===n?' on':'');b.style.background=`linear-gradient(135deg,${a} 50%,${k} 50%)`;
     b.onclick=()=>{S.theme=n;save();render();openSettings()};th.appendChild(b)});
-  $('#oSound').checked=S.sound;$('#oSoundStyle').value=S.soundStyle||'iphone';$('#oSoundVolume').value=S.soundVolume==null?65:S.soundVolume;$('#oVib').checked=S.vibrate;$('#oPrev').checked=S.preview;$('#oDbl').checked=S.dblSpace;$('#oNum').checked=S.numRow;$('#oKh').value=S.kh;$('#oKw').value=S.kw;$('#oFs').value=S.fs;$('#oAl').value=S.al;$('#oTb').value=S.tbMode;$('#oFx').value=S.fx;$('#oAn').checked=S.anim;$('#oPh').value=(S.phrases||[]).join('\n');
+  $('#oSound').checked=S.sound;$('#oSoundStyle').value=S.soundStyle||'iphone';$('#oSoundVolume').value=S.soundVolume==null?65:S.soundVolume;$('#oVib').checked=S.vibrate;$('#oPrev').checked=S.preview;$('#oDbl').checked=S.dblSpace;$('#oNum').checked=S.numRow;$('#oKh').value=S.kh;$('#oKw').value=S.kw;$('#oFs').value=S.fs;$('#oAl').value=S.al;$('#oTb').value=S.tbMode;$('#oFx').value=S.fx;$('#oAn').checked=S.anim;
   document.querySelectorAll('#oDig button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.digits));
   fillLangSelect($('#oTrTo'),true);$('#oTrTo').value=S.trTo||'auto';$('#oTrChip').checked=S.trChip!==false;
   $('#sheet').classList.add('show');
@@ -1457,7 +1478,7 @@ $('#oKw').oninput=e=>{S.kw=+e.target.value;save();render()};
 $('#oFs').oninput=e=>{S.fs=+e.target.value;save();render()};
 $('#oFx').onchange=e=>{S.fx=e.target.value;save();render()};
 $('#oAn').onchange=e=>{S.anim=e.target.checked;save();render()};
-$('#oPh').oninput=e=>{S.phrases=e.target.value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,40);save()};
+$('#oPhOpen').onclick=()=>{closeSettings();openApp('phrases')};
 $('#oAl').onchange=e=>{S.al=e.target.value;save();render()};
 $('#oTb').onchange=e=>{S.tbMode=e.target.value;tbVis=true;save();render()};
 document.querySelectorAll('#oDig button').forEach(b=>b.onclick=()=>{S.digits=b.dataset.v;save();render();openSettings()});
@@ -1566,7 +1587,7 @@ function clConfirmBox(){
   r.append(yes,no);d.appendChild(r);
   return d;
 }
-function openApp(p){let ok=false;try{ok=!!(A.openApp&&A.openApp(p))}catch(e){}if(!ok)toast('افتح تطبيق هياف برو ثم الاختصارات')}
+function openApp(p){let ok=false;try{ok=!!(A.openApp&&A.openApp(p))}catch(e){}if(!ok)toast('افتح تطبيق هياف برو ثم الإعدادات')}
 /* الشريط السفلي: يسار (حذف الكل، الإعدادات، إضافة) — يمين (الرجوع للوحة الكتابة) */
 function clBar(){
   const sc=clCat==='الاختصارات';
