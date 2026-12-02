@@ -458,7 +458,16 @@ class HarfIME : InputMethodService() {
         } catch (e: Exception) { "" }
 
         @JavascriptInterface
-        fun paste(): Boolean = ic?.performContextMenuAction(android.R.id.paste) ?: false
+        fun paste(): Boolean {
+            val c = ic ?: return false
+            // Termux وغيره لا يدعمون أمر اللصق من القائمة: ندخل نص الحافظة مباشرة
+            val t = try {
+                val cm = getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                cm.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(this@HarfIME)?.toString() ?: ""
+            } catch (e: Exception) { "" }
+            if (t.isNotEmpty()) return c.commitText(t, 1)
+            return c.performContextMenuAction(android.R.id.paste)
+        }
 
         @Suppress("DEPRECATION")
         @JavascriptInterface
