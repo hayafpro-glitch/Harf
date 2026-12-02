@@ -350,7 +350,7 @@ input[type=range]{accent-color:var(--accent);width:140px}
     <div class="opt"><span>الكلمات المتعلَّمة</span><button class="btn ghost" id="oForget">مسح</button></div>
     <div class="grp">اللمس والصوت</div>
     <label class="opt"><span>صوت النقر</span><input type="checkbox" id="oSound"></label><div class="opt"><span>النمط الصوتي</span><select id="oSoundStyle"><option value="click">نقرة</option><option value="typewriter">كاتبة</option><option value="bubble">فقاعة</option><option value="wood">خشبي</option><option value="system">النظام</option><option value="iphone">آيفون</option></select></div><div class="opt"><span>مستوى الصوت</span><input type="range" min="0" max="100" id="oSoundVolume"></div>
-    <label class="opt"><span>الاهتزاز</span><input type="checkbox" id="oVib"></label>
+    <label class="opt"><span>الاهتزاز الذكي</span><input type="checkbox" id="oVib"></label>
     <label class="opt"><span>تكبير الحرف عند الضغط</span><input type="checkbox" id="oPrev"></label>
     <div class="grp">شريط الأدوات والترجمة</div>
     <div class="opt"><span>شريط الأدوات</span><select id="oTb"><option value="auto">يتبدّل مع الاقتراحات</option><option value="show">الصفان ظاهران دائماً</option><option value="hide">الاقتراحات فقط</option></select></div>
@@ -456,12 +456,12 @@ function makeMock(){
 }
 
 /* ---------- state ---------- */
-const S={lang:'ar',mode:'letters',shift:0,digits:'western',sound:true,soundStyle:'iphone',soundStyleLetters:'inherit',soundStyleSpace:'inherit',soundStyleDelete:'inherit',soundStyleEnter:'inherit',soundStyleToolbar:'inherit',soundVolume:65,soundLetters:true,soundSpace:true,soundDelete:true,soundEnter:true,soundToolbar:true,vibrate:true,vibrateLetters:true,vibrateSpace:true,vibrateDelete:true,vibrateEnter:true,vibrateToolbar:true,vibrateStyle:'medium',vibrateIntensity:70,vibrateCustomMs:12,preview:true,theme:'tolqar',kh:55,dblSpace:true,numRow:true,kw:100,fs:100,al:'center',tbMode:'auto',fx:'pop',anim:true,trChip:true,trTo:'auto',phrases:[],shortcuts:[],userWords:[],trTarget:'auto',kind:'text',enter:'enter'};
+const S={lang:'ar',mode:'letters',shift:0,digits:'western',sound:true,soundStyle:'iphone',soundStyleLetters:'inherit',soundStyleSpace:'inherit',soundStyleDelete:'inherit',soundStyleEnter:'inherit',soundStyleToolbar:'inherit',soundVolume:65,soundLetters:true,soundSpace:true,soundDelete:true,soundEnter:true,soundToolbar:true,vibrate:false,vibrateAdaptive:true,vibrateGestures:true,vibrateLetters:true,vibrateSpace:true,vibrateDelete:true,vibrateEnter:true,vibrateToolbar:true,vibrateStyle:'medium',vibrateIntensity:70,vibrateCustomMs:12,preview:true,theme:'tolqar',kh:55,dblSpace:true,numRow:true,kw:100,fs:100,al:'center',tbMode:'auto',fx:'pop',anim:true,trChip:true,trTo:'auto',phrases:[],shortcuts:[],userWords:[],trTarget:'auto',kind:'text',enter:'enter'};
 const store={get:(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set:(k,v)=>{if(PREVIEW)return;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 function loadPrefs(){try{Object.assign(S,JSON.parse(A.loadSettings()||'{}'))}catch(e){}}
 loadPrefs();
 S.mode='letters';S.shift=0;
-function save(){const o={};['lang','digits','sound','soundStyle','soundStyleLetters','soundStyleSpace','soundStyleDelete','soundStyleEnter','soundStyleToolbar','soundVolume','soundLetters','soundSpace','soundDelete','soundEnter','soundToolbar','vibrate','vibrateLetters','vibrateSpace','vibrateDelete','vibrateEnter','vibrateToolbar','vibrateStyle','vibrateIntensity','vibrateCustomMs','preview','theme','kh','dblSpace','numRow','kw','fs','al','tbMode','fx','anim','trChip','trTo','phrases'].forEach(k=>o[k]=S[k]);try{A.saveSettings(JSON.stringify(o))}catch(e){}}
+function save(){const o={};['lang','digits','sound','soundStyle','soundStyleLetters','soundStyleSpace','soundStyleDelete','soundStyleEnter','soundStyleToolbar','soundVolume','soundLetters','soundSpace','soundDelete','soundEnter','soundToolbar','vibrate','vibrateAdaptive','vibrateGestures','vibrateLetters','vibrateSpace','vibrateDelete','vibrateEnter','vibrateToolbar','vibrateStyle','vibrateIntensity','vibrateCustomMs','preview','theme','kh','dblSpace','numRow','kw','fs','al','tbMode','fx','anim','trChip','trTo','phrases'].forEach(k=>o[k]=S[k]);try{A.saveSettings(JSON.stringify(o))}catch(e){}}
 
 /* ---------- layouts ---------- */
 const L={
@@ -670,9 +670,20 @@ function syncLangBtns(){
 }
 
 /* ---------- feedback ---------- */
+const VIB_F={char:.7,space:1,bksp:.85,enter:1.5,toolbar:.8};
+let _vbLast=0;
+/* اهتزاز ذكي: نبضة مستقلة لكل مفتاح، وتتكيّف مع سرعة الكتابة */
 function feedbackMs(kind){
-  const base=S.vibrateStyle==='light'?5:S.vibrateStyle==='strong'?28:S.vibrateStyle==='custom'?(S.vibrateCustomMs||12):(kind==='char'?8:14);
-  return Math.max(1,Math.min(60,Math.round(base*(S.vibrateIntensity||70)/70)));
+  const unit=S.vibrateStyle==='light'?7:S.vibrateStyle==='strong'?22:S.vibrateStyle==='custom'?(S.vibrateCustomMs||12):12;
+  let ms=unit*(VIB_F[kind]||1);
+  if(S.vibrateAdaptive!==false){const now=performance.now(),gap=now-_vbLast;_vbLast=now;ms*=gap<90?.55:gap<140?.7:gap<220?.85:gap>700?1.1:1}
+  return Math.max(1,Math.min(60,Math.round(ms*(S.vibrateIntensity||70)/70)));
+}
+/* اهتزاز اللمسات الخاصة (ضغط مطوّل، سحب، قائمة منبثقة): يحترم الزر الرئيسي */
+function gvib(ms){
+  if(!S.vibrate||S.vibrateGestures===false)return;
+  const k=S.vibrateIntensity||70,m=S.vibrateStyle==='light'?.6:S.vibrateStyle==='strong'?1.6:1;
+  A.vibrateWithIntensity(Math.max(1,Math.round(ms*m*k/70)),k);
 }
 function tick(kind,quiet){
   if(quiet)return;
@@ -901,7 +912,7 @@ function openTone(btn){
   const r=btn.getBoundingClientRect(),pr=_toneEl.getBoundingClientRect();
   _toneEl.style.left=Math.max(4,Math.min(innerWidth-pr.width-4,r.left+r.width/2-pr.width/2))+'px';
   _toneEl.style.top=Math.max(2,r.top-pr.height-6)+'px';
-  if(S.vibrate)A.vibrate(14);
+  gvib(14);
 }
 /* تبديل القسم دون إعادة رسم الكيبورد كله */
 function emoShow(){
@@ -1165,14 +1176,14 @@ function down(e,el,sp){
       const now=performance.now(),el=(now-t0)/1000-0.38;
       due+=rate(Math.max(0,el))*Math.min(now-last,80)/1000;last=now;
       const k=Math.min(14,Math.floor(due));
-      if(k>0){due-=k;bkN(k);if(S.vibrate&&el<2&&++vb%4===0)A.vibrate(4)}
+      if(k>0){due-=k;bkN(k);if(el<2&&++vb%4===0)gvib(4)}
       p.t=setTimeout(rep,24);
     };
     p.t=setTimeout(()=>{last=performance.now();rep()},380);
   }else if(sp.type==='lang'){
-    p.t=setTimeout(()=>{p.done=true;A.vibrate(15);openSettings()},500);
+    p.t=setTimeout(()=>{p.done=true;gvib(15);openSettings()},500);
   }else if(sp.type==='space'){
-    p.t=setTimeout(()=>{if(!p.moved){p.done=true;A.vibrate(15);A.picker()}},650);
+    p.t=setTimeout(()=>{if(!p.moved){p.done=true;gvib(15);A.picker()}},650);
   }
 }
 document.addEventListener('pointermove',e=>{
@@ -1189,7 +1200,7 @@ document.addEventListener('pointermove',e=>{
     if(p.moved&&Math.abs(dx)>=12){
       const steps=Math.trunc(dx/12);p.bx+=steps*12;
       A.move(S.lang==='ar'?-steps:steps);p.el.classList.add('swiping');
-      if(S.vibrate)A.vibrate(3);
+      gvib(3);
     }
   }
 });
@@ -1234,12 +1245,12 @@ function openPopup(p,items){
   popEl.style.left=left+'px';popEl.style.top=Math.max(2,r.top-pr.height-6)+'px';
   p.pop=items;p.sel=0;
   [...popEl.children].forEach((k,i)=>k.classList.toggle('sel',i===0));
-  if(S.vibrate)A.vibrate(14);
+  gvib(14);
 }
 function selectPop(p,x){
   let best=0,bd=1e9;
   [...popEl.children].forEach((k,i)=>{const r=k.getBoundingClientRect();const d=Math.abs(x-(r.left+r.width/2));if(d<bd){bd=d;best=i}});
-  if(best!==p.sel){p.sel=best;[...popEl.children].forEach((k,i)=>k.classList.toggle('sel',i===best));if(S.vibrate)A.vibrate(4)}
+  if(best!==p.sel){p.sel=best;[...popEl.children].forEach((k,i)=>k.classList.toggle('sel',i===best));gvib(4)}
 }
 function closePopup(){popEl.classList.remove('show')}
 
