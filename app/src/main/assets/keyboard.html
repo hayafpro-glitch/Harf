@@ -680,6 +680,16 @@ const FIX_EN={teh:'the',adn:'and',dont:"don't",cant:"can't",wont:"won't",im:"I'm
 function autoFix(w){if(S.autoFix===false||S.kind!=='text'||!w)return null;if(S.lang==='ar')return FIX_AR[w]||null;const l=w.toLowerCase(),f=FIX_EN[l];if(!f)return null;return w[0]===w[0].toUpperCase()&&l!=='i'&&f[0]!=='I'?f[0].toUpperCase()+f.slice(1):f}
 let autoSpace=false,lastSpace=0,lastShift=0,swHold=null;
 const PUNCT=/^[.,!?؟،؛:;]$/;
+/* نقطتان متتاليتان بسرعة: تتحوّل النقطة إلى علامة استفهام (؟ بالعربي) */
+let lastDotT=0;
+function dotKey(sp){
+  const now=Date.now(),b=before(),q=S.lang==='ar'?'؟':'?';
+  if(now-lastDotT<450){
+    if(charAt(1,b)==='.'){deleteBack(1);insert(q);lastDotT=0;afterInput(false);return}
+    if(charAt(1,b)===' '&&charAt(2,b)==='.'){deleteBack(2);insert(q+' ');lastDotT=0;afterInput(false);return}
+  }
+  typeChar(sp.ch);lastDotT=now;
+}
 function typeChar(ch){tbAuto(false);swHold=null;
   if(PUNCT.test(ch))learnCur();
   if(autoSpace&&PUNCT.test(ch)&&charAt(1)===' ')deleteBack(1);
@@ -1293,8 +1303,8 @@ function render(){
   }else{
     const dot=S.kind==='email'?{type:'char',ch:'@',raw:'@',label:'@',cls:'fn'}
       :S.kind==='url'?{type:'char',ch:'/',raw:'/',label:'/',cls:'fn',variants:['.com','.net','.sa','https://']}
-      :S.lang==='ar'?{type:'char',ch:'.',raw:'.',label:'.',cls:'fn',grid:8,variants:AR_DOT}
-      :{type:'char',ch:'.',raw:'.',label:'.',cls:'fn',variants:['?','!',',',';',':','-',"'"]};
+      :S.lang==='ar'?{type:'char',ch:'.',raw:'.',label:'.',cls:'fn',dbl:true,grid:8,variants:AR_DOT}
+      :{type:'char',ch:'.',raw:'.',label:'.',cls:'fn',dbl:true,variants:['?','!',',',';',':','-',"'"]};
     arrangeBottom([
       ...(S.mode==='letters'?[{type:'char',ch:'@',raw:'@',id:'@',label:'@!؟',cls:'fn',variants:['!','؟','#','&','_','-','/']}]:[]),
       {type:'mode',to:S.mode==='letters'?'num':'letters',label:S.mode==='letters'?dig('123'):(S.lang==='ar'?'أبج':'ABC'),cls:'fn w15'},
@@ -1469,7 +1479,7 @@ function finish(p,commit){
   if(p.sw&&p.sw.on){if(p.sw.seq.length<2){typeChar(p.sp.ch);return}commitSwipe(p.sw);return}
   const sp=p.sp;
   switch(sp.type){
-    case'char':typeChar(sp.ch);break;
+    case'char':if(sp.dbl)dotKey(sp);else typeChar(sp.ch);break;
     case'space':if(!p.moved)space();else updateSugg();break;
     case'shift':toggleShift();break;
     case'mode':S.mode=sp.to;S.shift=0;autoCap();render();break;
