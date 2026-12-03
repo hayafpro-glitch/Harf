@@ -139,9 +139,10 @@ body:not(.dev){background:var(--kbBg,var(--kb))}
 .ctop .key{flex:0 0 22%;height:calc(var(--kh)*1.05);font-size:18px}
 .ctop .key.cback{flex:0 0 13%;font-size:20px}
 .ctop .key.cback .ki{width:26px;height:26px}
-.key.cdisp{display:flex;height:calc(var(--kh)*1.05);flex:1 1 auto;min-width:0;flex-direction:column;align-items:stretch;justify-content:center;gap:2px;padding:0 12px;overflow:hidden;pointer-events:none;direction:ltr}
-.cdisp .cxe{font-size:13px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%;min-height:16px;line-height:16px;text-align:right}
-.cdisp .cxr{font-size:24px;line-height:28px;min-height:28px;font-weight:700;white-space:nowrap;width:100%;overflow:hidden;text-overflow:ellipsis;text-align:right}
+.key.cdisp{display:flex;height:calc(var(--kh)*1.05);flex:1 1 auto;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0 10px;overflow:hidden;pointer-events:none;direction:ltr;text-align:center}
+.cdisp .cxe{font-size:13px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%;min-height:16px;line-height:16px;text-align:center;letter-spacing:.3px}
+.cdisp .cxr{font-size:26px;line-height:30px;min-height:30px;font-weight:700;white-space:nowrap;width:100%;overflow:hidden;text-overflow:ellipsis;text-align:center;font-variant-numeric:tabular-nums;transition:font-size .12s}
+.cdisp.done .cxr{color:var(--accent)}
 .cgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .cgrid .key{height:calc(var(--kh)*.82);font-size:24px}
 .cgrid .key.fn,.cgrid .key.accent{font-size:20px}
@@ -1778,14 +1779,21 @@ function calcEval(e){
   return parseFloat(v.toPrecision(12));
 }
 const calcFmt=v=>{const a=Math.abs(v);return String((a>=1e15||(a>0&&a<1e-7))?v.toPrecision(8).replace(/\.?0+(e|$)/,'$1'):v)};
-function calcShowE(){return dig(calcE.replace(/\*/g,'×').replace(/\//g,'÷').replace(/-/g,'−'))}
+const calcGrp=t=>{const sep=(S.digits==='arabic'&&!digOnly())?'\u066C':',';return String(t).replace(/\d+(\.\d*)?/g,m=>{const i=m.indexOf('.');const ip=i<0?m:m.slice(0,i),fp=i<0?'':m.slice(i);return ip.replace(/\B(?=(\d{3})+(?!\d))/g,sep)+fp})};
+const calcPretty=v=>/e/i.test(v)?dig(v):dig(calcGrp(v));
+function calcShowE(){return dig(calcGrp(calcE).replace(/\*/g,'\u00D7').replace(/\//g,'\u00F7').replace(/-/g,'\u2212'))}
 function calcLive(){
-  if(calcR)return dig(calcR);
-  if(!/[+\-*\/%]/.test(calcE.replace(/^-/,'')))return '';
-  try{return dig(calcFmt(calcEval(calcE)))}catch(e){return ''}
+  if(calcR)return calcPretty(calcR);
+  if(!/[+\-*\/%]/.test(calcE.replace(/^-/,'')))return calcE?calcPretty(calcE):'';
+  try{return calcPretty(calcFmt(calcEval(calcE)))}catch(e){return ''}
 }
 var calcEl=null,calcRl=null;
-function calcPaint(){if(!calcEl)return;calcEl.textContent=calcE?calcShowE():' ';calcRl.textContent=calcErr?'خطأ':calcDone?dig(calcR):(calcLive()||(calcE?'':dig('0')))}
+function calcPaint(){if(!calcEl)return;
+  calcEl.textContent=calcE?(calcShowE()+(calcDone?' =':'')):' ';
+  const t=calcErr?'\u062E\u0637\u0623':calcDone?calcPretty(calcR):(calcLive()||dig('0'));
+  calcRl.textContent=t;
+  calcRl.style.fontSize=(t.length>16?16:t.length>12?20:t.length>9?23:26)+'px';
+  const d=calcRl.parentNode;if(d)d.classList.toggle('done',!!calcDone&&!calcErr)}
 function calcKey(k){
   calcErr=false;
   const isOp=c=>/^[+\-*\/]$/.test(c);
