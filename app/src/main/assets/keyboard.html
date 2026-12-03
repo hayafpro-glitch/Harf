@@ -139,9 +139,9 @@ body:not(.dev){background:var(--kbBg,var(--kb))}
 .ctop .key{flex:0 0 22%;height:calc(var(--kh)*1.05);font-size:18px}
 .ctop .key.cback{flex:0 0 13%;font-size:20px}
 .ctop .key.cback .ki{width:26px;height:26px}
-.key.cdisp{height:calc(var(--kh)*1.05);flex:1 1 auto;min-width:0;flex-direction:column;align-items:flex-end;justify-content:center;padding:0 12px;overflow:hidden;pointer-events:none}
-.cdisp .ce{font-size:13px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;min-height:16px}
-.cdisp .cr{font-size:24px;font-weight:700;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.key.cdisp{display:flex;height:calc(var(--kh)*1.05);flex:1 1 auto;min-width:0;flex-direction:column;align-items:stretch;justify-content:center;gap:2px;padding:0 12px;overflow:hidden;pointer-events:none;direction:ltr}
+.cdisp .cxe{font-size:13px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%;min-height:16px;line-height:16px;text-align:right}
+.cdisp .cxr{font-size:24px;line-height:28px;min-height:28px;font-weight:700;white-space:nowrap;width:100%;overflow:hidden;text-overflow:ellipsis;text-align:right}
 .cgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .cgrid .key{height:calc(var(--kh)*.82);font-size:24px}
 .cgrid .key.fn,.cgrid .key.accent{font-size:20px}
@@ -1818,7 +1818,7 @@ function renderCalc(){
   const top=document.createElement('div');top.className='ctop';
   top.appendChild(makeKey({type:'mode',to:(calcFrom&&calcFrom!=='calc'?calcFrom:'letters'),label:'⌨',cls:'fn cback'}));
   const d=document.createElement('div');d.className='key cdisp';
-  calcEl=document.createElement('div');calcEl.className='ce';calcRl=document.createElement('div');calcRl.className='cr';
+  calcEl=document.createElement('div');calcEl.className='cxe';calcRl=document.createElement('div');calcRl.className='cxr';
   d.appendChild(calcEl);d.appendChild(calcRl);top.appendChild(d);
   top.appendChild(makeKey({type:'calc',k:'ins',label:'إدراج',cls:'accent cins'}));
   wrap.appendChild(top);
