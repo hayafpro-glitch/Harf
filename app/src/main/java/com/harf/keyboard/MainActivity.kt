@@ -186,7 +186,6 @@ class MainActivity : Activity() {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             settings.textZoom = 100
-            settings.allowFileAccess = false
             isVerticalScrollBarEnabled = false
             overScrollMode = View.OVER_SCROLL_NEVER
             addJavascriptInterface(AppBridge(), "Android")

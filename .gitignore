@@ -3,5 +3,6 @@ build/
 local.properties
 .idea/
 *.iml
+# Signing keys must never be committed. Keep them in a secret store.
 *.jks
 *.keystore

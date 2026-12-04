@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <script>try{var _s=JSON.parse((window.Android&&Android.loadSettings())||"{}"),_m=_s.appTheme,_n=window.Android&&Android.isNight?Android.isNight():true;document.documentElement.dataset.mode=(_m==="light"||(_m==="auto"&&!_n))?"light":"dark"}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>كيبورد هياف برو — Keyboard Hayaf PRO</title>
+<title>كيبورد هياف برو — Hayaf Keyboard Pro</title>
 <style>
-@font-face{font-family:'IBM Plex Sans Arabic';font-weight:400;src:url('fonts/IBMPlexSansArabic-Regular.ttf') format('truetype');font-display:swap}
-@font-face{font-family:'IBM Plex Sans Arabic';font-weight:500;src:url('fonts/IBMPlexSansArabic-Medium.ttf') format('truetype');font-display:swap}
-@font-face{font-family:'IBM Plex Sans Arabic';font-weight:700;src:url('fonts/IBMPlexSansArabic-Bold.ttf') format('truetype');font-display:swap}
+@font-face{font-family:'IBM Plex Sans Arabic',system-ui,'Noto Sans Arabic',Roboto,sans-serif;font-weight:400;src:url('fonts/IBMPlexSansArabic-Regular.ttf') format('truetype');font-display:swap}
+@font-face{font-family:'IBM Plex Sans Arabic',system-ui,'Noto Sans Arabic',Roboto,sans-serif;font-weight:500;src:url('fonts/IBMPlexSansArabic-Medium.ttf') format('truetype');font-display:swap}
+@font-face{font-family:'IBM Plex Sans Arabic',system-ui,'Noto Sans Arabic',Roboto,sans-serif;font-weight:700;src:url('fonts/IBMPlexSansArabic-Bold.ttf') format('truetype');font-display:swap}
 :root{--bg:#0a0b0f;--panel:#14161b;--key:#23262d;--key2:#1c1f25;--text:#f2f3f5;--muted:#8d93a0;--line:#23262d;--accent:#ff9f0a;--accentText:#1a0f00;--danger:#ff5a4f}
 :root{color-scheme:dark}
 :root[data-mode="light"]{color-scheme:light;--bg:#f2f3f7;--panel:#ffffff;--key:#e3e6ed;--key2:#eceef3;--text:#14161b;--muted:#656c79;--line:#e0e3ea;--accent:#c96d00;--accentText:#ffffff;--danger:#d6291f}
@@ -79,7 +79,7 @@ input[type=checkbox]:checked{background:var(--accent)}input[type=checkbox]:check
 /* شبكة الثيمات: ٤ في الصف */
 .seg.full{width:100%;margin:10px 0 4px}.seg.full button{flex:1;padding:8px 4px}
 .themes4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:12px 0 8px}
-.tcard{position:relative;border:2px solid transparent;background:transparent;color:var(--text);font:inherit;font-size:12px;padding:3px;border-radius:14px;text-align:center;min-width:0}
+.tcard{position:relative;border:2px solid transparent;background:transparent;color:var(--text);font:inherit;font-size:11.5px;padding:3px;border-radius:14px;text-align:center;min-width:0}
 .tcard.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
 .tprev{display:flex;flex-direction:column;gap:3px;justify-content:center;border-radius:9px;padding:6px 4px;height:62px;border:1px solid var(--line);margin-bottom:5px}
 .tprev i{display:flex;gap:2px;flex:1}
@@ -95,7 +95,7 @@ input[type=checkbox]:checked{background:var(--accent)}input[type=checkbox]:check
 .kp i{display:flex;gap:2px;font-style:normal}
 .kp i b{flex:1;height:16px;border-radius:var(--r,3px);background:var(--k);color:var(--kt);font-size:8.5px;font-weight:500;display:grid;place-items:center;min-width:0;box-shadow:var(--sh,none)}
 .kp i.bt b.sp{flex:4}.kp i.bt b.n{flex:1.5;font-size:7px}.kp i.bt b.en{flex:1.6;background:var(--a);color:var(--at)}
-.tcard .del{position:absolute;top:6px;inset-inline-end:6px;border:0;background:rgba(0,0,0,.55);color:#fff;border-radius:10px;font:inherit;font-size:12px;padding:2px 7px;z-index:2}
+.tcard .del{position:absolute;top:6px;inset-inline-end:6px;border:0;background:rgba(0,0,0,.55);color:#fff;border-radius:10px;font:inherit;font-size:11px;padding:2px 7px;z-index:2}
 .tcard .del.arm{background:var(--danger)}
 .tsec{display:flex;align-items:center;gap:8px;margin:20px 8px 4px;font-size:13px;color:var(--muted)}
 .tsec::before{content:'';width:3px;height:14px;border-radius:2px;background:var(--accent)}
@@ -118,7 +118,7 @@ input[type=checkbox]:checked{background:var(--accent)}input[type=checkbox]:check
 .kp.big i.nr b{height:23px;font-size:13px}
 .kp.big i b.f,.kp.big i b.bk{background:var(--k2);font-size:12px}
 .kp.big i b.bk{flex:1.5;font-size:15px}
-.kp.big i.bt b.sp{flex:4.4;font-size:12px}.kp.big i.bt b.sp span{opacity:.7}
+.kp.big i.bt b.sp{flex:4.4;font-size:11px}.kp.big i.bt b.sp span{opacity:.7}
 .kp.big i.bt b.f{flex:1.3}.kp.big i.bt b.en{flex:1.7;font-size:18px}
 .chs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
 .ch{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);background:var(--key2);color:var(--text);font:inherit;font-size:12.5px;padding:8px 9px;border-radius:12px;text-align:start;min-width:0;white-space:nowrap}
@@ -174,7 +174,7 @@ input[type=range].hue::-webkit-slider-thumb{-webkit-appearance:none;width:26px;h
 .chip button{border:0;background:transparent;color:var(--muted);font-size:15px;padding:0 2px;line-height:1}
 .chip.act{background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent)}
 .chip svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
-.chip small{opacity:.7;font-size:12px}
+.chip small{opacity:.7;font-size:11.5px}
 .sc{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
 .sc:last-child{border-bottom:0}
 .sc b{background:var(--key2);color:var(--accent);padding:4px 10px;border-radius:9px;font-size:14px;flex-shrink:0;max-width:38%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -190,7 +190,7 @@ input[type=range].hue::-webkit-slider-thumb{-webkit-appearance:none;width:26px;h
 .acc .ab{max-height:0;overflow:hidden;color:var(--muted);font-size:13.5px;line-height:1.9;transition:max-height .25s ease}
 .acc.open .ab{max-height:460px;padding-bottom:14px}
 .acc .ab p{margin:0 0 6px}
-.badge{display:inline-block;background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent);font-size:12px;padding:2px 9px;border-radius:20px;font-weight:600;margin-inline-start:8px}
+.badge{display:inline-block;background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent);font-size:11.5px;padding:2px 9px;border-radius:20px;font-weight:600;margin-inline-start:8px}
 .badge.off{background:var(--key2);color:var(--muted)}
 .ok{color:#34c759}.bad{color:var(--danger)}
 .diag .row span:last-child{font-size:13.5px;font-weight:600}
@@ -216,6 +216,8 @@ input[type=range].hue::-webkit-slider-thumb{-webkit-appearance:none;width:26px;h
 .stats i{font-style:normal;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:6px 13px;font-size:12.5px;color:var(--muted)}
 .stats i b{color:var(--accent);font-weight:600}
 .sig{font-size:19px;font-weight:600;line-height:1.7;word-break:break-word;text-align:center;padding:6px 0 2px}
+.devnote{position:relative;border-radius:20px;padding:18px;margin:12px 0;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 22%,var(--panel)),var(--panel) 60%);border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line));font-size:14px;line-height:2}
+.devnote h3{margin:0 0 6px;font-size:16px;color:var(--accent)}
 .tl{position:relative;padding-inline-start:18px;margin:4px 0}
 .tl::before{content:'';position:absolute;inset-inline-start:4px;top:6px;bottom:6px;width:2px;background:var(--line)}
 .tl .it{position:relative;padding:4px 0 12px}
@@ -258,9 +260,9 @@ input[type=range].hue::-webkit-slider-thumb{-webkit-appearance:none;width:26px;h
 .trb{position:absolute;display:flex;align-items:center;gap:7px;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 78%,#fff),var(--accent));color:var(--accentText);font-weight:800;padding:.6em .9em;cursor:grab;touch-action:none;white-space:nowrap;transition:left .25s,top .25s,border-radius .25s;animation:trbr 1.6s ease-in-out infinite;box-shadow:0 4px 14px rgba(0,0,0,.35)}
 .trb.dragging{transition:none;animation:none;cursor:grabbing;filter:brightness(1.1)}
 .trb svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.trph .hint{position:absolute;top:8px;inset-inline:0;text-align:center;font-size:12px;color:var(--muted)}
+.trph .hint{position:absolute;top:8px;inset-inline:0;text-align:center;font-size:11.5px;color:var(--muted)}
 .sample{background:var(--key2);border-radius:14px;padding:12px;font-size:15px;line-height:1.8;direction:ltr;text-align:left;margin:10px 0}
-.stbadge{display:inline-block;font-size:12px;padding:2px 9px;border-radius:20px;font-weight:700;background:color-mix(in srgb,var(--accent) 20%,transparent);color:var(--accent)}
+.stbadge{display:inline-block;font-size:11.5px;padding:2px 9px;border-radius:20px;font-weight:700;background:color-mix(in srgb,var(--accent) 20%,transparent);color:var(--accent)}
 .stbadge.off{background:var(--key2);color:var(--muted)}
 
 /* محاكي تعليمي تفاعلي */
@@ -271,7 +273,7 @@ input[type=range].hue::-webkit-slider-thumb{-webkit-appearance:none;width:26px;h
 .sim{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:12px;margin-bottom:12px}
 .sim-top{display:flex;align-items:center;gap:8px;margin-bottom:10px}
 .sim-steps{display:flex;gap:6px;flex:1;min-width:0}
-.sim-steps span{flex:1;text-align:center;font-size:12px;padding:7px 2px;border-radius:10px;background:var(--key2);color:var(--muted);white-space:nowrap;transition:.2s}
+.sim-steps span{flex:1;text-align:center;font-size:11.5px;padding:7px 2px;border-radius:10px;background:var(--key2);color:var(--muted);white-space:nowrap;transition:.2s}
 .sim-steps span.on{background:var(--accent);color:var(--accentText);font-weight:800}
 .sim-steps span.done{background:color-mix(in srgb,var(--accent) 24%,transparent);color:var(--accent)}
 .sim-re{border:0;background:var(--key2);color:var(--text);font:inherit;font-size:12.5px;padding:7px 11px;border-radius:10px;flex-shrink:0}
@@ -295,7 +297,7 @@ input[type=range].hue::-webkit-slider-thumb{-webkit-appearance:none;width:26px;h
 .sc-h{display:flex;align-items:center;gap:10px}
 .sc-badge{width:34px;height:34px;border-radius:50%;background:var(--accent);color:var(--accentText);display:grid;place-items:center;flex-shrink:0}
 .sc-badge svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.sc-h div{flex:1;min-width:0}.sc-h b{display:block;font-size:15px}.sc-h small{display:block;color:var(--muted);font-size:12px}
+.sc-h div{flex:1;min-width:0}.sc-h b{display:block;font-size:15px}.sc-h small{display:block;color:var(--muted);font-size:11.5px}
 .sc-x{border:0;background:var(--key);color:var(--text);width:30px;height:30px;border-radius:50%;font-size:13px;flex-shrink:0}
 .sc-src{margin:10px 0 8px;background:var(--key2);border-radius:12px;padding:9px 11px;font-size:14px;line-height:1.6;direction:ltr;text-align:left}
 .sc-sel{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--muted)}
@@ -337,15 +339,13 @@ nav button.on{color:var(--accent);font-weight:600}
 @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 .stag>*{animation:rise .38s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0)*55ms)}
 @media (prefers-reduced-motion:reduce){.stag>*{animation:none}}
-h1,h2,h3,b,small,p,button,.note{letter-spacing:normal}
-body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;line-height:1.6}
 </style>
 </head>
 <body>
 <div id="scroll">
 
 <section class="page show" id="p-home">
-  <div class="hero"><div class="logo">هـ</div><div><b id="appName">كيبورد هياف برو</b><span id="appSub" hidden></span></div></div>
+  <div class="hero"><div class="logo">هـ</div><div><b id="appName">كيبورد هياف برو</b><span id="appSub">Hayaf Keyboard Pro</span></div></div>
   <h2 id="stepsH">نبدأ — الخطوة ١ من ٢</h2>
   <div class="card pad">
     <div class="step" id="s1"><div class="dot">١</div><div>تفعيل «كيبورد هياف برو» في النظام</div></div>
@@ -392,7 +392,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 
 /* ---------- الجسر مع أندرويد (ونسخة تجريبية للمتصفح) ---------- */
 const A=window.Android||{
-  status:()=>JSON.stringify({enabled:true,selected:false,version:'6.0'}),
+  status:()=>JSON.stringify({enabled:true,selected:false,version:'1.0.0'}),
   openEnable:()=>{},openPicker:()=>{},openUrl:u=>window.open(u),setBars:()=>{},
   loadSettings:()=>localStorage.getItem('harf.app')||'{}',
   saveSettings:j=>localStorage.setItem('harf.app',JSON.stringify(Object.assign(JSON.parse(localStorage.getItem('harf.app')||'{}'),JSON.parse(j)))),
@@ -466,7 +466,7 @@ function sanitize(o){
       x.lay=null;if(t.lay&&typeof t.lay==='object'){const L={};['ar','en'].forEach(l=>{if(Array.isArray(t.lay[l])&&t.lay[l].length===3&&t.lay[l].every(okRow))L[l]=t.lay[l].map(r=>r.slice())});
         if(okRow(t.lay.bot)&&t.lay.bot.length)L.bot=t.lay.bot.slice();if(Object.keys(L).length)x.lay=L}
       x.vr={};if(t.vr&&typeof t.vr==='object')Object.entries(t.vr).slice(0,30).forEach(([k,v])=>{if(k.length<=16&&typeof v==='string'&&v.length<=60)x.vr[k]=v});
-      x.lo=t.lo===0?0:1;x.ft=['kb','ios','sys','naskh','mono'].includes(t.ft)?t.ft:'kb';
+      x.lo=t.lo===0?0:1;x.ft=['kb','sys','naskh'].includes(t.ft)?t.ft:'kb';
       x.bi=(typeof t.bi==='string'&&t.bi.length<=700000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(t.bi))?t.bi:'';
       const cl=(v,a,b,d)=>typeof v==='number'&&isFinite(v)?Math.min(b,Math.max(a,Math.round(v))):d;
       x.ksp={};if(t.ksp&&typeof t.ksp==='object')Object.entries(t.ksp).slice(0,150).forEach(([k,v])=>{if(k.length<=14&&typeof v==='number'&&isFinite(v)&&v>0)x.ksp[k]=Math.min(20,Math.max(1,Math.round(v)))});
@@ -684,7 +684,7 @@ function renderThemes(){
   const grid=l=>`<div class="card"><div class="themes3">${l.map(t=>tcard(t)).join('')}</div></div>`;
   let h='';
   if(thTab==='ready'){
-    [['رسومات وزخارف','new'],['تدرجات','grad'],['هادئة','calm'],['ألوان','color'],['كلاسيكية ولمعان','more']].forEach(([n,s])=>{const l=THEMES.filter(t=>t.sec===s&&hit(t));if(l.length)h+=`<div class="tsec">${n}</div>`+grid(l)});
+    [['جديدة — رسومات وزخارف','new'],['تدرجات','grad'],['هادئة','calm'],['ألوان','color'],['كلاسيكية ولمعان','more']].forEach(([n,s])=>{const l=THEMES.filter(t=>t.sec===s&&hit(t));if(l.length)h+=`<div class="tsec">${n}</div>`+grid(l)});
   }else if(thTab==='star'){
     const l=THEMES.filter(t=>t.star&&hit(t));if(l.length)h+=`<div class="tsec">ثيمات مميّزة بتأثيرات وألوان خاصة</div>`+grid(l);
   }else{
@@ -709,9 +709,9 @@ document.querySelectorAll('#thTabs button').forEach(b=>b.onclick=()=>{thTab=b.da
 
 /* اسم التطبيق يتكيف مع لغة الجهاز */
 (function(){const EN=!/^ar/i.test(navigator.language||'ar');
-  $('#appName').textContent=EN?'Keyboard Hayaf PRO':'كيبورد هياف برو';
-  $('#appSub').textContent=EN?'كيبورد هياف برو':'Keyboard Hayaf PRO';
-  document.title=EN?'Keyboard Hayaf PRO':'كيبورد هياف برو';})();
+  $('#appName').textContent=EN?'Hayaf Keyboard Pro':'كيبورد هياف برو';
+  $('#appSub').textContent=EN?'كيبورد هياف برو':'Hayaf Keyboard Pro';
+  document.title=EN?'Hayaf Keyboard Pro':'كيبورد هياف برو';})();
 
 /* ---------- المميزات ---------- */
 function ovOK(){try{return A.overlayGranted?!!A.overlayGranted():true}catch(e){return true}}
@@ -732,8 +732,8 @@ function trPreview(){
   const sb=$('#simB');if(sb&&!sb.hidden)placeTrBubble($('#simScr'),sb);
 }
 const SIM_LANGS=[['ar','العربية','مرحباً! هل يمكنك إعطائي ضمان لهذا الهاتف؟'],['fr','Français','Bonjour ! Pouvez-vous me donner une garantie sur ce téléphone ?'],['es','Español','¡Hola! ¿Puede darme una garantía para este teléfono?'],['de','Deutsch','Hallo! Können Sie mir eine Garantie auf dieses Telefon geben?'],['tr','Türkçe','Merhaba! Bana bu telefon için bir garanti verebilir misiniz?'],['ur','اردو','ہیلو! کیا آپ مجھے اس فون پر وارنٹی دے سکتے ہیں؟'],['ru','Русский','Здравствуйте! Можете ли вы дать мне гарантию на этот телефон?'],['it','Italiano','Ciao! Puoi darmi una garanzia su questo telefono?']];
-/* ---------- العبارات السريعة: بيانات مشتركة مع الكيبورد (phraseGroups) ---------- */
-const PH_BASE=[{"n":"الرئيسية","p":[{"l":"السلام","t":"السلام عليكم ورحمة الله وبركاته"},{"l":"صباح الخير","t":"صباح الخير، أتمنى لك يوماً سعيداً"},{"l":"مساء الخير","t":"مساء الخير"},{"l":"شكراً","t":"شكراً جزيلاً لك"},{"l":"تم","t":"تم، بإذن الله"},{"l":"لحظة","t":"لحظة من فضلك"},{"l":"بالتوفيق","t":"بالتوفيق والنجاح"},{"l":"مبروك","t":"ألف مبروك"},{"l":"دعاء","t":"ربِّ اشرح لي صدري ويسّر لي أمري"}]},{"n":"سريعة","p":["حاضر","على راسي","سأتواصل معك لاحقاً","أنا في الطريق","ممكن توضّح أكثر؟","يعطيك العافية"]},{"n":"زخارف","p":["﷽","❖ ❖ ❖","━━━ ✦ ━━━","✿ ❀ ✿","『 』","★ ☆ ★"]}];
+/* ---------- العبارات السريعة: عبارات افتراضية أصلية، ومشتركة مع الكيبورد (phraseGroups) ---------- */
+const PH_BASE=[{"n":"الرئيسية","p":[{"l":"السلام","t":"السلام عليكم ورحمة الله وبركاته","m":[{"l":"سلام كامل","t":"السلام عليكم ورحمة الله وبركاته"},{"l":"الرد","t":"وعليكم السلام ورحمة الله وبركاته"},{"l":"سلام مختصر","t":"السلام عليكم"},{"l":"صباح الخير","t":"صباح الخير، أتمنى لك يوماً سعيداً"},{"l":"مساء الخير","t":"مساء الخير، أتمنى أن تكون بخير"},{"l":"ترحيب","t":"أهلاً وسهلاً بك، نورتنا"}]},{"l":"شكر","t":"شكراً جزيلاً","m":[{"l":"شكر","t":"شكراً جزيلاً"},{"l":"دعاء","t":"جزاك الله خيراً"},{"l":"بارك","t":"بارك الله فيك وجزاك خيراً"},{"l":"عافية","t":"يعطيك العافية"},{"l":"وقتك","t":"شكراً على وقتك واهتمامك"},{"l":"تعاون","t":"شكراً لتعاونك، نقدّر ذلك كثيراً"}]},{"l":"عفواً","t":"على الرحب والسعة","m":[{"l":"رحب","t":"على الرحب والسعة"},{"l":"واجب","t":"لا شكر على واجب"},{"l":"سعيد","t":"سعيد بمساعدتك"},{"l":"أي وقت","t":"في أي وقت، أنا حاضر"},{"l":"لا داعي","t":"لا داعي للشكر"}]},{"l":"اعتذار","t":"أعتذر عن التأخير","m":[{"l":"تأخير","t":"أعتذر عن التأخير"},{"l":"خطأ","t":"نعتذر عن الخطأ وسنصحّحه فوراً"},{"l":"إزعاج","t":"أعتذر عن الإزعاج"},{"l":"سوء فهم","t":"عذراً، يبدو أنه حدث سوء فهم"},{"l":"تقصير","t":"سامحني على التقصير"}]},{"l":"موافقة","t":"تم، اتفقنا","m":[{"l":"اتفقنا","t":"تم، اتفقنا"},{"l":"استلام","t":"تم الاستلام، شكراً لك"},{"l":"موافق","t":"موافق، لا مانع لدي"},{"l":"حاضر","t":"حاضر، سأتولى الأمر"},{"l":"ممتاز","t":"ممتاز، هذا مناسب جداً"}]},{"l":"اعتذار عن طلب","t":"أعتذر، لا أستطيع ذلك حالياً","m":[{"l":"لا أستطيع","t":"أعتذر، لا أستطيع ذلك حالياً"},{"l":"غير متاح","t":"للأسف هذا غير متاح في الوقت الحالي"},{"l":"لاحقاً","t":"هل يمكن تأجيل الأمر إلى وقت لاحق؟"},{"l":"بديل","t":"ما رأيك في خيار آخر مناسب؟"}]},{"l":"انتظار","t":"لحظة من فضلك","m":[{"l":"لحظة","t":"لحظة من فضلك"},{"l":"أمهلني","t":"أمهلني قليلاً وأعود إليك"},{"l":"مشغول","t":"أنا مشغول الآن، سأرد عليك لاحقاً"},{"l":"أراجع","t":"سأراجع الأمر وأعود إليك"},{"l":"جارٍ","t":"جارٍ العمل على طلبك"}]},{"l":"موعد","t":"هل يناسبك الموعد؟","m":[{"l":"مناسب؟","t":"هل يناسبك الموعد؟"},{"l":"الوقت","t":"ما الوقت المناسب لك؟"},{"l":"في الطريق","t":"أنا في الطريق إليك"},{"l":"وصلت","t":"وصلتُ، وبانتظارك"},{"l":"سأتأخر","t":"سأتأخر قليلاً، أعتذر"},{"l":"تأجيل","t":"هل يمكن تأجيل الموعد؟"}]},{"l":"أحوال","t":"كيف حالك؟","m":[{"l":"حالك","t":"كيف حالك؟"},{"l":"بخير","t":"بخير والحمد لله، وأنت كيف حالك؟"},{"l":"الأهل","t":"كيف حال الأهل؟"},{"l":"اشتقنا","t":"اشتقنا لك، طمّنا عنك"},{"l":"من زمان","t":"من زمان لم نتحدث، أتمنى أنك بخير"}]},{"l":"تهنئة","t":"ألف مبروك","m":[{"l":"مبروك","t":"ألف مبروك"},{"l":"نجاح","t":"مبارك النجاح، دمت متألقاً"},{"l":"وظيفة","t":"مبروك الوظيفة الجديدة، وفقك الله"},{"l":"مولود","t":"بارك الله لكم في المولود وجعله قرة عين لكم"},{"l":"زواج","t":"بارك الله لكما وبارك عليكما وجمع بينكما في خير"},{"l":"ترقية","t":"تهانينا بالترقية، تستحقها عن جدارة"}]},{"l":"مناسبات","t":"كل عام وأنتم بخير","m":[{"l":"كل عام","t":"كل عام وأنتم بخير"},{"l":"عيد","t":"عيدكم مبارك، تقبّل الله منا ومنكم صالح الأعمال"},{"l":"رمضان","t":"رمضان كريم، أعاده الله علينا بالخير واليمن والبركات"},{"l":"جمعة","t":"جمعة مباركة"},{"l":"حج","t":"حجّاً مبروراً وسعياً مشكوراً وذنباً مغفوراً"},{"l":"هجري","t":"عام هجري جديد، أسأل الله أن يجعله عام خير وبركة"}]},{"l":"سلامة","t":"الحمد لله على السلامة","m":[{"l":"سلامة","t":"الحمد لله على السلامة"},{"l":"شفاء","t":"شفاك الله وعافاك، لا بأس طهور إن شاء الله"},{"l":"سفر","t":"رحلة موفقة وبالسلامة إن شاء الله"},{"l":"وصول","t":"الحمد لله على وصولك بالسلامة"}]},{"l":"عزاء","t":"عظّم الله أجركم","m":[{"l":"عزاء","t":"عظّم الله أجركم وأحسن عزاءكم"},{"l":"استرجاع","t":"إنا لله وإنا إليه راجعون"},{"l":"رحمة","t":"رحمه الله وغفر له وأسكنه فسيح جناته"},{"l":"صبر","t":"ألهمكم الله الصبر والسلوان"}]},{"l":"تواصل","t":"هل يمكنك الاتصال بي؟","m":[{"l":"اتصال","t":"هل يمكنك الاتصال بي؟"},{"l":"سأتصل","t":"سأتصل بك بعد قليل"},{"l":"الموقع","t":"أرسل لي الموقع من فضلك"},{"l":"الرقم","t":"هل يمكنك إرسال رقمك؟"},{"l":"الرد","t":"سأرد عليك في أقرب وقت ممكن"}]}]},{"n":"سريعة","p":["تمام","حاضر","ممتاز","طيب","أكيد","مفهوم","إن شاء الله","ما شاء الله","بإذن الله","صحيح","غير متاح","لاحقاً","الآن","وصلت بالسلامة","أنا في الطريق","تم الإرسال","تم الاستلام","سأتواصل معك قريباً","هل هذا مناسب؟","شكراً لك","عفواً","تحت أمرك"]},{"n":"زخارف","p":["﷽","━━━━━━━━━━","• • • • •","─── ✦ ───","❖ ─────── ❖","﴾ ✦ ﴿","◆ ◇ ◆ ◇ ◆","☆ ☆ ☆","〰️〰️〰️〰️","✧ ✦ ✧","═══════ ✦ ═══════","• ━━━━ ✦ ━━━━ •"]}];
 const phTx=x=>typeof x==='string'?x:(x&&x.t)||'';
 const phLb=x=>typeof x==='string'?'':(x.l||'');
 const PH_DEF=()=>JSON.parse(JSON.stringify(PH_BASE)).concat([]);
@@ -766,10 +766,20 @@ function renderCustom(){
 }
 
 /* ---------- المزيد ---------- */
+const NEWS=[
+ ['الإصدار 1.0','أول إصدار عام: كيبورد عربي وإنجليزي سريع يحترم خصوصيتك، بلا إعلانات ولا حسابات ولا تتبّع.'],
+ ['الكتابة','اقتراحات ذكية وتصحيح، قاموس شخصي واختصارات، كتابة بالسحب، إملاء صوتي، وحاسبة وأرقام مدمجة.'],
+ ['الحافظة والعبارات','سجل حافظة محلي بتبويبات مع تثبيت، وعبارات سريعة جاهزة قابلة للتعديل، مع مكتبة أذكار وآيات وردود للأعمال.'],
+ ['الترجمة','زر «ترجمه» عند النسخ مع كشف تلقائي للغة، ويعمل عند طلبك فقط ولا يُرسل أي شيء قبل ضغطك.'],
+ ['التخصيص','ثيمات جاهزة ومحرر ثيمات كامل، ترتيب الشريطين بالسحب، أبعاد المفاتيح، وستة أنماط صوتية مع اهتزاز ذكي.'],
+ ['الخصوصية','وضع الخصوصية، حماية تلقائية لحقول كلمات المرور والنصوص الحساسة، ونسخ احتياطي محلي للتفضيلات.']
+];
+const newsHtml=n=>`<div class="card"><div class="tl" style="padding:10px 18px 2px">${NEWS.slice(0,n||NEWS.length).map(([t,d])=>`<div class="it"><b>${esc(t)}</b><small>${esc(d)}</small></div>`).join('')}</div></div>`;
 const MORE=[
- ['الكتابة',[['typing','type','الكتابة والاقتراحات','التنبؤ، التصحيح، قاموسي','اقتراحات تنبؤ تصحيح قاموس كلمات رموز تعبيرية'],['swipe','swipe','الكتابة بالسحب','السحب، الحساسية، الأثر','سحب تمرير gesture حساسية'],['voice','mic','الإدخال الصوتي','الميكروفون ولغة الصوت','صوت إملاء ميكروفون'],['shortcuts','bolt','الاختصارات','اختصارات وعبارات متكررة','اختصار عبارات نص لصق']]],
- ['البيانات والخصوصية',[['privacy','shield','الخصوصية والأمان','التعلّم، وضع الخصوصية، مسح البيانات','خصوصية أمان حماية'],['backup','cloud','النسخ الاحتياطي','تصدير واستيراد محلي','نسخ احتياطي استيراد تصدير']]],
- ['الدعم',[['help','help','المساعدة والدعم','الأسئلة الشائعة وحل المشكلات','مساعدة دعم مشكلة فحص'],['share','share','شارك التطبيق','أرسل كيبورد هياف برو لأصدقائك','مشاركة رابط'],['about','user','حول التطبيق','الإصدار، التواصل، التراخيص','مطور حول إصدار تراخيص']]]
+ ['التطبيق',[['whatsnew','bolt','ما الجديد','أهم الإضافات في آخر تحديث','جديد تحديث إصدار تغييرات اضافات']]],
+ ['الكتابة',[['soundpro','sound','صوت كيبورد هياف برو','أنماط صوتية لكل مفتاح، واهتزاز ذكي مستقل','صوت نقر لوحة مفاتيح نغمة صوت الحروف المسافة حذف انتر اهتزاز لمس شدة haptic'] ,['phrases','chat','العبارات السريعة','تصنيفات، إضافة، تعديل وترتيب','عبارات سريعة أذكار تحيات ردود قوالب رسائل'],['typing','type','الكتابة والاقتراحات','التنبؤ، التصحيح، قاموسي','اقتراحات تنبؤ تصحيح قاموس كلمات رموز تعبيرية'],['swipe','swipe','الكتابة بالسحب','السحب، الحساسية، الأثر','سحب تمرير gesture حساسية'],['voice','mic','الإدخال الصوتي','الميكروفون ولغة الصوت','صوت إملاء ميكروفون'],['shortcuts','bolt','الاختصارات','اختصارات وعبارات متكررة','اختصار عبارات نص لصق']]],
+ ['البيانات والخصوصية',[['privacy','shield','الخصوصية والأمان','التعلّم، وضع الخصوصية، مسح البيانات','خصوصية أمان حماية'],['backup','cloud','النسخ الاحتياطي','تصدير واستيراد محلي','نسخ احتياطي استيراد تصدير'],['lang','globe','لغة التطبيق','العربية، والإنجليزية قريباً','لغة']]],
+ ['الدعم',[['help','help','المساعدة والدعم','الأسئلة الشائعة وحل المشكلات','مساعدة دعم مشكلة فحص'],['share','share','شارك التطبيق','أرسل كيبورد هياف برو لأصدقائك','مشاركة رابط'],['about','user','حول التطبيق','الإصدار، التواصل، التراخيص','حول تطبيق مطور إصدار تراخيص']]]
 ];
 function renderMore(f){
   f=(f||'').trim().toLowerCase();let out='';
@@ -889,11 +899,11 @@ function tbeBind(B){
   window._tbeOff=()=>{document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',end);document.removeEventListener('pointercancel',end);window._tbeOff=null};
 }
 
-let pendingImport=null;
+let aboutTaps=0,devOn=false,pendingImport=null;
 const PAGES={
 
 tbar:{title:'ترتيب الأشرطة',render:()=>`
- <div class="note" style="margin-top:14px">اضغط على الزر وحرّكه لترتيبه أو إخفائه.</div>
+ <div class="card pad" style="margin-top:14px"><b>رتّب أزرار الكيبورد كما تحب</b><div style="color:var(--muted);font-size:13px;line-height:1.8;margin-top:6px">اضغط على أي زر وحرّكه: غيّر ترتيبه داخل الشريط، أو انقله إلى الشريط الآخر، أو أفلته في «الأزرار المخفية» لإخفائه. يُحفظ تلقائياً ويظهر في الكيبورد عند فتحه.</div></div>
  <h2>الشريط الأول <small style="color:var(--muted);font-weight:400">(الأعلى)</small></h2>
  <div class="tbe-zone bar" data-z="1" data-empty="اسحب الأزرار إلى هنا"></div>
  <h2>الشريط الثاني <small style="color:var(--muted);font-weight:400">(تحت الأول)</small></h2>
@@ -904,12 +914,13 @@ tbar:{title:'ترتيب الأشرطة',render:()=>`
  <button class="btn ghost" id="tbeReset" style="margin:16px 0 8px;width:100%">إرجاع الترتيب الأساسي</button>`,bind:B=>tbeBind(B)},
 
 soundpro:{title:'صوت كيبورد هياف برو',render:()=>{
- const SN=[['click','نقرة'],['typewriter','كاتبة'],['bubble','فقاعة'],['wood','خشبي'],['system','النظام'],['iphone','آيفون']];
+ const SN=[['click','نقرة'],['typewriter','كاتبة'],['bubble','فقاعة'],['wood','خشبي'],['system','النظام'],['iphone','ناعم']];
  const KEYS=[['Letters','الحروف والأرقام'],['Space','المسافة'],['Delete','الحذف'],['Enter','Enter'],['Toolbar','شريط الأدوات']];
  const tbtn='border:1px solid var(--line);background:var(--key2);color:var(--accent);border-radius:10px;padding:8px 11px;font:inherit';
  const soundRow=([s,t])=>{const cur=D['soundStyle'+s]||'inherit';return `<div class="row"><span>${t}</span><span style="display:flex;align-items:center;gap:8px"><select data-sel="soundStyle${s}" style="max-width:124px"><option value="inherit" ${cur==='inherit'?'selected':''}>اتباع العام</option>${SN.map(([v,n])=>`<option value="${v}" ${cur===v?'selected':''}>${n}</option>`).join('')}</select><button type="button" data-test="${s}" aria-label="تجربة" style="${tbtn}">▶</button><input type="checkbox" data-k="sound${s}" ${D['sound'+s]?'checked':''}></span></div>`};
  const vibRow=([s,t])=>toggle('vibrate'+s,t);
  return `
+ <div class="demo" style="padding:16px"><div style="display:flex;align-items:center;gap:12px">${ICO('sound')}<div><b style="font-size:17px">صوتك… وإحساسك بأسلوبك</b><div style="color:var(--muted);font-size:13px;line-height:1.7">اختر طابعاً صوتياً لكل مفتاح، وفعّل اهتزازاً ذكياً يتكيّف مع طريقة كتابتك.</div></div></div></div>
 
  <h2>الصوت</h2><div class="card">${toggle('sound','أصوات لوحة المفاتيح','تشغيل أو إيقاف كل الأصوات')}</div>
  <div id="soundBody" style="${D.sound?'':'display:none'}">
@@ -934,9 +945,9 @@ soundpro:{title:'صوت كيبورد هياف برو',render:()=>{
   </div>
   <h2>المفاتيح التي تهتز</h2><div class="card">${KEYS.map(vibRow).join('')}</div>
  </div>
- 
+ ${info('تُحفظ الاختيارات على جهازك. شدة الاهتزاز تعتمد على عتاد الهاتف، وبعض الأجهزة لا تدعم التحكم بالشدة.','info')}
  `},bind:B=>{
- const names={click:['نقرة','تكة ناعمة وواضحة بطابع راقٍ'],typewriter:['كاتبة','تكتكة آلة كاتبة هادئة وفخمة'],bubble:['فقاعة','نقطة ماء ناعمة وهادئة'],wood:['خشبي','نقرة خشب دافئة ومتزنة'],system:['النظام','نغمة نظيفة واحترافية'],iphone:['آيفون','الصوت الأصلي المرفق بطابع آيفون']};
+ const names={click:['نقرة','تكة ناعمة وواضحة بطابع راقٍ'],typewriter:['كاتبة','تكتكة آلة كاتبة هادئة وفخمة'],bubble:['فقاعة','نقطة ماء ناعمة وهادئة'],wood:['خشبي','نقرة خشب دافئة ومتزنة'],system:['النظام','نغمة نظيفة واحترافية'],iphone:['ناعم','نقرة ناعمة ومريحة للأذن']};
  const KIND={Letters:'char',Space:'space',Delete:'bksp',Enter:'enter',Toolbar:'char'};
  const native=$('#soundStyleNative'),modal=$('#soundStyleModal'),cards=$('#soundStyleCards'),label=$('#soundStyleLabel');
  native.value=names[D.soundStyle]?D.soundStyle:'iphone';
@@ -980,7 +991,7 @@ soundpro:{title:'صوت كيبورد هياف برو',render:()=>{
  ${select('tbMode','وضع الشريط',[['auto','يتبدّل مع الاقتراحات'],['show','الصفان ظاهران دائماً'],['hide','الاقتراحات فقط']])}</div>
  `},
 phrases:{title:'العبارات السريعة',render:()=>`
- 
+ ${info('عباراتك تظهر في زر العبارات بالكيبورد. أضف وعدّل ورتّب في أي تصنيف، وأنشئ تصنيفاتك الخاصة.','info')}
  <h2>التصنيفات <span class="badge" id="phGCount"></span></h2>
  <div class="card pad">
   <div class="chips" id="phTabs" style="padding-top:0"></div>
@@ -1067,8 +1078,8 @@ phrases:{title:'العبارات السريعة',render:()=>`
  ${toggle('sgWords','اقتراحات الكلمات','إكمال الكلمة أثناء الكتابة')}
  ${toggle('sgNext','توقّع الكلمة التالية','يتعلّم من أزواج الكلمات التي تكتبها')}
  ${toggle('sgEmoji','اقتراح الرموز التعبيرية','مثل '+II('heart')+' بعد «حب» و'+II('thumb')+' بعد «تمام»')}
- </div>
- 
+ ${toggle('learn','تعلّم الكلمات','يحفظ كلماتك المتكررة على جهازك فقط')}</div>
+ <div class="note">تتم كل الاقتراحات على جهازك دون إنترنت. في حقول كلمات المرور تتوقف الاقتراحات والتعلّم تلقائياً.</div>
  <h2>التصحيح والتنسيق</h2><div class="card">
  ${toggle('autoFix','التصحيح التلقائي','يصحّح أخطاء شائعة عند المسافة، مثل «انشالله» '+II('arrL')+' «إن شاء الله» و«teh» '+II('arrL')+' «the»')}
  ${toggle('autoCap','الأحرف الكبيرة تلقائياً','للإنجليزية في بداية الجمل')}
@@ -1078,7 +1089,7 @@ phrases:{title:'العبارات السريعة',render:()=>`
   <div class="add" style="padding-top:0"><input type="text" id="uwIn" placeholder="أضف كلمة (اسم، مصطلح، علامة تجارية…)" autocomplete="off"><button class="btn sm" id="uwAdd">إضافة كلمة</button></div>
   <div class="chips" id="uwList" style="padding-bottom:0"></div>
  </div>
- `,
+ ${info('كلمات قاموسك تظهر في الاقتراحات أولاً، وتُستخدم أيضاً في الكتابة بالسحب.','info')}`,
  bind:B=>{
   const draw=()=>{const a=D.userWords||[];$('#uwCount').textContent=a.length;$('#uwList').innerHTML=a.length?a.map((w,i)=>`<span class="chip">${esc(w)}<button data-i="${i}">${II('x')}</button></span>`).join(''):'<div class="empty" style="width:100%">لا توجد كلمات بعد</div>';
    $('#uwList').querySelectorAll('button').forEach(b=>b.onclick=()=>{const x=a.slice();x.splice(+b.dataset.i,1);set('userWords',x);draw()})};
@@ -1092,6 +1103,7 @@ phrases:{title:'العبارات السريعة',render:()=>`
  }},
 
 copytr:{title:'انسخ وترجم',render:()=>`
+ <div class="demo" style="padding:14px"><div style="display:flex;gap:12px;align-items:center">${ICO('tr')}<div style="font-size:13.5px;line-height:1.8;color:var(--muted)"><b style="color:var(--text);font-size:16px">ترجمة فورية من أي تطبيق</b><br>انسخ نصاً في واتساب أو تويتر أو المتصفح، فيظهر زر «ترجمه» تضغطه لتفتح الترجمة. لا يُرسل شيء قبل أن تضغط.</div></div></div>
  <h2>التفعيل</h2><div class="card">
  ${toggle('trFloat','الزر العائم فوق التطبيقات','يظهر عند نسخ نص في أي تطبيق')}
  <div class="row" id="trPerm" hidden><div>يلزم إذن «الظهور فوق التطبيقات»<small>اضغط، فعّل الإذن لهياف، ثم ارجع</small></div><button class="btn sm" id="trPermBtn">منح الإذن</button></div>
@@ -1133,14 +1145,16 @@ copytr:{title:'انسخ وترجم',render:()=>`
   ${range('trHide','مدة بقاء الزر',3,20,' ث')}
   <button class="btn" id="trReal" style="margin:12px 0 10px">أظهر الزر الحقيقي الآن على الشاشة</button>
  </div>
- 
-`,
+ <div class="note">تقدر أيضاً تسحب الزر الحقيقي فوق أي تطبيق، ويحفظ مكانه الجديد تلقائياً.</div>
+ <h2>جرّبه الآن</h2>
+ <div class="card pad"><div class="sample" id="trSample">Hello! Can you give me a warranty on this phone?</div><button class="btn" id="trCopy">${I('copy')}انسخ هذا النص للتجربة</button></div>
+ ${info('بعد النسخ يظهر الزر فوق التطبيق. إن لم يظهر فتأكد من تفعيل الزر العائم ومنح إذن «الظهور فوق التطبيقات»، ومن أن هياف هي لوحة المفاتيح الحالية.','info')}`,
  bind:B=>{
   const tf=B.querySelector('input[data-k="trFloat"]');
   if(tf)tf.onchange=()=>{set('trFloat',tf.checked);if(tf.checked&&!ovOK()){try{A.openOverlaySettings()}catch(e){}toast('فعّل «السماح بالظهور فوق التطبيقات» لهياف ثم ارجع')}trPermUI()};
   $('#trPermBtn').onclick=()=>{try{A.openOverlaySettings()}catch(e){}};
   trPermUI();
-  if($('#trCopy'))$('#trCopy').onclick=()=>{const t=$('#trSample').textContent;let ok=false;try{navigator.clipboard.writeText(t);ok=true}catch(e){}
+  $('#trCopy').onclick=()=>{const t=$('#trSample').textContent;let ok=false;try{navigator.clipboard.writeText(t);ok=true}catch(e){}
    if(!ok){try{const r=document.createRange();r.selectNodeContents($('#trSample'));const sl=getSelection();sl.removeAllRanges();sl.addRange(r);ok=document.execCommand('copy');sl.removeAllRanges()}catch(e){}}
    toast(ok?'تم النسخ، انتظر ظهور زر الترجمة':'تعذّر النسخ')};
   const ph=$('#trPh'),b=$('#trB');
@@ -1208,7 +1222,7 @@ swipe:{title:'الكتابة بالسحب',render:()=>`
  <h2>الإيماءات</h2><div class="card">
  ${toggle('spaceCursor','تحريك المؤشر بمفتاح المسافة','اسحب يميناً أو يساراً على المسافة')}</div>
  ${tryBox()}
- 
+ ${info('تطابق الكتابة بالسحب مساركَ مع كلمات قاموس اللوحة وكلماتك المتعلَّمة وقاموسك الشخصي، فتتحسّن كلما كتبت أكثر. بعد السحب تظهر بدائل في شريط الاقتراحات لتصحيح الكلمة بلمسة. تعمل في حقول النص العادية على الحروف العربية والإنجليزية.','swipe')}
  <div class="card pad"><ul class="tips num"><li>ابدأ بالحرف الأول وانتهِ عند الأخير مروراً بحروف الكلمة.</li><li>إن لم تُعرف الكلمة أضفها إلى «قاموسي الشخصي» ثم اسحب مجدداً.</li><li>قلّل الحساسية إن حسبت اللمسات العادية سحباً، وزِدها إن أردت بدء السحب بحركة أقصر.</li></ul></div>`},
 
 voice:{title:'الإدخال الصوتي',live:()=>{const e=$('#vStat');if(e)vFill()},render:()=>`
@@ -1222,7 +1236,7 @@ voice:{title:'الإدخال الصوتي',live:()=>{const e=$('#vStat');if(e)vF
  bind:()=>vFill()},
 
 shortcuts:{title:'الاختصارات',render:()=>`
- 
+ ${info('اكتب الاختصار ثم مسافة (أو اضغط الاقتراح) ليتحوّل إلى المحتوى كاملاً: نص طويل، أسطر متعددة، رابط، رقم حساب، أو أي شيء تلصقه كثيراً.','bolt')}
  <div class="card" style="margin-top:12px">${toggle('scOn','تفعيل الاختصارات','تحويل الاختصار إلى محتواه عند المسافة')}</div>
  <h2><span id="scTitle">إضافة اختصار</span></h2>
  <div class="card pad"><div class="add" style="padding:0">
@@ -1257,7 +1271,7 @@ shortcuts:{title:'الاختصارات',render:()=>`
  }},
 
 privacy:{title:'الخصوصية والأمان',live:()=>{},render:()=>`
-
+ ${info('كيبورد هياف برو لا يرسل ولا يسجّل ما تكتبه. الاقتراحات والتعلّم وسجل الحافظة تبقى على جهازك. الميزتان اللتان تعتمدان على خدمة خارجية: الترجمة (عند طلبك فقط) والإملاء الصوتي (تعالجه خدمة الكلام في نظامك).','shield')}
  <h2>الخيارات</h2><div class="card">
  ${toggle('learn','تعلّم الكلمات','يحفظ الكلمات المتكررة على جهازك لتحسين الاقتراحات')}
  ${toggle('incognito','وضع الخصوصية','يوقف الاقتراحات والتعلّم وسجل الحافظة وزر الترجمة التلقائي في كل مكان')}</div>
@@ -1265,7 +1279,7 @@ privacy:{title:'الخصوصية والأمان',live:()=>{},render:()=>`
   <li><i></i><div>حقول كلمات المرور<small>لا اقتراحات، لا تعلّم، لا حافظة، لا ترجمة، لا إملاء صوتي، ولا كتابة بالسحب.</small></div></li>
   <li><i></i><div>التطبيقات التي تطلب «بدون تعلّم» (مثل التصفح الخفي)<small>تُحترم، فلا يُحفظ شيء مما تكتبه فيها.</small></div></li>
   <li><i></i><div>النصوص المنسوخة المعلَّمة حساسة (أندرويد 13+)<small>لا تُحفظ في سجل الحافظة ولا يظهر لها زر الترجمة.</small></div></li>
-  <li><i></i><div>سجل الحافظة<small>العناصر غير المثبّتة تُحذف تلقائياً بعد ساعة.</small></div></li></ul></div>
+  <li><i></i><div>سجل الحافظة<small>يُحفظ على جهازك فقط (حتى ٢٠٠ عنصر غير مثبّت)، وتستطيع مسحه في أي وقت من هنا.</small></div></li></ul></div>
  <h2>بياناتك على هذا الجهاز</h2>
  <div class="card pad">
   <div class="cnt"><div><b id="cW">0</b><span>كلمة متعلَّمة</span></div><div><b id="cC">0</b><span>في الحافظة</span></div><div><b id="cS">0</b><span>اختصار وكلمة</span></div></div>
@@ -1281,7 +1295,7 @@ privacy:{title:'الخصوصية والأمان',live:()=>{},render:()=>`
   <div class="acc"><button>ما الذي نجمعه؟${I('chev')}</button><div class="ab"><p>لا شيء. لا حسابات ولا تحليلات ولا إعلانات ولا تتبّع، ولا يرسل كيبورد هياف برو نصوصك إلى خوادمنا.</p></div></div>
   <div class="acc"><button>ما الذي يُخزَّن على جهازك؟${I('chev')}</button><div class="ab"><p>إعداداتك، اختصاراتك، قاموسك الشخصي، عباراتك، الكلمات المتعلَّمة، وسجل الحافظة المؤقت. كلها محلية، وتستطيع مسحها من هذه الصفحة أو بحذف التطبيق.</p></div></div>
   <div class="acc"><button>الخدمات الخارجية${I('chev')}</button><div class="ab"><p><b>الترجمة:</b> عند ضغطك «ترجمه» يُرسَل النص الذي تترجمه فقط إلى خدمة ترجمة عبر الإنترنت (واجهة Google Translate العامة، وMyMemory كبديل)، وتسري عليها سياسة خصوصية مزوّدها.</p><p><b>الإملاء الصوتي:</b> تعالجه خدمة التعرف على الكلام في نظامك، وليس كيبورد هياف برو.</p></div></div>
-  <div class="acc"><button>الأذونات${I('chev')}</button><div class="ab"><p>الإنترنت (للترجمة)، والاهتزاز (لاستجابة المفاتيح)، و«الظهور فوق التطبيقات» (اختياري، للزر العائم «ترجمه» فقط). لا يطلب التطبيق إذن الميكروفون ولا الموقع ولا جهات الاتصال.</p></div></div>
+  <div class="acc"><button>الأذونات${I('chev')}</button><div class="ab"><p>الإنترنت (للترجمة فقط) والاهتزاز (لاستجابة المفاتيح). ويمكنك اختيارياً منح إذن «الظهور فوق التطبيقات» لزر الترجمة العائم فقط. لا يطلب التطبيق إذن الميكروفون ولا الموقع ولا جهات الاتصال.</p></div></div>
  </div>`,
  bind:B=>{
   $('#cW').textContent=D.stat_words||0;$('#cC').textContent=D.stat_clips||0;$('#cS').textContent=(D.shortcuts||[]).length+(D.userWords||[]).length;
@@ -1291,7 +1305,7 @@ privacy:{title:'الخصوصية والأمان',live:()=>{},render:()=>`
  }},
 
 backup:{title:'النسخ الاحتياطي',render:()=>`
- 
+ ${info('النسخ الاحتياطي محلي ومجاني بالكامل: ملف JSON تحفظه أينما تريد. لا حساب ولا سحابة.','mail')}
  <h2>ما يتم حفظه</h2>
  <div class="card pad"><ul class="listc">
   <li><i></i><div>كل الإعدادات والتفضيلات<small>المظهر، الأحجام، الصوت، الترجمة، الكتابة بالسحب، الإملاء…</small></div></li>
@@ -1312,6 +1326,16 @@ backup:{title:'النسخ الاحتياطي',render:()=>`
   };
   $('#bkIn').onclick=()=>A.importBackup();
  }},
+
+whatsnew:{title:'ما الجديد',render:()=>`
+ <div style="margin-top:14px"></div>${newsHtml()}`},
+
+lang:{title:'لغة التطبيق',render:()=>`
+ <div class="card" style="margin-top:14px">
+  <div class="row"><div>العربية<small>اللغة الحالية لواجهة التطبيق</small></div><span class="ok" style="font-size:22px">${II('check')}</span></div>
+  <div class="row" style="opacity:.6"><div>English<span class="badge off">قريباً</span><small>واجهة التطبيق بالإنجليزية ستتوفر في تحديث قادم</small></div></div>
+ </div>
+ ${info('هذا الخيار يخص واجهة التطبيق فقط. الكيبورد نفسه يدعم الكتابة بالعربية والإنجليزية بالفعل، بدّل بينهما من الشريط العلوي: '+II('globe')+' للإنجليزية و«ع» للعربية.','globe')}`},
 
 help:{title:'المساعدة والدعم',render:()=>`
  <h2>فحص سريع</h2>
@@ -1343,31 +1367,41 @@ help:{title:'المساعدة والدعم',render:()=>`
  }},
 
 share:{title:'شارك التطبيق',render:()=>`
- <div class="aboutHero"><div class="lg">${I('share').replace('<svg','<svg style="width:46px;height:46px;stroke:var(--accent);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round"')}</div><b>شارك كيبورد هياف برو</b></div>
+ <div class="aboutHero"><div class="lg">${I('share').replace('<svg','<svg style="width:46px;height:46px;stroke:var(--accent);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round"')}</div><b>شارك كيبورد هياف برو</b><span>ساعد أصدقاءك على كتابة أذكى وأسرع</span></div>
  <div class="card pad"><div class="note" style="padding:0;color:var(--text)" id="shTxt"></div></div>
  <div style="display:flex;flex-direction:column;gap:10px"><button class="btn" id="shGo">${I('share')}مشاركة</button><button class="btn ghost" id="shCp">${I('copy')}نسخ الرابط</button></div>`,
  bind:()=>{$('#shTxt').textContent=SHARE_TEXT;$('#shGo').onclick=()=>A.share(SHARE_TEXT);$('#shCp').onclick=()=>{A.copy(SITE);toast('تم نسخ الرابط')}}},
 
 about:{title:'حول التطبيق',render:()=>`
- <div class="aboutHero"><div class="lg" id="abLogo">هـ</div><b>كيبورد هياف برو</b></div>
+ <div class="aboutHero"><div class="lg" id="abLogo">هـ</div><b>كيبورد هياف برو</b><span>اكتب بذكاء. عبّر بلا حدود.</span>
+  <div class="stats"><i>الإصدار <b>${esc(st.version||'—')}</b></i><i><b>بلا إعلانات</b></i><i>Android <b>7+</b></i></div></div>
  <h2>التطبيق</h2>
  <div class="card"><div class="kv" id="abVer"><span>الإصدار</span><span>${esc(st.version||'—')}</span></div>
-  <div class="kv"><span>المطوّر</span><span style="direction:rtl">TOLQAR</span></div></div>
+  <div class="kv"><span>المطوّر</span><span style="direction:rtl">TOLQAR</span></div>
+  <div id="abTech"></div></div>
+ <div class="devnote"><h3>عن التطبيق</h3>كيبورد هياف برو لوحة مفاتيح عربية أولاً: سريعة وخفيفة وتحترم خصوصيتك. لا حسابات ولا إعلانات ولا تتبّع، وكل بياناتك تبقى على جهازك. ملاحظاتك تساعدنا على تحسينه، ونشكرك لأنك تكتب به.</div>
+ <h2>ما الجديد</h2>
+ ${newsHtml(3)}
  <h2>تواصل</h2>
  <div class="card flat">
   <button class="li" data-u="${SITE}">${ICO('globe')}<span class="t"><b>الموقع</b><small style="direction:ltr;text-align:right">tolqar.com</small></span><svg class="ch" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
   <button class="li" id="abMail">${ICO('mail')}<span class="t"><b>التواصل</b><small style="direction:ltr;text-align:right">${SUPPORT}</small></span><svg class="ch" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
   <button class="li" id="abPriv">${ICO('shield')}<span class="t"><b>سياسة الخصوصية</b><small>ما نخزّنه وما لا نجمعه</small></span><svg class="ch" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
  </div>
- <h2>التراخيص</h2>
+ <h2>تراخيص المصادر المفتوحة</h2>
  <div class="card">
   <div class="acc"><button>IBM Plex Sans Arabic${I('chev')}</button><div class="ab"><p>خط الواجهة، من IBM، بترخيص SIL Open Font License 1.1 (OFL). يُسمح باستخدامه وتضمينه وتوزيعه بحرية مع الإبقاء على إشعار الترخيص.</p></div></div>
+  <div class="acc"><button>خدمات الترجمة${I('chev')}</button><div class="ab"><p>تستخدم الترجمة واجهة Google Translate العامة، وMyMemory كبديل، عبر الإنترنت. هذه خدمات خارجية وليست مكتبات مضمّنة في التطبيق، وتخضع لشروط مزوّديها.</p></div></div>
  </div>
-`,
+ <div class="info" style="margin-top:16px">${I('heart')}<div>الشكر: صُمم وطُوّر بواسطة TOLQAR. الخط: IBM Plex Sans Arabic من IBM. الأيقونات مرسومة خصيصاً للتطبيق.</div></div>`,
  bind:B=>{
   B.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>A.openUrl(b.dataset.u));
   $('#abMail').onclick=()=>A.mail(SUPPORT,'تواصل — كيبورد هياف برو','');
   $('#abPriv').onclick=()=>openPage('privacy');
+  const tap=()=>{aboutTaps++;if(aboutTaps>=7&&!devOn){devOn=true;showTech();toast('تم إظهار المعلومات التقنية')}else if(aboutTaps>=3&&!devOn)toast('باقي '+(7-aboutTaps)+' نقرات')};
+  function showTech(){let d={};try{d=JSON.parse(A.deviceInfo())}catch(e){}
+   $('#abTech').innerHTML=`<div class="kv"><span>الحزمة</span><span>com.harf.keyboard</span></div><div class="kv"><span>النظام</span><span>Android ${esc(d.android||'?')} / SDK ${esc(d.sdk||'?')}</span></div><div class="kv"><span>الجهاز</span><span>${esc((d.brand||'')+' '+(d.model||''))}</span></div>`}
+  $('#abLogo').onclick=tap;$('#abVer').onclick=tap;aboutTaps=0;if(devOn)showTech();
  }}
 };
 
@@ -1415,7 +1449,7 @@ render(){
   return `<div class="pvw"><div class="ntbar"><button class="btn sm ghost" id="lkLang" style="height:38px">العربية</button><span style="flex:1"></span><span class="hint2" style="margin:0">معاينة مباشرة: غيّر وشوف النتيجة</span></div><iframe id="lkFrame" class="ntf" src="keyboard.html?preview=1" scrolling="no" title="معاينة"></iframe></div>
   <h2>الحجم</h2>
   <div class="card">${range('kh','ارتفاع المفاتيح',34,72,'')}${range('kw','عرض الكيبورد',50,100,'%')}${range('fs','حجم الخط',80,150,'%')}${seg('al','موضع الكيبورد',[['left','يسار'],['center','وسط'],['right','يمين']])}
-</div>
+  <div class="hint2" style="margin:0 14px 12px">الموضع يظهر أثره لما يكون عرض الكيبورد أقل من ١٠٠٪، وعند اختيار يسار أو يمين أضبط العرض تلقائياً لتشوف الفرق.</div></div>
   <h2>المسافات</h2>
   <div class="card">
     <div class="row"><div>المسافة بين الأزرار<small>٠ = ملتصقة، ٥ = الأساسي</small></div><span style="display:flex;align-items:center;gap:8px"><input type="range" id="lkGx" min="0" max="16" step="1"><span class="val" id="lkGxv" style="min-width:34px"></span></span></div>
@@ -1699,7 +1733,7 @@ bind(B){
   qa('input[data-k]').forEach(i=>i.addEventListener('input',()=>{const v=i.parentNode.querySelector('.val');if(v)v.textContent=i.value+(i.dataset.unit||'');setTimeout(draw,0)}));
 
   /* ===== الخط ===== */
-  const FT=[['kb','خط الكيبورد','IBM Plex Sans Arabic',"'IBM Plex Sans Arabic',system-ui,sans-serif"],['ios','خط إيفون','San Francisco',"-apple-system,'SF Pro Text','Helvetica Neue',Arial,sans-serif"],['sys','خط النظام','System',"system-ui,'Noto Sans Arabic',Roboto,sans-serif"],['naskh','نسخ','Naskh',"'Noto Naskh Arabic','Amiri',serif"],['mono','ثابت','Mono',"ui-monospace,Menlo,Consolas,monospace"]];
+  const FT=[['kb','خط الكيبورد','IBM Plex Sans Arabic',"'IBM Plex Sans Arabic',system-ui,'Noto Sans Arabic',Roboto,sans-serif"],['sys','خط النظام','System',"system-ui,'Noto Sans Arabic',Roboto,sans-serif"],['naskh','نسخ','Naskh',"'Noto Naskh Arabic','Traditional Arabic',serif"]];
   const ftUI=()=>{q('#ftList').innerHTML=FT.map(([id,n,en,ff])=>`<button class="ftopt ${ct.ft===id?'on':''}" data-f="${id}"><i></i><span><small>${n}</small><b style="font-family:${ff}">أبجد هوز Abc</b></span></button>`).join('');
     qa('#ftList .ftopt').forEach(b=>b.onclick=()=>{ct.ft=b.dataset.f;ftUI();upd()})};
 
