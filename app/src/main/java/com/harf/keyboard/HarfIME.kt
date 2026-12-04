@@ -131,6 +131,7 @@ class HarfIME : InputMethodService() {
             v.settings.javaScriptEnabled = true
             v.settings.domStorageEnabled = true
             v.settings.textZoom = 100
+            v.settings.allowFileAccess = false
             v.isVerticalScrollBarEnabled = false
             v.isHorizontalScrollBarEnabled = false
             v.overScrollMode = View.OVER_SCROLL_NEVER

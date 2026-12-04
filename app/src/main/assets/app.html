@@ -79,7 +79,7 @@ input[type=checkbox]:checked{background:var(--accent)}input[type=checkbox]:check
 /* شبكة الثيمات: ٤ في الصف */
 .seg.full{width:100%;margin:10px 0 4px}.seg.full button{flex:1;padding:8px 4px}
 .themes4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:12px 0 8px}
-.tcard{position:relative;border:2px solid transparent;background:transparent;color:var(--text);font:inherit;font-size:11.5px;padding:3px;border-radius:14px;text-align:center;min-width:0}
+.tcard{position:relative;border:2px solid transparent;background:transparent;color:var(--text);font:inherit;font-size:12px;padding:3px;border-radius:14px;text-align:center;min-width:0}
 .tcard.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
 .tprev{display:flex;flex-direction:column;gap:3px;justify-content:center;border-radius:9px;padding:6px 4px;height:62px;border:1px solid var(--line);margin-bottom:5px}
 .tprev i{display:flex;gap:2px;flex:1}
@@ -95,7 +95,7 @@ input[type=checkbox]:checked{background:var(--accent)}input[type=checkbox]:check
 .kp i{display:flex;gap:2px;font-style:normal}
 .kp i b{flex:1;height:16px;border-radius:var(--r,3px);background:var(--k);color:var(--kt);font-size:8.5px;font-weight:500;display:grid;place-items:center;min-width:0;box-shadow:var(--sh,none)}
 .kp i.bt b.sp{flex:4}.kp i.bt b.n{flex:1.5;font-size:7px}.kp i.bt b.en{flex:1.6;background:var(--a);color:var(--at)}
-.tcard .del{position:absolute;top:6px;inset-inline-end:6px;border:0;background:rgba(0,0,0,.55);color:#fff;border-radius:10px;font:inherit;font-size:11px;padding:2px 7px;z-index:2}
+.tcard .del{position:absolute;top:6px;inset-inline-end:6px;border:0;background:rgba(0,0,0,.55);color:#fff;border-radius:10px;font:inherit;font-size:12px;padding:2px 7px;z-index:2}
 .tcard .del.arm{background:var(--danger)}
 .tsec{display:flex;align-items:center;gap:8px;margin:20px 8px 4px;font-size:13px;color:var(--muted)}
 .tsec::before{content:'';width:3px;height:14px;border-radius:2px;background:var(--accent)}
@@ -118,7 +118,7 @@ input[type=checkbox]:checked{background:var(--accent)}input[type=checkbox]:check
 .kp.big i.nr b{height:23px;font-size:13px}
 .kp.big i b.f,.kp.big i b.bk{background:var(--k2);font-size:12px}
 .kp.big i b.bk{flex:1.5;font-size:15px}
-.kp.big i.bt b.sp{flex:4.4;font-size:11px}.kp.big i.bt b.sp span{opacity:.7}
+.kp.big i.bt b.sp{flex:4.4;font-size:12px}.kp.big i.bt b.sp span{opacity:.7}
 .kp.big i.bt b.f{flex:1.3}.kp.big i.bt b.en{flex:1.7;font-size:18px}
 .chs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
 .ch{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);background:var(--key2);color:var(--text);font:inherit;font-size:12.5px;padding:8px 9px;border-radius:12px;text-align:start;min-width:0;white-space:nowrap}
@@ -174,7 +174,7 @@ input[type=range].hue::-webkit-slider-thumb{-webkit-appearance:none;width:26px;h
 .chip button{border:0;background:transparent;color:var(--muted);font-size:15px;padding:0 2px;line-height:1}
 .chip.act{background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent)}
 .chip svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
-.chip small{opacity:.7;font-size:11.5px}
+.chip small{opacity:.7;font-size:12px}
 .sc{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
 .sc:last-child{border-bottom:0}
 .sc b{background:var(--key2);color:var(--accent);padding:4px 10px;border-radius:9px;font-size:14px;flex-shrink:0;max-width:38%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -190,7 +190,7 @@ input[type=range].hue::-webkit-slider-thumb{-webkit-appearance:none;width:26px;h
 .acc .ab{max-height:0;overflow:hidden;color:var(--muted);font-size:13.5px;line-height:1.9;transition:max-height .25s ease}
 .acc.open .ab{max-height:460px;padding-bottom:14px}
 .acc .ab p{margin:0 0 6px}
-.badge{display:inline-block;background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent);font-size:11.5px;padding:2px 9px;border-radius:20px;font-weight:600;margin-inline-start:8px}
+.badge{display:inline-block;background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent);font-size:12px;padding:2px 9px;border-radius:20px;font-weight:600;margin-inline-start:8px}
 .badge.off{background:var(--key2);color:var(--muted)}
 .ok{color:#34c759}.bad{color:var(--danger)}
 .diag .row span:last-child{font-size:13.5px;font-weight:600}
@@ -216,8 +216,6 @@ input[type=range].hue::-webkit-slider-thumb{-webkit-appearance:none;width:26px;h
 .stats i{font-style:normal;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:6px 13px;font-size:12.5px;color:var(--muted)}
 .stats i b{color:var(--accent);font-weight:600}
 .sig{font-size:19px;font-weight:600;line-height:1.7;word-break:break-word;text-align:center;padding:6px 0 2px}
-.devnote{position:relative;border-radius:20px;padding:18px;margin:12px 0;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 22%,var(--panel)),var(--panel) 60%);border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line));font-size:14px;line-height:2}
-.devnote h3{margin:0 0 6px;font-size:16px;color:var(--accent)}
 .tl{position:relative;padding-inline-start:18px;margin:4px 0}
 .tl::before{content:'';position:absolute;inset-inline-start:4px;top:6px;bottom:6px;width:2px;background:var(--line)}
 .tl .it{position:relative;padding:4px 0 12px}
@@ -260,9 +258,9 @@ input[type=range].hue::-webkit-slider-thumb{-webkit-appearance:none;width:26px;h
 .trb{position:absolute;display:flex;align-items:center;gap:7px;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 78%,#fff),var(--accent));color:var(--accentText);font-weight:800;padding:.6em .9em;cursor:grab;touch-action:none;white-space:nowrap;transition:left .25s,top .25s,border-radius .25s;animation:trbr 1.6s ease-in-out infinite;box-shadow:0 4px 14px rgba(0,0,0,.35)}
 .trb.dragging{transition:none;animation:none;cursor:grabbing;filter:brightness(1.1)}
 .trb svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.trph .hint{position:absolute;top:8px;inset-inline:0;text-align:center;font-size:11.5px;color:var(--muted)}
+.trph .hint{position:absolute;top:8px;inset-inline:0;text-align:center;font-size:12px;color:var(--muted)}
 .sample{background:var(--key2);border-radius:14px;padding:12px;font-size:15px;line-height:1.8;direction:ltr;text-align:left;margin:10px 0}
-.stbadge{display:inline-block;font-size:11.5px;padding:2px 9px;border-radius:20px;font-weight:700;background:color-mix(in srgb,var(--accent) 20%,transparent);color:var(--accent)}
+.stbadge{display:inline-block;font-size:12px;padding:2px 9px;border-radius:20px;font-weight:700;background:color-mix(in srgb,var(--accent) 20%,transparent);color:var(--accent)}
 .stbadge.off{background:var(--key2);color:var(--muted)}
 
 /* محاكي تعليمي تفاعلي */
@@ -273,7 +271,7 @@ input[type=range].hue::-webkit-slider-thumb{-webkit-appearance:none;width:26px;h
 .sim{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:12px;margin-bottom:12px}
 .sim-top{display:flex;align-items:center;gap:8px;margin-bottom:10px}
 .sim-steps{display:flex;gap:6px;flex:1;min-width:0}
-.sim-steps span{flex:1;text-align:center;font-size:11.5px;padding:7px 2px;border-radius:10px;background:var(--key2);color:var(--muted);white-space:nowrap;transition:.2s}
+.sim-steps span{flex:1;text-align:center;font-size:12px;padding:7px 2px;border-radius:10px;background:var(--key2);color:var(--muted);white-space:nowrap;transition:.2s}
 .sim-steps span.on{background:var(--accent);color:var(--accentText);font-weight:800}
 .sim-steps span.done{background:color-mix(in srgb,var(--accent) 24%,transparent);color:var(--accent)}
 .sim-re{border:0;background:var(--key2);color:var(--text);font:inherit;font-size:12.5px;padding:7px 11px;border-radius:10px;flex-shrink:0}
@@ -297,7 +295,7 @@ input[type=range].hue::-webkit-slider-thumb{-webkit-appearance:none;width:26px;h
 .sc-h{display:flex;align-items:center;gap:10px}
 .sc-badge{width:34px;height:34px;border-radius:50%;background:var(--accent);color:var(--accentText);display:grid;place-items:center;flex-shrink:0}
 .sc-badge svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.sc-h div{flex:1;min-width:0}.sc-h b{display:block;font-size:15px}.sc-h small{display:block;color:var(--muted);font-size:11.5px}
+.sc-h div{flex:1;min-width:0}.sc-h b{display:block;font-size:15px}.sc-h small{display:block;color:var(--muted);font-size:12px}
 .sc-x{border:0;background:var(--key);color:var(--text);width:30px;height:30px;border-radius:50%;font-size:13px;flex-shrink:0}
 .sc-src{margin:10px 0 8px;background:var(--key2);border-radius:12px;padding:9px 11px;font-size:14px;line-height:1.6;direction:ltr;text-align:left}
 .sc-sel{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--muted)}
@@ -339,6 +337,8 @@ nav button.on{color:var(--accent);font-weight:600}
 @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 .stag>*{animation:rise .38s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0)*55ms)}
 @media (prefers-reduced-motion:reduce){.stag>*{animation:none}}
+h1,h2,h3,b,small,p,button,.note{letter-spacing:normal}
+body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;line-height:1.6}
 </style>
 </head>
 <body>
@@ -766,23 +766,10 @@ function renderCustom(){
 }
 
 /* ---------- المزيد ---------- */
-const NEWS=[
- ['v54 — ترتيب أوضح','«ما الجديد» في أعلى «المزيد»، وأقسام «المميزات» أقل وأوضح: الشكل والتصميم، اللغات والكتابة (مع الترجمة والعبارات)، الصوت والاهتزاز.'],
- ['v53 — مظهر التطبيق وما الجديد','ليلي أو نهاري أو تلقائي حسب هاتفك، ويطبَّق على كل صفحات التطبيق وشريطي النظام. وصفحة «ما الجديد» صارت مستقلة في «المزيد».'],
- ['v52 — الحاسبة: ناتج واضح','بعد «=» يظهر الناتج وحده في الوسط بخط كبير، وأثناء الكتابة يظهر التعبير والناتج المباشر بأحجام متوازنة، مع فاصلة الآلاف (10,000).'],
- ['v49 — علامة الاستفهام','ضغطتان سريعتان على «.» تحوّلانها إلى «؟» في العربية و«?» في الإنجليزية.'],
- ['v48 — مفتاح النقطة العربي','ضغطة مطوّلة على «.» تفتح شبكة الحركات وعلامات الترقيم، وأُزيل مفتاح «حَ».'],
- ['v47 — الحاسبة','لوحة أرقام بحاسبة كاملة: + − × ÷ % وناتج مباشر وزر «إدراج» يكتب الناتج في الحقل.'],
- ['6.0 — مركز «المزيد»','كتابة بالسحب، إملاء صوتي، اختصارات متقدمة، قاموس شخصي، وضع الخصوصية، نسخ احتياطي واستيراد، ومساعدة بفحص سريع.'],
- ['5.0 — زر الترجمة','«ترجمه» عند النسخ والتحديد مع كشف تلقائي للغة واختيار أي لغة.'],
- ['4.0 — الحافظة والأرقام','لوحة أرقام جديدة، حافظة بتبويبات، وخط IBM Plex Sans Arabic.']
-];
-const newsHtml=n=>`<div class="card"><div class="tl" style="padding:10px 18px 2px">${NEWS.slice(0,n||NEWS.length).map(([t,d])=>`<div class="it"><b>${esc(t)}</b><small>${esc(d)}</small></div>`).join('')}</div></div>`;
 const MORE=[
- ['التطبيق',[['whatsnew','bolt','ما الجديد','أهم الإضافات في آخر تحديث','جديد تحديث إصدار تغييرات اضافات']]],
  ['الكتابة',[['soundpro','sound','صوت كيبورد هياف برو','أنماط صوتية لكل مفتاح، واهتزاز ذكي مستقل','صوت نقر لوحة مفاتيح نغمة صوت الحروف المسافة حذف انتر اهتزاز لمس شدة haptic'] ,['phrases','chat','العبارات السريعة','تصنيفات، إضافة، تعديل وترتيب','عبارات سريعة أذكار تحيات ردود قوالب رسائل'],['typing','type','الكتابة والاقتراحات','التنبؤ، التصحيح، قاموسي','اقتراحات تنبؤ تصحيح قاموس كلمات رموز تعبيرية'],['swipe','swipe','الكتابة بالسحب','السحب، الحساسية، الأثر','سحب تمرير gesture حساسية'],['voice','mic','الإدخال الصوتي','الميكروفون ولغة الصوت','صوت إملاء ميكروفون'],['shortcuts','bolt','الاختصارات','اختصارات وعبارات متكررة','اختصار عبارات نص لصق']]],
- ['البيانات والخصوصية',[['privacy','shield','الخصوصية والأمان','التعلّم، وضع الخصوصية، مسح البيانات','خصوصية أمان حماية'],['backup','cloud','النسخ الاحتياطي','تصدير واستيراد محلي','نسخ احتياطي استيراد تصدير'],['lang','globe','لغة التطبيق','العربية · English قيد التطوير','لغة']]],
- ['الدعم',[['help','help','المساعدة والدعم','الأسئلة الشائعة وحل المشكلات','مساعدة دعم مشكلة فحص'],['share','share','شارك التطبيق','أرسل كيبورد هياف برو لأصدقائك','مشاركة رابط'],['about','user','حول المطور','الإصدار، التواصل، التراخيص','مطور حول إصدار تراخيص']]]
+ ['البيانات والخصوصية',[['privacy','shield','الخصوصية والأمان','التعلّم، وضع الخصوصية، مسح البيانات','خصوصية أمان حماية'],['backup','cloud','النسخ الاحتياطي','تصدير واستيراد محلي','نسخ احتياطي استيراد تصدير']]],
+ ['الدعم',[['help','help','المساعدة والدعم','الأسئلة الشائعة وحل المشكلات','مساعدة دعم مشكلة فحص'],['share','share','شارك التطبيق','أرسل كيبورد هياف برو لأصدقائك','مشاركة رابط'],['about','user','حول التطبيق','الإصدار، التواصل، التراخيص','مطور حول إصدار تراخيص']]]
 ];
 function renderMore(f){
   f=(f||'').trim().toLowerCase();let out='';
@@ -902,7 +889,7 @@ function tbeBind(B){
   window._tbeOff=()=>{document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',end);document.removeEventListener('pointercancel',end);window._tbeOff=null};
 }
 
-let aboutTaps=0,devOn=false,pendingImport=null;
+let pendingImport=null;
 const PAGES={
 
 tbar:{title:'ترتيب الأشرطة',render:()=>`
@@ -1298,7 +1285,7 @@ privacy:{title:'الخصوصية والأمان',live:()=>{},render:()=>`
   <div class="acc"><button>ما الذي نجمعه؟${I('chev')}</button><div class="ab"><p>لا شيء. لا حسابات ولا تحليلات ولا إعلانات ولا تتبّع، ولا يرسل كيبورد هياف برو نصوصك إلى خوادمنا.</p></div></div>
   <div class="acc"><button>ما الذي يُخزَّن على جهازك؟${I('chev')}</button><div class="ab"><p>إعداداتك، اختصاراتك، قاموسك الشخصي، عباراتك، الكلمات المتعلَّمة، وسجل الحافظة المؤقت. كلها محلية، وتستطيع مسحها من هذه الصفحة أو بحذف التطبيق.</p></div></div>
   <div class="acc"><button>الخدمات الخارجية${I('chev')}</button><div class="ab"><p><b>الترجمة:</b> عند ضغطك «ترجمه» يُرسَل النص الذي تترجمه فقط إلى خدمة ترجمة عبر الإنترنت (واجهة Google Translate العامة، وMyMemory كبديل)، وتسري عليها سياسة خصوصية مزوّدها.</p><p><b>الإملاء الصوتي:</b> تعالجه خدمة التعرف على الكلام في نظامك، وليس كيبورد هياف برو.</p></div></div>
-  <div class="acc"><button>الأذونات${I('chev')}</button><div class="ab"><p>الإنترنت (للترجمة فقط) والاهتزاز (لاستجابة المفاتيح). لا يطلب التطبيق إذن الميكروفون ولا الموقع ولا جهات الاتصال.</p></div></div>
+  <div class="acc"><button>الأذونات${I('chev')}</button><div class="ab"><p>الإنترنت (للترجمة)، والاهتزاز (لاستجابة المفاتيح)، و«الظهور فوق التطبيقات» (اختياري، للزر العائم «ترجمه» فقط). لا يطلب التطبيق إذن الميكروفون ولا الموقع ولا جهات الاتصال.</p></div></div>
  </div>`,
  bind:B=>{
   $('#cW').textContent=D.stat_words||0;$('#cC').textContent=D.stat_clips||0;$('#cS').textContent=(D.shortcuts||[]).length+(D.userWords||[]).length;
@@ -1329,16 +1316,6 @@ backup:{title:'النسخ الاحتياطي',render:()=>`
   };
   $('#bkIn').onclick=()=>A.importBackup();
  }},
-
-whatsnew:{title:'ما الجديد',render:()=>`
- <div style="margin-top:14px"></div>${newsHtml()}`},
-
-lang:{title:'لغة التطبيق',render:()=>`
- <div class="card" style="margin-top:14px">
-  <div class="row"><div>العربية<small>اللغة الحالية لواجهة التطبيق</small></div><span class="ok" style="font-size:22px">${II('check')}</span></div>
-  <div class="row" style="opacity:.6"><div>English<span class="badge off">قيد التطوير</span><small>واجهة التطبيق بالإنجليزية قادمة قريباً</small></div></div>
- </div>
- ${info('هذا الخيار يخص واجهة التطبيق فقط. الكيبورد نفسه يدعم الكتابة بالعربية والإنجليزية بالفعل، بدّل بينهما من الشريط العلوي: '+II('globe')+' للإنجليزية و«ع» للعربية.','globe')}`},
 
 help:{title:'المساعدة والدعم',render:()=>`
  <h2>فحص سريع</h2>
@@ -1375,16 +1352,12 @@ share:{title:'شارك التطبيق',render:()=>`
  <div style="display:flex;flex-direction:column;gap:10px"><button class="btn" id="shGo">${I('share')}مشاركة</button><button class="btn ghost" id="shCp">${I('copy')}نسخ الرابط</button></div>`,
  bind:()=>{$('#shTxt').textContent=SHARE_TEXT;$('#shGo').onclick=()=>A.share(SHARE_TEXT);$('#shCp').onclick=()=>{A.copy(SITE);toast('تم نسخ الرابط')}}},
 
-about:{title:'حول المطور',render:()=>`
+about:{title:'حول التطبيق',render:()=>`
  <div class="aboutHero"><div class="lg" id="abLogo">هـ</div><b>كيبورد هياف برو</b><span>اكتب بذكاء. عبّر بلا حدود.</span>
-  <div class="stats"><i>الإصدار <b>${esc(st.version||'6.0')}</b></i><i><b>بلا إعلانات</b></i><i>Android <b>7+</b></i></div></div>
+  <div class="stats"><i>الإصدار <b>${esc(st.version||'1.0')}</b></i><i><b>بلا إعلانات</b></i><i dir="ltr">Android <b>7+</b></i></div></div>
  <h2>التطبيق</h2>
  <div class="card"><div class="kv" id="abVer"><span>الإصدار</span><span>${esc(st.version||'—')}</span></div>
-  <div class="kv"><span>المطوّر</span><span style="direction:rtl">TOLQAR</span></div>
-  <div id="abTech"></div></div>
- <div class="devnote"><h3>ملاحظة المطوّر</h3>كيبورد هياف برو صُنع ليكون كيبوردًا عربيًا أولًا: سريعًا، خفيفًا، ويحترم خصوصيتك. كل قسم في «المزيد» يتطوّر خطوة بخطوة، وملاحظاتك هي ما يحدّد القادم. شكرًا لأنك تكتب به.<div class="sig" style="margin-top:8px">『 هـيـاف | 𝙰𝙸𝚅𝙴𝚇 』𓄂¹•</div></div>
- <h2>ما الجديد</h2>
- ${newsHtml(3)}
+  <div class="kv"><span>المطوّر</span><span style="direction:rtl">TOLQAR</span></div></div>
  <h2>تواصل</h2>
  <div class="card flat">
   <button class="li" data-u="${SITE}">${ICO('globe')}<span class="t"><b>الموقع</b><small style="direction:ltr;text-align:right">tolqar.com</small></span><svg class="ch" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
@@ -1396,15 +1369,11 @@ about:{title:'حول المطور',render:()=>`
   <div class="acc"><button>IBM Plex Sans Arabic${I('chev')}</button><div class="ab"><p>خط الواجهة، من IBM، بترخيص SIL Open Font License 1.1 (OFL). يُسمح باستخدامه وتضمينه وتوزيعه بحرية مع الإبقاء على إشعار الترخيص.</p></div></div>
   <div class="acc"><button>خدمات الترجمة${I('chev')}</button><div class="ab"><p>تستخدم الترجمة واجهة Google Translate العامة، وMyMemory كبديل، عبر الإنترنت. هذه خدمات خارجية وليست مكتبات مضمّنة في التطبيق، وتخضع لشروط مزوّديها.</p></div></div>
  </div>
- <div class="info" style="margin-top:16px">${I('heart')}<div>الشكر: صُمم وطُوّر بواسطة TOLQAR. الخط: IBM Plex Sans Arabic من IBM. الأيقونات مرسومة خصيصاً للتطبيق.</div></div>`,
+`,
  bind:B=>{
   B.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>A.openUrl(b.dataset.u));
   $('#abMail').onclick=()=>A.mail(SUPPORT,'تواصل — كيبورد هياف برو','');
   $('#abPriv').onclick=()=>openPage('privacy');
-  const tap=()=>{aboutTaps++;if(aboutTaps>=7&&!devOn){devOn=true;showTech();toast('تم إظهار المعلومات التقنية')}else if(aboutTaps>=3&&!devOn)toast('باقي '+(7-aboutTaps)+' نقرات')};
-  function showTech(){let d={};try{d=JSON.parse(A.deviceInfo())}catch(e){}
-   $('#abTech').innerHTML=`<div class="kv"><span>الحزمة</span><span>com.harf.keyboard</span></div><div class="kv"><span>النظام</span><span>Android ${esc(d.android||'?')} / SDK ${esc(d.sdk||'?')}</span></div><div class="kv"><span>الجهاز</span><span>${esc((d.brand||'')+' '+(d.model||''))}</span></div>`}
-  $('#abLogo').onclick=tap;$('#abVer').onclick=tap;aboutTaps=0;if(devOn)showTech();
  }}
 };
 
