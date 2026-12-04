@@ -41,11 +41,16 @@ jobs:
         run: |
           set -euo pipefail
           test -n "${HAYAF_KEYSTORE_B64:-}" || { echo "Missing secret HAYAF_KEYSTORE_B64"; exit 1; }
-          # Tolerate spaces, quotes and line breaks added when the secret was pasted from a phone.
-          printf '%s' "$HAYAF_KEYSTORE_B64" | tr -d ' \n\r\t"' | base64 -d > app/hayaf.jks \
-            || { echo "HAYAF_KEYSTORE_B64 is not valid base64 (re-copy it in full)"; exit 1; }
+          # A phone copy often drags in the terminal prompt, spaces or line breaks: keep only the base64 body.
+          flat="$(printf '%s' "$HAYAF_KEYSTORE_B64" | tr -d ' \n\r\t"')"
+          clean="$(printf '%s' "$flat" | grep -oE 'MII[A-Za-z0-9+/]+={0,2}' | head -n1 || true)"
+          echo "secret length: ${#HAYAF_KEYSTORE_B64}, cleaned length: ${#clean}, mod 4: $(( ${#clean} % 4 ))"
+          test -n "$clean" || { echo "No keystore data found in HAYAF_KEYSTORE_B64 (it must start with MII)"; exit 1; }
+          while [ $(( ${#clean} % 4 )) -ne 0 ] && [ "${clean: -1}" != "=" ]; do clean="${clean}="; done
+          printf '%s' "$clean" | base64 -d > app/hayaf.jks \
+            || { echo "HAYAF_KEYSTORE_B64 is incomplete: copy the whole file content again"; exit 1; }
           test -s app/hayaf.jks
-          file app/hayaf.jks || true
+          keytool -list -keystore app/hayaf.jks -storepass "$HAYAF_STORE_PASSWORD" 2>&1 | grep -E "Keystore type|hayaf|incorrect|Invalid" || true
 
       - name: Build signed release APK and AAB
         run: ./gradlew assembleRelease bundleRelease --no-daemon
