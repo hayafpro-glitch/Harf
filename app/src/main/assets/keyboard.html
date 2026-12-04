@@ -211,7 +211,8 @@ select{background:var(--key);color:var(--text);border:0;border-radius:8px;paddin
 .key.space .lb::after{content:'›'}
 .key.space.swiping .lb::before,.key.space.swiping .lb::after{opacity:.9}
 .key.accent{background:var(--accent);color:var(--accentText);font-size:19px}
-.key.active{background:var(--keyActive)}
+.key.active{background:var(--keyActive);background:color-mix(in srgb,var(--keyActive) 38%,var(--keyBg,var(--key)))}
+.key.fn.active{background:color-mix(in srgb,var(--keyActive) 38%,var(--key2Bg,var(--key2)))}
 .key.accent.active{filter:brightness(1.15)}
 .key.on{background:var(--keyText);color:var(--kb)}
 .key.lock{background:var(--accent);color:var(--accentText)}
@@ -650,6 +651,8 @@ function sgEdge(){const e=suggEl;if(!e.classList.contains('sg'))return;const m=e
 suggEl.addEventListener('scroll',sgEdge,{passive:true});
 /* الأهم أولاً (أقصى اليمين) ثم البقية بلا عدد ثابت: كل ما يتوفر يظهر ويُمرَّر الشريط للمزيد */
 function updateSugg(){
+  /* أثناء الضغط المطوّل على الحذف: لا اقتراحات (تُخفى ويظهر شريط الأدوات)، وتعود بعد رفع الإصبع. يمكن تفعيلها من الإعدادات */
+  if(P&&P.sp&&P.sp.type==='bksp'&&!P.dead&&S.sgDel!==true&&!chipSrc&&!swHold){suggEl.innerHTML='';tbAuto(true);return}
   if(chipSrc){renderChip();return}
   if(swHold){renderSwipeCands();return}
   try{if(!(before()||'').trim())tbAuto(true)}catch(e){}
@@ -1486,11 +1489,12 @@ function down(e,el,sp){
     const v=variantsOf(sp);
     if(v.length)p.t=setTimeout(()=>openPopup(p,v),340);
   }else if(sp.type==='bksp'){
-    swHold=null;tbAuto(false);if(!phUndo())A.backspace();
+    swHold=null;if(S.sgDel===true)tbAuto(false);if(!phUndo())A.backspace();
+    if(S.sgDel!==true)updateSugg();
     /* ضغط مطوّل: تسارع تدريجي بالحرف فقط، يعتمد على الزمن الفعلي فلا يعلق ولا يقفز لكلمة.
        الحلقة تتوقف فوراً إن لم تعد هذه اللمسة هي الحالية (P!==p)، وتتباطأ تلقائياً إن كان الحقل بطيئاً */
     const t0=performance.now();let last=t0,due=0,vb=0;
-    const rate=t=>t<0.9?20:t<1.8?38:t<3?75:t<4.5?130:t<6?200:280; /* حرف/ثانية */
+    const rate=t=>t<0.9?18:t<1.8?30:t<3?55:t<4.5?90:t<6?130:160; /* حرف/ثانية */
     const rep=()=>{
       if(P!==p||p.dead||p.done)return;
       const now=performance.now(),el=(now-t0)/1000-0.38;
