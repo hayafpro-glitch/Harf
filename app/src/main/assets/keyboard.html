@@ -183,6 +183,17 @@ select{background:var(--key);color:var(--text);border:0;border-radius:8px;paddin
 .sugg button.main{font-weight:700;color:var(--accent)}
 .sugg button.q{color:var(--muted)}
 .sugg button.press{background:var(--key2);border-radius:8px}
+/* شريط الاقتراحات: عدد غير ثابت، الأهم في أقصى اليمين، ويُمرَّر أفقياً للمزيد */
+.sugg.sg{direction:rtl;align-items:center;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x}
+.sugg.sg::-webkit-scrollbar{display:none}
+.sugg.sg button{flex:1 0 auto;min-width:68px;max-width:70%;height:34px;margin:0 2px;padding:0 14px;border-radius:10px;unicode-bidi:plaintext;text-align:center}
+.sugg.sg button+button::before{top:9px;bottom:9px;inset-inline-start:-2px}
+.sugg.sg button.main{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.sugg.sg button.main+button::before{display:none}
+.sugg.sg button.em{font-size:22px;min-width:52px;padding:0 10px}
+.sugg.sg button.press{background:var(--key2)}
+.sugg.sg.ov{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 22px);mask-image:linear-gradient(to right,transparent 0,#000 22px)}
+.kbd[data-sg="0"] .sugg:not(.force){display:none!important}
 
 .row{display:flex;gap:5px;margin:0 0 9px;padding:0 2px}
 .row:last-child{margin-bottom:0}
@@ -588,7 +599,7 @@ function matchCase(x,w){
   if(w[0]===w[0].toUpperCase())return x[0].toUpperCase()+x.slice(1);
   return x;
 }
-function learnable(w){return !!w&&w.length>=2&&w.length<=24&&/\p{L}/u.test(w)&&!/[\d@#\/\\_=]/.test(w)&&!/(.)\1{3,}/u.test(w)&&!/^(https?|www)/i.test(w)}
+function learnable(w){return !!w&&!/\u0640/.test(w)&&w.length>=2&&w.length<=24&&/\p{L}/u.test(w)&&!/[\d@#\/\\_=]/.test(w)&&!/(.)\1{3,}/u.test(w)&&!/^(https?|www)/i.test(w)}
 function learn(w,pw,boost){
   if(noLearn()||S.learn===false||!learnable(w))return;
   boost=boost||1;w=canon(w);
@@ -598,7 +609,7 @@ function learn(w,pw,boost){
     for(const x in o)o[x]*=0.97;            /* الأحدث أثقل: القديم يخفّ تدريجياً */
     o[w]=(o[w]||0)+boost;
     const ks=Object.keys(o);
-    if(ks.length>8){ks.sort((a,b)=>o[a]-o[b]);delete o[ks[0]]}
+    if(ks.length>12){ks.sort((a,b)=>o[a]-o[b]);delete o[ks[0]]}
   }
   saveLearn();
 }
@@ -616,37 +627,44 @@ function emoFor(w){
   return r||[];
 }
 const clip16=t=>t.replace(/\s+/g,' ').slice(0,16)+(t.length>16?'…':'');
-function emojiSlot(slots,w){
-  if(S.sgEmoji===false||!w)return;
-  const es=emoFor(w).filter(e=>emoOK(e));if(!es.length)return;
-  const free=[2,0,1].filter(i=>!slots[i].w);
-  if(!free.length){slots[2]={w:es[0],em:es[0]};return}   /* كلمة مطابقة تماماً: الرمز يأخذ آخر خانة */
-  es.slice(0,Math.min(2,free.length)).forEach((e,k)=>{slots[free[k]]={w:e,em:e}});
+function emojiItems(w){
+  if(S.sgEmoji===false||!w)return[];
+  return emoFor(w).filter(e=>emoOK(e)).slice(0,2).map(e=>({w:e,em:e}));
 }
 function expandShortcut(ex){const w=curWord();if(w)deleteBack(w.length);insert(ex+' ');autoSpace=true;if(S.shift===1)S.shift=0;afterInput(true)}
 function insertEmoji(e){const w=curWord();insert((w?' ':'')+e+' ');autoSpace=true;afterInput(true)}
+const MAXSG=16;
+var sgHid=false;
+const sgForce=()=>!!chipSrc||!!swHold;
+function sgEdge(){const e=suggEl;if(!e.classList.contains('sg'))return;const m=e.scrollWidth-e.clientWidth;e.classList.toggle('ov',m>2&&Math.abs(e.scrollLeft)<m-2)}
+suggEl.addEventListener('scroll',sgEdge,{passive:true});
+/* الأهم أولاً (أقصى اليمين) ثم البقية بلا عدد ثابت: كل ما يتوفر يظهر ويُمرَّر الشريط للمزيد */
 function updateSugg(){
   if(chipSrc){renderChip();return}
   if(swHold){renderSwipeCands();return}
   try{if(!(before()||'').trim())tbAuto(true)}catch(e){}
-  suggEl.classList.remove('chipbar');suggEl.dir=S.lang==='ar'?'rtl':'ltr';suggEl.innerHTML='';
-  let slots=[{},{},{}];
-  if(!noLearn()&&S.kind!=='number'&&S.kind!=='phone'){
+  suggEl.classList.remove('chipbar','force');suggEl.classList.add('sg');suggEl.dir='rtl';suggEl.innerHTML='';
+  let items=[];
+  if(S.sgShow!==false&&!noLearn()&&S.kind!=='number'&&S.kind!=='phone'){
     const b=before(),w=curWord(b);
     if(w){
+      const pw=prevWord(b.slice(0,-w.length));
+      let comp=[];
       if(S.sgWords!==false){
         const nw=norm(w),uw=new Set(S.userWords||[]),lw=w.toLowerCase();
         pool();
         const cand=new Set([...Object.keys(freq),...uw,...dictPool]);
+        /* السياق: الكلمة التي سبقت ما تكتبه ترفع الكلمات المرتبطة بها (من كتابتك ومن القاموس) */
+        const lo=pw?(learnedBi[norm(pw)]||{}):{},bg=pw?new Set([...(BIGRAM[pw.toLowerCase()]||[]),...(BIGRAM[norm(pw)]||[])]):new Set();
         /* الكلمة المتعلَّمة لا تظهر قبل أن تتكرر مرتين (حماية من أخطائك الإملائية)، وقاموسك الشخصي دائماً */
-        const sc=x=>(uw.has(x)?50:0)+(freq[x]||0)*3+(poolSet.has(x)?1:0);
+        const sc=x=>(uw.has(x)?50:0)+(freq[x]||0)*3+(poolSet.has(x)?1:0)+(lo[x]||0)*4+(bg.has(x)?6:0);
         const ok=x=>x!==w&&x!==lw&&nz(x).startsWith(nw)&&(uw.has(x)||poolSet.has(x)||(freq[x]||0)>=2);
-        const list=[...cand].filter(ok).sort((a,c)=>sc(c)-sc(a)||a.length-c.length).slice(0,2).map(x=>matchCase(x,w));
-        slots=list.length?[{w,q:1},{w:list[0],main:1},{w:list[1]}]:[{},{w,q:1},{}];
-      }else slots=[{},{w,q:1},{}];
-      const ex=findShortcut(w);
-      if(ex){const d=slots[1];slots[1]={w:clip16(ex),ex,main:1,ic:'bolt'};if(!slots[2].w&&d.w)slots[2]=d}
-      emojiSlot(slots,w);
+        comp=[...cand].filter(ok).sort((a,c)=>sc(c)-sc(a)||a.length-c.length).slice(0,MAXSG).map(x=>matchCase(x,w));
+      }
+      const ex=findShortcut(w),lead=[];
+      if(ex)lead.push({w:clip16(ex),ex,main:1,ic:'bolt'});
+      else if(comp.length)lead.push({w:comp.shift(),main:1});
+      items=[...lead,{w,q:1},...emojiItems(w),...comp.map(x=>({w:x}))];
     }else{
       const pw=prevWord(b),k=pw.toLowerCase();
       if(S.sgNext!==false){
@@ -655,18 +673,26 @@ function updateSugg(){
         if(nx.length<3&&!b.trim())nx=[...new Set([...nx,...(S.lang==='ar'?['السلام','أهلا','شكرا']:['I','Hi','Thanks'])])];
         /* لو ما عندنا ما يكفي، نكمل بأكثر كلماتك استخداماً بلغة الكيبورد الحالية */
         if(nx.length<3){const isA=x=>/[\u0600-\u06FF]/.test(x)===(S.lang==='ar');nx=[...new Set([...nx,...Object.keys(freq).filter(x=>freq[x]>=3&&isA(x)&&x!==pw).sort((a,c)=>freq[c]-freq[a]).slice(0,3)])]}
-        nx=nx.map(x=>S.lang==='en'&&S.shift&&x===x.toLowerCase()&&/^[a-z]/.test(x)?x[0].toUpperCase()+x.slice(1):x).slice(0,3);
-        slots=[{w:nx[1]},{w:nx[0],main:1},{w:nx[2]}];
+        nx=nx.map(x=>S.lang==='en'&&S.shift&&x===x.toLowerCase()&&/^[a-z]/.test(x)?x[0].toUpperCase()+x.slice(1):x).slice(0,MAXSG);
+        items=nx.map((x,i)=>i?{w:x}:{w:x,main:1});
       }
-      emojiSlot(slots,pw);
+      items.splice(1,0,...emojiItems(pw));
     }
   }
-  slots.forEach(s=>{
+  items.forEach(s=>{
     const el=document.createElement('button');el.type='button';
-    if(s.w){if(s.ic)el.innerHTML=kic(s.ic)+esc(s.w);else el.textContent=(s.ex||s.em)?s.w:(s.q?'«'+s.w+'»':s.w);if(s.main||s.ex)el.className='main';if(s.q)el.className='q';
-      tap(el,()=>{tick('char');if(s.ex)expandShortcut(s.ex);else if(s.em)insertEmoji(s.em);else applySugg(s.w)})}
+    if(s.ic)el.innerHTML=kic(s.ic)+esc(s.w);else el.textContent=s.q?'«'+s.w+'»':s.w;
+    el.className=s.q?'q':s.em?'em':s.main?'main':'';
+    tap(el,()=>{tick('char');if(s.ex)expandShortcut(s.ex);else if(s.em)insertEmoji(s.em);else applySugg(s.w)});
     suggEl.appendChild(el);
   });
+  /* الإخفاء الذكي: لا اقتراح مفيد (غير الكلمة المكتوبة نفسها) ← يعود شريط الأدوات، ويرجع الشريط عند توفر اقتراح */
+  if(S.sgAuto!==false&&S.sgShow!==false){
+    const useful=items.some(i=>!i.q);
+    if(!useful){if(!tbVis){tbAuto(true);sgHid=true}}
+    else if(sgHid){sgHid=false;tbAuto(false)}
+  }
+  requestAnimationFrame(sgEdge);
 }
 function applySugg(word){
   const w=curWord();
@@ -709,11 +735,12 @@ function space(){swHold=null;
     deleteBack(1);insert('. ');lastSpace=0;
   }else{
     const w=curWord(b);const pw=w?prevWord(b.slice(0,-w.length)):'';
-    const ex=w&&S.kind!=='password'?findShortcut(w):null;
-    const fx=!ex?autoFix(w):null;
+    const sc=w&&S.kind!=='password'?findShortcut(w):null;
+    const ex=S.scSpace!==false?sc:null;
+    const fx=!sc?autoFix(w):null;
     if(ex){deleteBack(w.length);insert(ex+' ');lastSpace=0}
     else if(fx){deleteBack(w.length);insert(fx+' ');lastSpace=0;learn(fx,pw)}
-    else{insert(' ');lastSpace=now;learn(w,pw)}
+    else{insert(' ');lastSpace=now;if(!sc)learn(w,pw)}
   }
   autoSpace=false;
   let r=false;
@@ -1224,9 +1251,9 @@ function renderEmoji(){
   requestAnimationFrame(()=>{const on=sc.querySelector('.emo-tab.on');if(!on)return;const a=on.getBoundingClientRect(),b=sc.getBoundingClientRect();sc.scrollLeft+=(a.left+a.width/2)-(b.left+b.width/2)});
 }
 var tbVis=true;
-function applyTb(){kbdEl.dataset.tb=S.tbMode;kbdEl.dataset.idle=tbVis?'1':'0';reportHeight()}
+function applyTb(){kbdEl.dataset.tb=S.tbMode;kbdEl.dataset.sg=S.sgShow===false?'0':'1';kbdEl.dataset.idle=tbVis?'1':'0';reportHeight()}
 /* v=true: الشريط (الصفان) · v=false: الاقتراحات. لا مؤقّت: الاقتراحات تبقى ما دمتَ تكتب، ويعود الشريط بمسافتين أو إنتر أو عند فراغ الحقل */
-function tbAuto(v){if(S.tbMode!=='auto')return;if(v===tbVis)return;tbVis=v;applyTb()}
+function tbAuto(v){if(S.tbMode!=='auto')return;if(S.sgShow===false&&!sgForce())v=true;if(v===tbVis)return;tbVis=v;applyTb()}
 function isNight(){
   if(S.forceNight!=null)return !!S.forceNight;
   try{if(typeof A.isNight==='function')return !!A.isNight()}catch(e){}
@@ -1406,17 +1433,17 @@ function commitSwipe(sw){
   const word=swCase(c[0]),pc=charAt(1);
   if(pc&&!/[\s(\["'«\u200f]/.test(pc))insert(' ');
   insert(word+' ');autoSpace=true;
-  swHold={cands:c.slice(0,3).map(swCase),cur:word};
+  swHold={cands:c.slice(0,6).map(swCase),cur:word};
   tbAuto(false);
   const r=S.shift===1;if(r)S.shift=0;
   afterInput(r);
 }
 function renderSwipeCands(){
-  suggEl.classList.remove('chipbar');suggEl.dir=S.lang==='ar'?'rtl':'ltr';suggEl.innerHTML='';
-  const c=swHold.cands;
-  [c[2],c[0],c[1]].forEach((w,i)=>{const el=document.createElement('button');el.type='button';
-    if(w){el.textContent=w;if(i===1)el.className='main';tap(el,()=>{tick('char');swReplace(w)})}
+  suggEl.classList.remove('chipbar');suggEl.classList.add('sg','force');suggEl.dir='rtl';suggEl.innerHTML='';
+  swHold.cands.forEach((w,i)=>{const el=document.createElement('button');el.type='button';
+    el.textContent=w;if(i===0)el.className='main';tap(el,()=>{tick('char');swReplace(w)});
     suggEl.appendChild(el)});
+  requestAnimationFrame(sgEdge);
 }
 function swReplace(w){if(!swHold)return;deleteBack(swHold.cur.length+1);insert(w+' ');swHold.cur=w;learn(w);renderSwipeCands()}
 
@@ -1451,6 +1478,11 @@ function down(e,el,sp){
     p.t=setTimeout(()=>{p.done=true;gvib(15);openSettings()},500);
   }else if(sp.type==='space'){
     p.t=setTimeout(()=>{if(!p.moved){p.done=true;gvib(15);A.picker()}},650);
+  }else if(sp.type==='enter'&&S.lang==='ar'&&S.kind==='text'&&S.kashEnter!==false){
+    /* ضغط مطوّل على إنتر: يضيف تطويلاً «ـ» ويتكرر ما دمت ضاغطاً (اســـلام)، دون إرسال إنتر */
+    let n=0;
+    const rep=()=>{if(n>=60)return;n++;swHold=null;tbAuto(false);insert('\u0640');autoSpace=false;if(n%3===1)gvib(4);p.t=setTimeout(rep,100)};
+    p.t=setTimeout(()=>{p.done=p.kash=true;gvib(12);rep()},420);
   }
 }
 document.addEventListener('pointermove',e=>{
@@ -1477,6 +1509,7 @@ function finish(p,commit){
   clearTimeout(p.t);hidePreview();p.el.classList.remove('active','swiping');P=null;
   if(p.sw&&p.sw.on)setTimeout(trailClear,90);
   if(p.pop){const v=p.pop[p.sel];closePopup();if(commit&&v){if(v==='☺'){S.mode='emoji';render()}else typeChar(v)}return}
+  if(p.kash){updateSugg();return}
   if(!commit||p.done)return;
   if(p.sw&&p.sw.on){if(p.sw.seq.length<2){typeChar(p.sp.ch);return}commitSwipe(p.sw);return}
   const sp=p.sp;
@@ -1634,7 +1667,7 @@ function showChip(text){
 }
 function hideChip(){clearTimeout(chipT);if(!chipSrc)return;chipSrc='';updateSugg()}
 function renderChip(){
-  suggEl.dir='rtl';suggEl.innerHTML='';suggEl.classList.add('chipbar');
+  suggEl.dir='rtl';suggEl.innerHTML='';suggEl.classList.remove('sg','ov');suggEl.classList.add('chipbar','force');
   const c=document.createElement('button');c.type='button';c.className='trchip';c.innerHTML='<span>ترجمه</span><b style="font-size:13px">文A</b>';
   tap(c,()=>{tick('char');openTr(chipSrc)});
   const m=document.createElement('button');m.type='button';m.className='trclip';m.textContent=chipSrc.replace(/\s+/g,' ').slice(0,80);

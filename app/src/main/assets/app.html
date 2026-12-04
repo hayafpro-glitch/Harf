@@ -438,13 +438,13 @@ const THEMES=[
 ];
 const D={lang:'ar',digits:'western',sound:true,soundStyle:'iphone',soundStyleLetters:'inherit',soundStyleSpace:'inherit',soundStyleDelete:'inherit',soundStyleEnter:'inherit',soundStyleToolbar:'inherit',soundVolume:65,soundLetters:true,soundSpace:true,soundDelete:true,soundEnter:true,soundToolbar:true,vibrate:false,vibrateAdaptive:true,vibrateGestures:true,vibrateLetters:true,vibrateSpace:true,vibrateDelete:true,vibrateEnter:true,vibrateToolbar:true,vibrateStyle:'medium',vibrateIntensity:70,vibrateCustomMs:12,preview:true,theme:'tolqar',kh:55,gx:-1,gy:-1,rw:[100,100,100,100,100],dblSpace:true,numRow:true,kw:100,fs:100,al:'center',tbMode:'auto',fx:'pop',anim:true,
   phrases:[],phraseGroups:null,shortcuts:[],userWords:[],trChip:true,trFloat:false,trTo:'auto',trTarget:'auto',trSide:'right',trY:30,trSize:1,trHide:8,
-  learn:true,incognito:false,sgWords:true,sgNext:true,sgEmoji:true,autoFix:true,autoCap:true,scOn:true,
+  learn:true,incognito:false,sgShow:true,sgAuto:true,sgWords:true,sgNext:true,sgEmoji:true,autoFix:true,autoCap:true,kashEnter:true,scOn:true,scSpace:true,
   swipe:true,swipeTrail:true,swipeSens:1,spaceCursor:true,voiceKey:true,voiceLang:'auto',voiceSpace:true,appLang:'ar',customThemes:[],stat_words:0,stat_clips:0};
 function reloadD(){try{Object.assign(D,JSON.parse(A.loadSettings()||'{}'))}catch(e){}}
 reloadD();
 function set(k,v){D[k]=v;try{A.saveSettings(JSON.stringify({[k]:v}))}catch(e){}if(k==='theme'||k==='appTheme')applyTheme()}
 const SCHEMA={
- bool:['sound','soundLetters','soundSpace','soundDelete','soundEnter','soundToolbar','vibrate','vibrateAdaptive','vibrateGestures','vibrateLetters','vibrateSpace','vibrateDelete','vibrateEnter','vibrateToolbar','preview','dblSpace','numRow','anim','trChip','trFloat','learn','incognito','sgWords','sgNext','sgEmoji','autoFix','autoCap','scOn','swipe','swipeTrail','spaceCursor','voiceKey','voiceSpace'],
+ bool:['sound','soundLetters','soundSpace','soundDelete','soundEnter','soundToolbar','vibrate','vibrateAdaptive','vibrateGestures','vibrateLetters','vibrateSpace','vibrateDelete','vibrateEnter','vibrateToolbar','preview','dblSpace','numRow','anim','trChip','trFloat','learn','incognito','sgShow','sgAuto','sgWords','sgNext','sgEmoji','autoFix','autoCap','kashEnter','scOn','scSpace','swipe','swipeTrail','spaceCursor','voiceKey','voiceSpace'],
  num:{soundVolume:[0,100],vibrateIntensity:[1,100],vibrateCustomMs:[1,60],kh:[34,72],gx:[-1,16],gy:[-1,20],kw:[50,100],fs:[80,150],swipeSens:[.5,2],trSize:[.7,1.5],trY:[0,100],trHide:[3,20]},
  en:{soundStyle:['click','typewriter','bubble','wood','system','iphone'],soundStyleLetters:['inherit','click','typewriter','bubble','wood','system','iphone'],soundStyleSpace:['inherit','click','typewriter','bubble','wood','system','iphone'],soundStyleDelete:['inherit','click','typewriter','bubble','wood','system','iphone'],soundStyleEnter:['inherit','click','typewriter','bubble','wood','system','iphone'],soundStyleToolbar:['inherit','click','typewriter','bubble','wood','system','iphone'],vibrateStyle:['light','medium','strong','custom'],lang:['ar','en'],digits:['western','arabic'],theme:THEMES.map(t=>t.id),al:['center','left','right'],tbMode:['auto','show','hide'],fx:['none','pop','ripple','glow'],trTo:['auto',...LANGS.map(x=>x[0])],trSide:['right','left','center'],voiceLang:VLANGS.map(x=>x[0]),trTarget:['auto','ar','en'],appLang:['ar']}
 };
@@ -1073,15 +1073,18 @@ phrases:{title:'العبارات السريعة',render:()=>`
  typing:{title:'الكتابة والاقتراحات',render:()=>`
  ${tryBox()}
  <h2>الاقتراحات</h2><div class="card">
+ ${toggle('sgShow','إظهار شريط الاقتراحات','عند الإيقاف يبقى شريط الأدوات ولا تظهر الاقتراحات')}
+ ${toggle('sgAuto','الإخفاء الذكي','يظهر الشريط عند وجود اقتراح يناسب كتابتك فقط، وإلا يعود شريط الأدوات')}
  ${toggle('sgWords','اقتراحات الكلمات','إكمال الكلمة أثناء الكتابة')}
  ${toggle('sgNext','توقّع الكلمة التالية','يتعلّم من أزواج الكلمات التي تكتبها')}
  ${toggle('sgEmoji','اقتراح الرموز التعبيرية','مثل '+II('heart')+' بعد «حب» و'+II('thumb')+' بعد «تمام»')}
  ${toggle('learn','تعلّم الكلمات','يحفظ كلماتك المتكررة على جهازك فقط')}</div>
- <div class="note">تتم كل الاقتراحات على جهازك دون إنترنت. في حقول كلمات المرور تتوقف الاقتراحات والتعلّم تلقائياً.</div>
+ <div class="note">عدد الاقتراحات غير ثابت: تظهر كل الاقتراحات المتاحة، الأنسب أقصى اليمين، ويُمرَّر الشريط للمزيد. وتراعي الكلمة التي سبقت ما تكتبه. تتم كل الاقتراحات على جهازك دون إنترنت. في حقول كلمات المرور تتوقف الاقتراحات والتعلّم تلقائياً.</div>
  <h2>التصحيح والتنسيق</h2><div class="card">
  ${toggle('autoFix','التصحيح التلقائي','يصحّح أخطاء شائعة عند المسافة، مثل «انشالله» '+II('arrL')+' «إن شاء الله» و«teh» '+II('arrL')+' «the»')}
  ${toggle('autoCap','الأحرف الكبيرة تلقائياً','للإنجليزية في بداية الجمل')}
- ${toggle('dblSpace','نقطة بمسافتين','مسافتان متتاليتان تضيفان نقطة')}</div>
+ ${toggle('dblSpace','نقطة بمسافتين','مسافتان متتاليتان تضيفان نقطة')}
+ ${toggle('kashEnter','التطويل بمفتاح إنتر','الضغط المطوّل على إنتر في العربية يضيف «ـ» لتطويل الكلمة، مثل «اســـلام»')}</div>
  <h2>قاموسي الشخصي <span class="badge" id="uwCount">${(D.userWords||[]).length}</span></h2>
  <div class="card pad">
   <div class="add" style="padding-top:0"><input type="text" id="uwIn" placeholder="أضف كلمة (اسم، مصطلح، علامة تجارية…)" autocomplete="off"><button class="btn sm" id="uwAdd">إضافة كلمة</button></div>
@@ -1089,6 +1092,9 @@ phrases:{title:'العبارات السريعة',render:()=>`
  </div>
  ${info('كلمات قاموسك تظهر في الاقتراحات أولاً، وتُستخدم أيضاً في الكتابة بالسحب.','info')}`,
  bind:B=>{
+  const sh=B.querySelector('input[data-k="sgShow"]');
+  const syncSg=()=>{if(!sh)return;['sgAuto','sgWords','sgNext','sgEmoji'].forEach(k=>{const i=B.querySelector('input[data-k="'+k+'"]');if(!i)return;i.disabled=!sh.checked;const r=i.closest('label');if(r)r.style.opacity=sh.checked?'':'.45'})};
+  syncSg();if(sh)sh.addEventListener('change',syncSg);
   const draw=()=>{const a=D.userWords||[];$('#uwCount').textContent=a.length;$('#uwList').innerHTML=a.length?a.map((w,i)=>`<span class="chip">${esc(w)}<button data-i="${i}">${II('x')}</button></span>`).join(''):'<div class="empty" style="width:100%">لا توجد كلمات بعد</div>';
    $('#uwList').querySelectorAll('button').forEach(b=>b.onclick=()=>{const x=a.slice();x.splice(+b.dataset.i,1);set('userWords',x);draw()})};
   draw();
@@ -1234,8 +1240,9 @@ voice:{title:'الإدخال الصوتي',live:()=>{const e=$('#vStat');if(e)vF
  bind:()=>vFill()},
 
 shortcuts:{title:'الاختصارات',render:()=>`
- ${info('اكتب الاختصار ثم مسافة (أو اضغط الاقتراح) ليتحوّل إلى المحتوى كاملاً: نص طويل، أسطر متعددة، رابط، رقم حساب، أو أي شيء تلصقه كثيراً.','bolt')}
- <div class="card" style="margin-top:12px">${toggle('scOn','تفعيل الاختصارات','تحويل الاختصار إلى محتواه عند المسافة')}</div>
+ ${info('اكتب الاختصار ثم اضغط الاقتراح (أو المسافة إن كان التوسيع عند المسافة مفعّلاً) ليتحوّل إلى المحتوى كاملاً: نص طويل، أسطر متعددة، رابط، رقم حساب، أو أي شيء تلصقه كثيراً.','bolt')}
+ <div class="card" style="margin-top:12px">${toggle('scOn','تفعيل الاختصارات','إظهار الاختصار كاقتراح في شريط الاقتراحات')}
+  ${toggle('scSpace','التوسيع عند المسافة','عند التعطيل تبقى المسافة عادية، ويُدرج الاختصار بالضغط على الاقتراح فقط')}</div>
  <h2><span id="scTitle">إضافة اختصار</span></h2>
  <div class="card pad"><div class="add" style="padding:0">
   <input type="text" id="scK" placeholder="الاختصار — كلمة واحدة (مثال: ايميل)" autocomplete="off" maxlength="30">
@@ -1256,6 +1263,9 @@ shortcuts:{title:'الاختصارات',render:()=>`
    $('#scList').innerHTML=a.length?a.map((x,i)=>`<div class="sc"><b>${esc(x.k)}</b><span>${esc(x.v.replace(/\s+/g,' '))}</span><button data-e="${i}" aria-label="تعديل">${I('edit')}</button><button class="del" data-d="${i}" aria-label="حذف">${I('trash')}</button></div>`).join(''):'<div class="empty">لا توجد اختصارات بعد</div>';
    $('#scList').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{const x=a[+b.dataset.e];edit=+b.dataset.e;$('#scK').value=x.k;$('#scV').value=x.v;$('#scSave').textContent='حفظ التعديل';$('#scTitle').textContent='تعديل اختصار';$('#scCancel').style.display='';$('#subBody').scrollTop=0});
    $('#scList').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const x=a.slice();x.splice(+b.dataset.d,1);set('shortcuts',x);if(edit>=0)reset();draw()})};
+  const so=B.querySelector('input[data-k="scOn"]'),sp=B.querySelector('input[data-k="scSpace"]');
+  const syncSp=()=>{if(!so||!sp)return;sp.disabled=!so.checked;const r=sp.closest('label');if(r)r.style.opacity=so.checked?'':'.45'};
+  syncSp();if(so)so.addEventListener('change',syncSp);
   draw();$('#scCancel').onclick=reset;
   $('#scSave').onclick=()=>{
    const k=$('#scK').value.trim(),v=$('#scV').value.replace(/\s+$/,'');
