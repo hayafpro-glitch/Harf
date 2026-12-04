@@ -656,7 +656,10 @@ suggEl.addEventListener('scroll',sgEdge,{passive:true});
 function updateSugg(){
   if(chipSrc){renderChip();return}
   if(swHold){renderSwipeCands();return}
-  try{if(!(before()||'').trim())tbAuto(true)}catch(e){}
+  let b0='';try{b0=before()||''}catch(e){}
+  const sgOff=S.sgShow===false||noLearn()||S.kind==='number'||S.kind==='phone'||S.mode!=='letters';
+  if(sgOff||!b0.trim()||/\n\s*$/.test(b0))tbB=true;else if(/\S$/.test(b0))tbB=false;
+  tbAuto(tbB);
   suggEl.classList.remove('chipbar','force');suggEl.classList.add('sg');suggEl.dir='rtl';suggEl.innerHTML='';
   let items=[],hasW=false;
   const delMode=!!(P&&P.sp&&P.sp.type==='bksp'&&!P.dead);
@@ -705,7 +708,7 @@ function updateSugg(){
     tap(el,()=>{tick('char');if(s.ex)expandShortcut(s.ex);else if(s.em)insertEmoji(s.em);else applySugg(s.w)});
     suggEl.appendChild(el);
   });
-  if(S.sgShow!==false&&S.tbMode==='auto'&&S.sgStay!==false&&!delMode&&!chipSrc){
+  if(!sgOff&&!tbB&&S.tbMode==='auto'&&S.sgStay!==false&&!delMode&&!chipSrc){
     const tb=document.createElement('button');tb.type='button';tb.className='sgtools';tb.innerHTML=kic('sliders');tb.setAttribute('aria-label','الأدوات');
     tap(tb,()=>{tick('char');toolsPinned=true;tbAuto(false)});suggEl.appendChild(tb);
   }
@@ -741,7 +744,7 @@ function dotKey(sp){
   }
   typeChar(sp.ch);lastDotT=now;
 }
-function typeChar(ch){toolsPinned=false;tbAuto(false);swHold=null;
+function typeChar(ch){toolsPinned=false;tbB=false;tbAuto(false);swHold=null;
   if(PUNCT.test(ch))learnCur();
   if(autoSpace&&PUNCT.test(ch)&&charAt(1)===' ')deleteBack(1);
   insert(ch);
@@ -753,7 +756,7 @@ function typeChar(ch){toolsPinned=false;tbAuto(false);swHold=null;
 }
 function space(){swHold=null;
   const now=Date.now(),b=before();
-  tbAuto(b.endsWith(' ')||!b.trim());
+  tbB=b.endsWith(' ')||!b.trim();tbAuto(tbB);
   if(S.dblSpace&&S.kind==='text'&&now-lastSpace<450&&charAt(1,b)===' '&&charAt(2,b)&&!/[\s.!?؟،,]/.test(charAt(2,b))){
     deleteBack(1);insert('. ');lastSpace=0;
   }else{
@@ -1280,8 +1283,10 @@ var tbVis=true;
 function applyTb(){kbdEl.dataset.tb=S.tbMode;kbdEl.dataset.sg=S.sgShow===false?'0':'1';kbdEl.dataset.idle=tbVis?'1':'0';reportHeight()}
 /* v=true: الشريط (الصفان) · v=false: الاقتراحات. لا مؤقّت: الاقتراحات تبقى ما دمتَ تكتب، ويعود الشريط بمسافتين أو إنتر أو عند فراغ الحقل */
 /* الاقتراحات ثابتة: لا يتبدّل الشريط تلقائياً إلى الأدوات؛ تُفتح الأدوات بزر صغير في آخر الشريط وتعود الاقتراحات بمجرد الكتابة */
-let toolsPinned=false;
-function tbAuto(v){if(S.tbMode!=='auto')return;if(S.sgShow===false&&!sgForce())v=true;else if(S.sgStay!==false&&!sgForce())v=toolsPinned;if(v===tbVis)return;tbVis=v;applyTb()}
+/* tbB = «نقطة بداية»: حقل فارغ، بعد إنتر، بعد مسافتين، أو حقل لا يقبل اقتراحات (كلمة سر/أرقام) ← يظهر صف الأدوات.
+   أثناء كتابة الكلمات تبقى الاقتراحات ثابتة ولا تختفي */
+let toolsPinned=false,tbB=false;
+function tbAuto(v){if(S.tbMode!=='auto')return;if(S.sgShow===false&&!sgForce())v=true;else if(S.sgStay!==false&&!sgForce())v=toolsPinned||tbB;if(v===tbVis)return;tbVis=v;applyTb()}
 function isNight(){
   if(S.forceNight!=null)return !!S.forceNight;
   try{if(typeof A.isNight==='function')return !!A.isNight()}catch(e){}
@@ -1570,7 +1575,7 @@ function finish(p,commit){
     case'clipadd':addCur();break;
     case'mic':doVoice();break;
     case'cat':emoCat=sp.cat;render();break;
-    case'enter':learnCur();tbAuto(true);A.enter();autoSpace=false;afterInput();break;
+    case'enter':learnCur();tbB=true;tbAuto(true);A.enter();autoSpace=false;afterInput();break;
     case'bksp':autoSpace=false;afterInput();break;
   }
 }
@@ -2212,7 +2217,7 @@ function applyClears(){
 }
 function start(cfg){
   loadPrefs();dictPool=null;swHold=null;applyClears();cfg=cfg||{};S.kind=cfg.kind||'text';S.enter=cfg.enter||'enter';S.noPers=!!cfg.noPers;
-  dropP();toolsPinned=false;closePopup();hidePreview();closeSettings();autoSpace=false;S.shift=0;
+  dropP();toolsPinned=false;tbB=false;closePopup();hidePreview();closeSettings();autoSpace=false;S.shift=0;
   if(S.kind==='number')S.mode='num';
   else if(S.kind==='phone')S.mode='phone';
   else S.mode='letters';
