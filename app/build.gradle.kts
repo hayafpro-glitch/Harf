@@ -12,17 +12,17 @@ android {
         minSdk = 24
         targetSdk = 34
         // Higher than v32 so Android accepts this as an in-place update.
-        versionCode = 35
-        versionName = "Hayaf.v22"
+        versionCode = 70
+        versionName = "1.2"
     }
 
     // Keep the original signing identity so this build can update the installed app.
     signingConfigs {
         create("hayaf") {
             storeFile = file("hayaf.jks")
-            storePassword = "hayaf2026"
+            storePassword = System.getenv("HAYAF_STORE_PASSWORD") ?: ""
             keyAlias = "hayaf"
-            keyPassword = "hayaf2026"
+            keyPassword = System.getenv("HAYAF_KEY_PASSWORD") ?: ""
         }
     }
 
@@ -30,6 +30,7 @@ android {
         debug { signingConfig = signingConfigs.getByName("hayaf") }
         release {
             isMinifyEnabled = false
+            isDebuggable = false
             signingConfig = signingConfigs.getByName("hayaf")
         }
     }
