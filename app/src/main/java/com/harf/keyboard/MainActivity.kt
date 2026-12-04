@@ -6,6 +6,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.graphics.Color
 import android.net.Uri
 import android.media.AudioAttributes
@@ -143,12 +144,42 @@ class MainActivity : Activity() {
         }
     }
 
+    /** هل الوضع الليلي مفعّل في النظام الآن؟ */
+    private fun systemNight(): Boolean =
+        (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+
+    /** مظهر التطبيق المحفوظ (ليلي/نهاري/تلقائي) → هل الواجهة فاتحة؟ */
+    private fun savedAppLight(): Boolean {
+        val m = try { JSONObject(Prefs.load(this)).optString("appTheme", "dark") } catch (e: Exception) { "dark" }
+        return m == "light" || (m == "auto" && !systemNight())
+    }
+
+    @Suppress("DEPRECATION")
+    private fun applyBarIcons(light: Boolean) {
+        var flags = window.decorView.systemUiVisibility
+        flags = if (light) {
+            flags or View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        } else {
+            flags and View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR.inv() and View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR.inv()
+        }
+        window.decorView.systemUiVisibility = flags
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if (::web.isInitialized) {
+            web.evaluateJavascript("window.app && app.sysTheme && app.sysTheme(${systemNight()})", null)
+        }
+    }
+
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val bg = Color.parseColor("#0A0B0F")
+        val lightUi = savedAppLight()
+        val bg = Color.parseColor(if (lightUi) "#F2F3F7" else "#0A0B0F")
         window.statusBarColor = bg
         window.navigationBarColor = bg
+        applyBarIcons(lightUi)
 
         web = WebView(this).apply {
             setBackgroundColor(bg)
@@ -260,6 +291,9 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun loadSettings(): String = Prefs.load(this@MainActivity)
+
+        @JavascriptInterface
+        fun isNight(): Boolean = systemNight()
 
         @JavascriptInterface
         fun saveSettings(json: String) = Prefs.merge(this@MainActivity, json)
