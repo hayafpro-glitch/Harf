@@ -41,8 +41,11 @@ jobs:
         run: |
           set -euo pipefail
           test -n "${HAYAF_KEYSTORE_B64:-}" || { echo "Missing secret HAYAF_KEYSTORE_B64"; exit 1; }
-          echo "$HAYAF_KEYSTORE_B64" | base64 -d > app/hayaf.jks
+          # Tolerate spaces, quotes and line breaks added when the secret was pasted from a phone.
+          printf '%s' "$HAYAF_KEYSTORE_B64" | tr -d ' \n\r\t"' | base64 -d > app/hayaf.jks \
+            || { echo "HAYAF_KEYSTORE_B64 is not valid base64 (re-copy it in full)"; exit 1; }
           test -s app/hayaf.jks
+          file app/hayaf.jks || true
 
       - name: Build signed release APK and AAB
         run: ./gradlew assembleRelease bundleRelease --no-daemon
