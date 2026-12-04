@@ -1,4 +1,4 @@
-name: Build APK
+name: Build release
 
 on:
   push:
@@ -36,22 +36,20 @@ jobs:
           done
           ls -la app/src/main/assets/fonts
 
-      # Optional: store the signing key as a repository secret (base64) instead of committing it.
+      # The signing key is a repository secret (base64). Release builds fail without it.
       - name: Restore signing key
         run: |
-          if [ -n "${HAYAF_KEYSTORE_B64:-}" ]; then
-            echo "$HAYAF_KEYSTORE_B64" | base64 -d > app/hayaf.jks
-          fi
+          set -euo pipefail
+          test -n "${HAYAF_KEYSTORE_B64:-}" || { echo "Missing secret HAYAF_KEYSTORE_B64"; exit 1; }
+          echo "$HAYAF_KEYSTORE_B64" | base64 -d > app/hayaf.jks
+          test -s app/hayaf.jks
 
-      - name: Build APK
-        run: |
-          if [ -f app/hayaf.jks ]; then
-            ./gradlew assembleRelease --no-daemon
-          else
-            ./gradlew assembleDebug --no-daemon
-          fi
+      - name: Build signed release APK and AAB
+        run: ./gradlew assembleRelease bundleRelease --no-daemon
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Hayaf-Keyboard-APK
-          path: app/build/outputs/apk/**/*.apk
+          name: Hayaf-Keyboard-Release
+          path: |
+            app/build/outputs/apk/release/*.apk
+            app/build/outputs/bundle/release/*.aab

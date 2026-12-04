@@ -3,8 +3,8 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
-// The signing key is never stored in the repository. If app/hayaf.jks is absent
-// (for example on a fresh checkout) the build falls back to the default debug key.
+// The signing key is never stored in the repository. Release builds require it;
+// debug builds fall back to the default debug key when it is absent.
 val hayafKeystore = file("hayaf.jks")
 
 android {
@@ -15,8 +15,8 @@ android {
         applicationId = "com.harf.keyboard"
         minSdk = 24
         targetSdk = 34
-        // Must stay higher than every previously installed build (last: 67) so Android accepts it as an update.
-        versionCode = 68
+        // Must stay higher than every previously installed build (last: 70) so Android accepts it as an update.
+        versionCode = 71
         versionName = "1.0.0"
     }
 
@@ -35,7 +35,9 @@ android {
     buildTypes {
         debug { if (hayafKeystore.exists()) signingConfig = signingConfigs.getByName("hayaf") }
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isDebuggable = false
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             if (hayafKeystore.exists()) signingConfig = signingConfigs.getByName("hayaf")
         }
     }
@@ -44,4 +46,11 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
+}
+
+// A release build must never be produced with the wrong (debug) key: it could not update the installed app.
+gradle.taskGraph.whenReady {
+    if (allTasks.any { it.name.contains("Release") && it.project == project } && !hayafKeystore.exists()) {
+        throw GradleException("Missing app/hayaf.jks: release builds must be signed with the Hayaf key.")
+    }
 }

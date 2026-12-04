@@ -196,7 +196,7 @@ input[type=range].hue::-webkit-slider-thumb{-webkit-appearance:none;width:26px;h
 .diag .row span:last-child{font-size:13.5px;font-weight:600}
 .kv{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
 .kv:last-child{border-bottom:0}
-#abTech:empty{display:none}.kv span:last-child{color:var(--muted);font-size:13.5px;direction:ltr;text-align:left;word-break:break-all}
+.kv span:last-child{color:var(--muted);font-size:13.5px;direction:ltr;text-align:left;word-break:break-all}
 .cnt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:14px 0}
 .cnt div{background:var(--key2);border-radius:14px;padding:12px 6px;text-align:center}
 .cnt b{display:block;font-size:22px;color:var(--accent)}.cnt span{font-size:12px;color:var(--muted)}
@@ -216,8 +216,6 @@ input[type=range].hue::-webkit-slider-thumb{-webkit-appearance:none;width:26px;h
 .stats i{font-style:normal;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:6px 13px;font-size:12.5px;color:var(--muted)}
 .stats i b{color:var(--accent);font-weight:600}
 .sig{font-size:19px;font-weight:600;line-height:1.7;word-break:break-word;text-align:center;padding:6px 0 2px}
-.devnote{position:relative;border-radius:20px;padding:18px;margin:12px 0;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 22%,var(--panel)),var(--panel) 60%);border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line));font-size:14px;line-height:2}
-.devnote h3{margin:0 0 6px;font-size:16px;color:var(--accent)}
 .tl{position:relative;padding-inline-start:18px;margin:4px 0}
 .tl::before{content:'';position:absolute;inset-inline-start:4px;top:6px;bottom:6px;width:2px;background:var(--line)}
 .tl .it{position:relative;padding:4px 0 12px}
@@ -390,7 +388,7 @@ const SITE='https://tolqar.com',SUPPORT='support@tolqar.com';
 const SHARE_TEXT='جرّب «كيبورد هياف برو»، لوحة مفاتيح عربية وإنجليزية ذكية: كتابة بالسحب، إملاء صوتي، ترجمة فورية، حافظة واختصارات، وخصوصية كاملة. '+SITE;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-/* ---------- الجسر مع أندرويد (ونسخة تجريبية للمتصفح) ---------- */
+/* ---------- الجسر مع أندرويد  ---------- */
 const A=window.Android||{
   status:()=>JSON.stringify({enabled:true,selected:false,version:'1.0.0'}),
   openEnable:()=>{},openPicker:()=>{},openUrl:u=>window.open(u),setBars:()=>{},
@@ -899,7 +897,7 @@ function tbeBind(B){
   window._tbeOff=()=>{document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',end);document.removeEventListener('pointercancel',end);window._tbeOff=null};
 }
 
-let aboutTaps=0,devOn=false,pendingImport=null;
+let pendingImport=null;
 const PAGES={
 
 tbar:{title:'ترتيب الأشرطة',render:()=>`
@@ -1373,14 +1371,13 @@ share:{title:'شارك التطبيق',render:()=>`
  bind:()=>{$('#shTxt').textContent=SHARE_TEXT;$('#shGo').onclick=()=>A.share(SHARE_TEXT);$('#shCp').onclick=()=>{A.copy(SITE);toast('تم نسخ الرابط')}}},
 
 about:{title:'حول التطبيق',render:()=>`
- <div class="aboutHero"><div class="lg" id="abLogo">هـ</div><b>كيبورد هياف برو</b><span>اكتب بذكاء. عبّر بلا حدود.</span>
+ <div class="aboutHero"><div class="lg" id="abLogo">هـ</div><b>كيبورد هياف برو</b>
   <div class="stats"><i>الإصدار <b>${esc(st.version||'—')}</b></i><i><b>بلا إعلانات</b></i><i>Android <b>7+</b></i></div></div>
  <h2>التطبيق</h2>
  <div class="card"><div class="kv" id="abVer"><span>الإصدار</span><span>${esc(st.version||'—')}</span></div>
   <div class="kv"><span>المطوّر</span><span style="direction:rtl">TOLQAR</span></div>
-  <div id="abTech"></div></div>
- <div class="devnote"><h3>عن التطبيق</h3>كيبورد هياف برو لوحة مفاتيح عربية أولاً: سريعة وخفيفة وتحترم خصوصيتك. لا حسابات ولا إعلانات ولا تتبّع، وكل بياناتك تبقى على جهازك. ملاحظاتك تساعدنا على تحسينه، ونشكرك لأنك تكتب به.</div>
- <h2>ما الجديد</h2>
+  </div>
+  <h2>ما الجديد</h2>
  ${newsHtml(3)}
  <h2>تواصل</h2>
  <div class="card flat">
@@ -1392,16 +1389,11 @@ about:{title:'حول التطبيق',render:()=>`
  <div class="card">
   <div class="acc"><button>IBM Plex Sans Arabic${I('chev')}</button><div class="ab"><p>خط الواجهة، من IBM، بترخيص SIL Open Font License 1.1 (OFL). يُسمح باستخدامه وتضمينه وتوزيعه بحرية مع الإبقاء على إشعار الترخيص.</p></div></div>
   <div class="acc"><button>خدمات الترجمة${I('chev')}</button><div class="ab"><p>تستخدم الترجمة واجهة Google Translate العامة، وMyMemory كبديل، عبر الإنترنت. هذه خدمات خارجية وليست مكتبات مضمّنة في التطبيق، وتخضع لشروط مزوّديها.</p></div></div>
- </div>
- <div class="info" style="margin-top:16px">${I('heart')}<div>الشكر: صُمم وطُوّر بواسطة TOLQAR. الخط: IBM Plex Sans Arabic من IBM. الأيقونات مرسومة خصيصاً للتطبيق.</div></div>`,
+ </div>`,
  bind:B=>{
   B.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>A.openUrl(b.dataset.u));
   $('#abMail').onclick=()=>A.mail(SUPPORT,'تواصل — كيبورد هياف برو','');
   $('#abPriv').onclick=()=>openPage('privacy');
-  const tap=()=>{aboutTaps++;if(aboutTaps>=7&&!devOn){devOn=true;showTech();toast('تم إظهار المعلومات التقنية')}else if(aboutTaps>=3&&!devOn)toast('باقي '+(7-aboutTaps)+' نقرات')};
-  function showTech(){let d={};try{d=JSON.parse(A.deviceInfo())}catch(e){}
-   $('#abTech').innerHTML=`<div class="kv"><span>الحزمة</span><span>com.harf.keyboard</span></div><div class="kv"><span>النظام</span><span>Android ${esc(d.android||'?')} / SDK ${esc(d.sdk||'?')}</span></div><div class="kv"><span>الجهاز</span><span>${esc((d.brand||'')+' '+(d.model||''))}</span></div>`}
-  $('#abLogo').onclick=tap;$('#abVer').onclick=tap;aboutTaps=0;if(devOn)showTech();
  }}
 };
 
