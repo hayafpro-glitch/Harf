@@ -12,6 +12,7 @@ import android.media.SoundPool
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
@@ -172,8 +173,14 @@ class HarfIME : InputMethodService() {
         main.postDelayed({ flushVoice() }, 250)
     }
 
+    // الحقل قد يحمل «منطقة تأليف» (composing) من لوحة سابقة أو من المتصفح عند لمس كلمة؛
+    // أي commitText بعدها يستبدل تلك الكلمة فيبدو أن الكتابة «تحذف». لذلك ننهي التأليف دائماً.
+    @Volatile private var hasComposing = false
+
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
+        try { currentInputConnection?.finishComposingText() } catch (_: Exception) { }
+        hasComposing = false
         if (pageReady) js("harf.start(${editorJson()})")
         main.postDelayed({ flushVoice() }, 300)
     }
@@ -188,6 +195,10 @@ class HarfIME : InputMethodService() {
         candidatesStart: Int, candidatesEnd: Int
     ) {
         super.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd)
+        if (candidatesStart >= 0 && candidatesEnd >= 0 && candidatesStart != candidatesEnd) {
+            hasComposing = true
+            try { currentInputConnection?.finishComposingText() } catch (_: Exception) { }
+        } else hasComposing = false
         if (pageReady) js("harf.refresh(${newSelStart != newSelEnd})")
     }
 
@@ -356,17 +367,23 @@ class HarfIME : InputMethodService() {
 
         @JavascriptInterface
         fun commit(text: String) {
-            ic?.commitText(text, 1)
+            val c = ic ?: return
+            bkReset()
+            if (hasComposing) { c.finishComposingText(); hasComposing = false }
+            c.commitText(text, 1)
         }
 
         @JavascriptInterface
         fun del(n: Int) {
+            bkReset()
             if (n > 0) ic?.deleteSurroundingText(n, 0)
         }
 
         @JavascriptInterface
         fun backspace() {
             val c = ic ?: return
+            bkReset()
+            if (hasComposing) { c.finishComposingText(); hasComposing = false }
             val sel = c.getSelectedText(0)
             if (!sel.isNullOrEmpty()) { c.commitText("", 1); return }
             val b = c.getTextBeforeCursor(32, 0)?.toString() ?: ""
@@ -378,25 +395,57 @@ class HarfIME : InputMethodService() {
             c.deleteSurroundingText(lastGraphemeLength(b), 0)
         }
 
-        // حذف عدة أحرف دفعة واحدة (للضغط المطوّل السريع) — بالحرف فقط، استدعاء واحد للنظام
+        // ---- حذف متكرر (ضغط مطوّل) ----
+        // القراءة من الحقل بطيئة جداً في المتصفحات وWebView (قد تنتظر مئات الأجزاء من الثانية)،
+        // وكانت تتكرر كل 24 مللي ثانية فتعلق الواجهة ويستمر الحذف بعد رفع الإصبع.
+        // الآن: قراءة واحدة تقريباً لكل ~150 حرفاً، ونحذف من نسخة محلية، وتُلغى النسخة عند أي تغيير آخر.
+        private var bkBuf = ""
+        private var bkAt = 0L
+        private var bkComplete = false
+        private var bkBlind = false
+
+        fun bkReset() { bkBuf = ""; bkAt = 0L; bkComplete = false; bkBlind = false }
+
+        @JavascriptInterface
+        fun backspaceEnd() { bkReset() }
+
         @JavascriptInterface
         fun backspaceN(count: Int) {
             val c = ic ?: return
-            val sel = c.getSelectedText(0)
-            if (!sel.isNullOrEmpty()) { c.commitText("", 1); return }
-            val n = count.coerceIn(1, 16)
-            var b = c.getTextBeforeCursor(n * 12 + 16, 0)?.toString() ?: ""
-            if (b.isEmpty()) {
-                for (i in 0 until n) sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL)
+            val now = SystemClock.uptimeMillis()
+            if (now - bkAt > 350) bkReset()          // جلسة قديمة: نقرأ من جديد
+            val fresh = bkAt == 0L
+            bkAt = now
+            if (fresh) {
+                if (hasComposing) { c.finishComposingText(); hasComposing = false }
+                val sel = c.getSelectedText(0)
+                if (!sel.isNullOrEmpty()) { c.commitText("", 1); bkReset(); return }
+            }
+            val n = count.coerceIn(1, 12)
+            if (bkBlind) {                            // الحقل لا يكشف نصه: أحداث مفاتيح فقط
+                repeat(minOf(n, 4)) { sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL) }
                 return
             }
             var total = 0
-            for (i in 0 until n) {
-                if (b.isEmpty()) break
-                val len = lastGraphemeLength(b)
+            var done = 0
+            while (done < n) {
+                if (bkBuf.length < 24 && !bkComplete) {
+                    if (total > 0) { c.deleteSurroundingText(total, 0); total = 0 }
+                    val t = c.getTextBeforeCursor(160, 0)?.toString() ?: ""
+                    bkBuf = t
+                    bkComplete = t.length < 160
+                }
+                if (bkBuf.isEmpty()) {
+                    if (total > 0) { c.deleteSurroundingText(total, 0); total = 0 }
+                    bkBlind = true
+                    repeat(minOf(n - done, 4)) { sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL) }
+                    return
+                }
+                val len = lastGraphemeLength(bkBuf.takeLast(24))
                 if (len <= 0) break
                 total += len
-                b = b.substring(0, b.length - len)
+                bkBuf = bkBuf.substring(0, bkBuf.length - len)
+                done++
             }
             if (total > 0) c.deleteSurroundingText(total, 0)
         }
@@ -404,6 +453,7 @@ class HarfIME : InputMethodService() {
         @JavascriptInterface
         fun deleteWord() {
             val c = ic ?: return
+            bkReset()
             val sel = c.getSelectedText(0)
             if (!sel.isNullOrEmpty()) { c.commitText("", 1); return }
             val b = c.getTextBeforeCursor(64, 0)?.toString() ?: ""
@@ -415,6 +465,7 @@ class HarfIME : InputMethodService() {
         @JavascriptInterface
         fun move(n: Int) {
             val c = ic ?: return
+            bkReset()
             val et = c.getExtractedText(ExtractedTextRequest(), 0)
             if (et?.text == null || et.selectionStart < 0) {
                 val code = if (n < 0) KeyEvent.KEYCODE_DPAD_LEFT else KeyEvent.KEYCODE_DPAD_RIGHT
@@ -462,6 +513,7 @@ class HarfIME : InputMethodService() {
         fun enter() {
             val ei = currentInputEditorInfo
             val c = ic ?: return
+            bkReset()
             val action = (ei?.imeOptions ?: 0) and EditorInfo.IME_MASK_ACTION
             val noEnter = ((ei?.imeOptions ?: 0) and EditorInfo.IME_FLAG_NO_ENTER_ACTION) != 0
             if (!noEnter && action != EditorInfo.IME_ACTION_NONE && action != EditorInfo.IME_ACTION_UNSPECIFIED) {
@@ -492,6 +544,7 @@ class HarfIME : InputMethodService() {
         @JavascriptInterface
         fun paste(): Boolean {
             val c = ic ?: return false
+            bkReset()
             // Termux وغيره لا يدعمون أمر اللصق من القائمة: ندخل نص الحافظة مباشرة
             val t = try {
                 val cm = getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
