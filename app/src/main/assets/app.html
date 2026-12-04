@@ -748,16 +748,12 @@ function phGetG(){
 const phCount=()=>phGetG().reduce((n,g)=>n+g.p.length,0);
 function renderCustom(){
   $('#customBody').innerHTML=
-  `<h2>المظهر</h2>
+  `<h2>الشكل والتصميم</h2>
    <div class="card flat">
    <button class="li" id="lookHero">${ICO('sliders')}<span class="t"><b>تخصيص الكيبورد</b><small>الثيم: ${esc((findTheme(D.theme)||THEMES[0]).name)} · الأبعاد والخط</small></span><svg class="ch" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
    <button class="li" id="tbHero">${ICO('tbar')}<span class="t"><b>ترتيب الأشرطة</b><small>رتّب أزرار الشريطين بالسحب وأخفِ ما لا تحتاجه</small></span><svg class="ch" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button></div>
    <h2>اللغات والكتابة</h2>
-   <div class="card flat"><button class="li" id="ltHero">${ICO('type')}<span class="t"><b>اللغات والكتابة</b><small>الأرقام، تكبير الحرف، وشريط الأدوات</small></span><svg class="ch" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button></div>
-   <h2>الترجمة</h2>
-   <div class="card flat"><button class="li" id="trHero">${ICO('tr')}<span class="t"><b>انسخ وترجم</b><small>ترجمة فورية لأي نص تنسخه</small></span><span class="stbadge ${(D.trFloat||D.trChip)?'':'off'}">${(D.trFloat||D.trChip)?'مفعّل':'متوقف'}</span><svg class="ch" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button></div>
-   <h2>العبارات السريعة</h2>
-   <div class="card flat"><button class="li" id="phHero">${ICO('chat')}<span class="t"><b>العبارات السريعة</b><small>أذكار، تحيات، أعمال… أضف وعدّل ورتّب</small></span><span class="stbadge">${phCount()} عبارة</span><svg class="ch" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button></div>
+   <div class="card flat"><button class="li" id="ltHero">${ICO('type')}<span class="t"><b>اللغات والكتابة</b><small>الأرقام، تكبير الحرف، وشريط الأدوات</small></span><svg class="ch" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button><button class="li" id="trHero">${ICO('tr')}<span class="t"><b>انسخ وترجم</b><small>ترجمة فورية لأي نص تنسخه</small></span><span class="stbadge ${(D.trFloat||D.trChip)?'':'off'}">${(D.trFloat||D.trChip)?'مفعّل':'متوقف'}</span><svg class="ch" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button><button class="li" id="phHero">${ICO('chat')}<span class="t"><b>العبارات السريعة</b><small>أذكار، تحيات، أعمال… أضف وعدّل ورتّب</small></span><span class="stbadge">${phCount()} عبارة</span><svg class="ch" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button></div>
    <h2>الصوت والاهتزاز</h2>
    <div class="card flat"><button class="li" id="soundHero">${ICO('sound')}<span class="t"><b>صوت كيبورد هياف برو</b><small>أنماط صوتية لكل مفتاح واهتزاز ذكي</small></span><span class="stbadge ${D.sound||D.vibrate?'':'off'}">${D.sound||D.vibrate?'مفعّل':'متوقف'}</span><svg class="ch" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button></div>`;
   const B=$('#customBody');bindGeneric(B);
@@ -771,6 +767,7 @@ function renderCustom(){
 
 /* ---------- المزيد ---------- */
 const NEWS=[
+ ['v54 — ترتيب أوضح','«ما الجديد» في أعلى «المزيد»، وأقسام «المميزات» أقل وأوضح: الشكل والتصميم، اللغات والكتابة (مع الترجمة والعبارات)، الصوت والاهتزاز.'],
  ['v53 — مظهر التطبيق وما الجديد','ليلي أو نهاري أو تلقائي حسب هاتفك، ويطبَّق على كل صفحات التطبيق وشريطي النظام. وصفحة «ما الجديد» صارت مستقلة في «المزيد».'],
  ['v52 — الحاسبة: ناتج واضح','بعد «=» يظهر الناتج وحده في الوسط بخط كبير، وأثناء الكتابة يظهر التعبير والناتج المباشر بأحجام متوازنة، مع فاصلة الآلاف (10,000).'],
  ['v49 — علامة الاستفهام','ضغطتان سريعتان على «.» تحوّلانها إلى «؟» في العربية و«?» في الإنجليزية.'],
@@ -782,9 +779,10 @@ const NEWS=[
 ];
 const newsHtml=n=>`<div class="card"><div class="tl" style="padding:10px 18px 2px">${NEWS.slice(0,n||NEWS.length).map(([t,d])=>`<div class="it"><b>${esc(t)}</b><small>${esc(d)}</small></div>`).join('')}</div></div>`;
 const MORE=[
+ ['التطبيق',[['whatsnew','bolt','ما الجديد','أهم الإضافات في آخر تحديث','جديد تحديث إصدار تغييرات اضافات']]],
  ['الكتابة',[['soundpro','sound','صوت كيبورد هياف برو','أنماط صوتية لكل مفتاح، واهتزاز ذكي مستقل','صوت نقر لوحة مفاتيح نغمة صوت الحروف المسافة حذف انتر اهتزاز لمس شدة haptic'] ,['phrases','chat','العبارات السريعة','تصنيفات، إضافة، تعديل وترتيب','عبارات سريعة أذكار تحيات ردود قوالب رسائل'],['typing','type','الكتابة والاقتراحات','التنبؤ، التصحيح، قاموسي','اقتراحات تنبؤ تصحيح قاموس كلمات رموز تعبيرية'],['swipe','swipe','الكتابة بالسحب','السحب، الحساسية، الأثر','سحب تمرير gesture حساسية'],['voice','mic','الإدخال الصوتي','الميكروفون ولغة الصوت','صوت إملاء ميكروفون'],['shortcuts','bolt','الاختصارات','اختصارات وعبارات متكررة','اختصار عبارات نص لصق']]],
  ['البيانات والخصوصية',[['privacy','shield','الخصوصية والأمان','التعلّم، وضع الخصوصية، مسح البيانات','خصوصية أمان حماية'],['backup','cloud','النسخ الاحتياطي','تصدير واستيراد محلي','نسخ احتياطي استيراد تصدير'],['lang','globe','لغة التطبيق','العربية · English قيد التطوير','لغة']]],
- ['الدعم',[['whatsnew','bolt','ما الجديد','أهم الإضافات في آخر تحديث','جديد تحديث إصدار تغييرات اضافات'],['help','help','المساعدة والدعم','الأسئلة الشائعة وحل المشكلات','مساعدة دعم مشكلة فحص'],['share','share','شارك التطبيق','أرسل كيبورد هياف برو لأصدقائك','مشاركة رابط'],['about','user','حول المطور','الإصدار، التواصل، التراخيص','مطور حول إصدار تراخيص']]]
+ ['الدعم',[['help','help','المساعدة والدعم','الأسئلة الشائعة وحل المشكلات','مساعدة دعم مشكلة فحص'],['share','share','شارك التطبيق','أرسل كيبورد هياف برو لأصدقائك','مشاركة رابط'],['about','user','حول المطور','الإصدار، التواصل، التراخيص','مطور حول إصدار تراخيص']]]
 ];
 function renderMore(f){
   f=(f||'').trim().toLowerCase();let out='';
