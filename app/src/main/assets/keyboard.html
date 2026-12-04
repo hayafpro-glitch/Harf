@@ -651,16 +651,16 @@ function sgEdge(){const e=suggEl;if(!e.classList.contains('sg'))return;const m=e
 suggEl.addEventListener('scroll',sgEdge,{passive:true});
 /* الأهم أولاً (أقصى اليمين) ثم البقية بلا عدد ثابت: كل ما يتوفر يظهر ويُمرَّر الشريط للمزيد */
 function updateSugg(){
-  /* أثناء الضغط المطوّل على الحذف: لا اقتراحات (تُخفى ويظهر شريط الأدوات)، وتعود بعد رفع الإصبع. يمكن تفعيلها من الإعدادات */
-  if(P&&P.sp&&P.sp.type==='bksp'&&!P.dead&&S.sgDel!==true&&!chipSrc&&!swHold){suggEl.innerHTML='';tbAuto(true);return}
   if(chipSrc){renderChip();return}
   if(swHold){renderSwipeCands();return}
   try{if(!(before()||'').trim())tbAuto(true)}catch(e){}
   suggEl.classList.remove('chipbar','force');suggEl.classList.add('sg');suggEl.dir='rtl';suggEl.innerHTML='';
-  let items=[];
+  let items=[],hasW=false;
+  const delMode=!!(P&&P.sp&&P.sp.type==='bksp'&&!P.dead);
   if(S.sgShow!==false&&!noLearn()&&S.kind!=='number'&&S.kind!=='phone'){
     const b=before(),w=curWord(b);
     if(w){
+      hasW=true;
       const pw=prevWord(b.slice(0,-w.length));
       let comp=[];
       if(S.sgWords!==false){
@@ -693,6 +693,8 @@ function updateSugg(){
       items.splice(1,0,...emojiItems(pw));
     }
   }
+  /* أثناء الحذف: تظهر الاقتراحات الحقيقية للكلمة الحالية فقط، أما اقتراحات «الكلمة التالية» الافتراضية فلا تظهر */
+  if(delMode&&!hasW)items=[];
   items.forEach(s=>{
     const el=document.createElement('button');el.type='button';
     if(s.ic)el.innerHTML=kic(s.ic)+esc(s.w);else el.textContent=s.q?'«'+s.w+'»':s.w;
@@ -1489,11 +1491,11 @@ function down(e,el,sp){
     const v=variantsOf(sp);
     if(v.length)p.t=setTimeout(()=>openPopup(p,v),340);
   }else if(sp.type==='bksp'){
-    swHold=null;if(S.sgDel===true)tbAuto(false);if(!phUndo())A.backspace();
-    if(S.sgDel!==true)updateSugg();
+    swHold=null;if(!phUndo())A.backspace();
+    updateSugg();
     /* ضغط مطوّل: تسارع تدريجي بالحرف فقط، يعتمد على الزمن الفعلي فلا يعلق ولا يقفز لكلمة.
        الحلقة تتوقف فوراً إن لم تعد هذه اللمسة هي الحالية (P!==p)، وتتباطأ تلقائياً إن كان الحقل بطيئاً */
-    const t0=performance.now();let last=t0,due=0,vb=0;
+    const t0=performance.now();let last=t0,due=0,vb=0,lastSg=t0;
     const rate=t=>t<0.9?18:t<1.8?30:t<3?55:t<4.5?90:t<6?130:160; /* حرف/ثانية */
     const rep=()=>{
       if(P!==p||p.dead||p.done)return;
@@ -1503,6 +1505,7 @@ function down(e,el,sp){
       let cost=0;
       if(k>0){due-=k;const c0=performance.now();bkN(k);cost=performance.now()-c0;if(el<2&&++vb%4===0)gvib(4)}
       if(P!==p||p.dead)return;
+      if(now-lastSg>300){lastSg=now;updateSugg()}
       p.t=setTimeout(rep,Math.max(24,Math.min(160,cost*1.5)));
     };
     p.t=setTimeout(()=>{last=performance.now();rep()},380);
