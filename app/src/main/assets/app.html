@@ -438,13 +438,13 @@ const THEMES=[
 ];
 const D={lang:'ar',digits:'western',sound:true,soundStyle:'iphone',soundStyleLetters:'inherit',soundStyleSpace:'inherit',soundStyleDelete:'inherit',soundStyleEnter:'inherit',soundStyleToolbar:'inherit',soundVolume:65,soundLetters:true,soundSpace:true,soundDelete:true,soundEnter:true,soundToolbar:true,vibrate:false,vibrateAdaptive:true,vibrateGestures:true,vibrateLetters:true,vibrateSpace:true,vibrateDelete:true,vibrateEnter:true,vibrateToolbar:true,vibrateStyle:'medium',vibrateIntensity:70,vibrateCustomMs:12,preview:true,theme:'tolqar',kh:55,gx:-1,gy:-1,rw:[100,100,100,100,100],dblSpace:true,numRow:true,kw:100,fs:100,al:'center',tbMode:'auto',fx:'pop',anim:true,
   phrases:[],phraseGroups:null,shortcuts:[],userWords:[],trChip:true,trFloat:false,trTo:'auto',trTarget:'auto',trSide:'right',trY:30,trSize:1,trHide:8,
-  learn:true,incognito:false,sgShow:true,sgAuto:true,sgWords:true,sgNext:true,sgEmoji:true,autoFix:true,autoCap:true,kashEnter:true,kafSwap:true,scOn:true,scSpace:true,
+  learn:true,incognito:false,sgShow:true,sgAuto:true,sgStay:true,sgWords:true,sgNext:true,sgEmoji:true,autoFix:true,autoCap:true,kashEnter:true,kafSwap:true,scOn:true,scSpace:true,
   swipe:true,swipeTrail:true,swipeSens:1,spaceCursor:true,voiceKey:true,voiceLang:'auto',voiceSpace:true,appLang:'ar',customThemes:[],stat_words:0,stat_clips:0};
 function reloadD(){try{Object.assign(D,JSON.parse(A.loadSettings()||'{}'))}catch(e){}}
 reloadD();
 function set(k,v){D[k]=v;try{A.saveSettings(JSON.stringify({[k]:v}))}catch(e){}if(k==='theme'||k==='appTheme')applyTheme()}
 const SCHEMA={
- bool:['sound','soundLetters','soundSpace','soundDelete','soundEnter','soundToolbar','vibrate','vibrateAdaptive','vibrateGestures','vibrateLetters','vibrateSpace','vibrateDelete','vibrateEnter','vibrateToolbar','preview','dblSpace','numRow','anim','trChip','trFloat','learn','incognito','sgShow','sgAuto','sgWords','sgNext','sgEmoji','autoFix','autoCap','kashEnter','kafSwap','scOn','scSpace','swipe','swipeTrail','spaceCursor','voiceKey','voiceSpace'],
+ bool:['sound','soundLetters','soundSpace','soundDelete','soundEnter','soundToolbar','vibrate','vibrateAdaptive','vibrateGestures','vibrateLetters','vibrateSpace','vibrateDelete','vibrateEnter','vibrateToolbar','preview','dblSpace','numRow','anim','trChip','trFloat','learn','incognito','sgShow','sgStay','sgAuto','sgWords','sgNext','sgEmoji','autoFix','autoCap','kashEnter','kafSwap','scOn','scSpace','swipe','swipeTrail','spaceCursor','voiceKey','voiceSpace'],
  num:{soundVolume:[0,100],vibrateIntensity:[1,100],vibrateCustomMs:[1,60],kh:[34,72],gx:[-1,16],gy:[-1,20],kw:[50,100],fs:[80,150],swipeSens:[.5,2],trSize:[.7,1.5],trY:[0,100],trHide:[3,20]},
  en:{soundStyle:['click','typewriter','bubble','wood','system','iphone'],soundStyleLetters:['inherit','click','typewriter','bubble','wood','system','iphone'],soundStyleSpace:['inherit','click','typewriter','bubble','wood','system','iphone'],soundStyleDelete:['inherit','click','typewriter','bubble','wood','system','iphone'],soundStyleEnter:['inherit','click','typewriter','bubble','wood','system','iphone'],soundStyleToolbar:['inherit','click','typewriter','bubble','wood','system','iphone'],vibrateStyle:['light','medium','strong','custom'],lang:['ar','en'],digits:['western','arabic'],theme:THEMES.map(t=>t.id),al:['center','left','right'],tbMode:['auto','show','hide'],fx:['none','pop','ripple','glow'],trTo:['auto',...LANGS.map(x=>x[0])],trSide:['right','left','center'],voiceLang:VLANGS.map(x=>x[0]),trTarget:['auto','ar','en'],appLang:['ar']}
 };
@@ -1074,6 +1074,7 @@ phrases:{title:'العبارات السريعة',render:()=>`
  ${tryBox()}
  <h2>الاقتراحات</h2><div class="card">
  ${toggle('sgShow','إظهار شريط الاقتراحات','عند الإيقاف يبقى شريط الأدوات ولا تظهر الاقتراحات')}
+ ${toggle('sgStay','الاقتراحات ثابتة','يبقى شريط الاقتراحات ظاهراً دائماً ولا يختفي أثناء الكتابة. تفتح الأدوات بزر صغير في آخر الشريط وتعود الاقتراحات بمجرد الكتابة (يعمل مع وضع الشريط «يتبدّل مع الاقتراحات»)')}
  ${toggle('sgAuto','الإخفاء الذكي','يظهر الشريط عند وجود اقتراح يناسب كتابتك فقط، وإلا يعود شريط الأدوات')}
  ${toggle('sgWords','اقتراحات الكلمات','إكمال الكلمة أثناء الكتابة')}
  ${toggle('sgNext','توقّع الكلمة التالية','يتعلّم من أزواج الكلمات التي تكتبها')}
@@ -1094,7 +1095,7 @@ phrases:{title:'العبارات السريعة',render:()=>`
  ${info('كلمات قاموسك تظهر في الاقتراحات أولاً، وتُستخدم أيضاً في الكتابة بالسحب.','info')}`,
  bind:B=>{
   const sh=B.querySelector('input[data-k="sgShow"]');
-  const syncSg=()=>{if(!sh)return;['sgAuto','sgWords','sgNext','sgEmoji'].forEach(k=>{const i=B.querySelector('input[data-k="'+k+'"]');if(!i)return;i.disabled=!sh.checked;const r=i.closest('label');if(r)r.style.opacity=sh.checked?'':'.45'})};
+  const syncSg=()=>{if(!sh)return;['sgStay','sgAuto','sgWords','sgNext','sgEmoji'].forEach(k=>{const i=B.querySelector('input[data-k="'+k+'"]');if(!i)return;i.disabled=!sh.checked;const r=i.closest('label');if(r)r.style.opacity=sh.checked?'':'.45'})};
   syncSg();if(sh)sh.addEventListener('change',syncSg);
   const draw=()=>{const a=D.userWords||[];$('#uwCount').textContent=a.length;$('#uwList').innerHTML=a.length?a.map((w,i)=>`<span class="chip">${esc(w)}<button data-i="${i}">${II('x')}</button></span>`).join(''):'<div class="empty" style="width:100%">لا توجد كلمات بعد</div>';
    $('#uwList').querySelectorAll('button').forEach(b=>b.onclick=()=>{const x=a.slice();x.splice(+b.dataset.i,1);set('userWords',x);draw()})};

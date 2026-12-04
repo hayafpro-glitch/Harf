@@ -192,6 +192,9 @@ select{background:var(--key);color:var(--text);border:0;border-radius:8px;paddin
 .sugg.sg button.main+button::before{display:none}
 .sugg.sg button.em{font-size:22px;min-width:52px;padding:0 10px}
 .sugg.sg button.press{background:var(--key2)}
+.sugg.sg button.sgtools{flex:0 0 auto;min-width:44px;max-width:none;padding:0 10px;color:var(--muted)}
+.sugg.sg button.sgtools::before{display:none}
+.sugg.sg button.sgtools .ki{margin:0;width:20px;height:20px}
 .sugg.sg.ov{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 22px);mask-image:linear-gradient(to right,transparent 0,#000 22px)}
 .kbd[data-sg="0"] .sugg:not(.force){display:none!important}
 
@@ -702,6 +705,10 @@ function updateSugg(){
     tap(el,()=>{tick('char');if(s.ex)expandShortcut(s.ex);else if(s.em)insertEmoji(s.em);else applySugg(s.w)});
     suggEl.appendChild(el);
   });
+  if(S.sgShow!==false&&S.tbMode==='auto'&&S.sgStay!==false&&!delMode&&!chipSrc){
+    const tb=document.createElement('button');tb.type='button';tb.className='sgtools';tb.innerHTML=kic('sliders');tb.setAttribute('aria-label','الأدوات');
+    tap(tb,()=>{tick('char');toolsPinned=true;tbAuto(false)});suggEl.appendChild(tb);
+  }
   /* الإخفاء الذكي: لا اقتراح مفيد (غير الكلمة المكتوبة نفسها) ← يعود شريط الأدوات، ويرجع الشريط عند توفر اقتراح */
   if(S.sgAuto!==false&&S.sgShow!==false){
     const useful=items.some(i=>!i.q);
@@ -734,7 +741,7 @@ function dotKey(sp){
   }
   typeChar(sp.ch);lastDotT=now;
 }
-function typeChar(ch){tbAuto(false);swHold=null;
+function typeChar(ch){toolsPinned=false;tbAuto(false);swHold=null;
   if(PUNCT.test(ch))learnCur();
   if(autoSpace&&PUNCT.test(ch)&&charAt(1)===' ')deleteBack(1);
   insert(ch);
@@ -1272,7 +1279,9 @@ function renderEmoji(){
 var tbVis=true;
 function applyTb(){kbdEl.dataset.tb=S.tbMode;kbdEl.dataset.sg=S.sgShow===false?'0':'1';kbdEl.dataset.idle=tbVis?'1':'0';reportHeight()}
 /* v=true: الشريط (الصفان) · v=false: الاقتراحات. لا مؤقّت: الاقتراحات تبقى ما دمتَ تكتب، ويعود الشريط بمسافتين أو إنتر أو عند فراغ الحقل */
-function tbAuto(v){if(S.tbMode!=='auto')return;if(S.sgShow===false&&!sgForce())v=true;if(v===tbVis)return;tbVis=v;applyTb()}
+/* الاقتراحات ثابتة: لا يتبدّل الشريط تلقائياً إلى الأدوات؛ تُفتح الأدوات بزر صغير في آخر الشريط وتعود الاقتراحات بمجرد الكتابة */
+let toolsPinned=false;
+function tbAuto(v){if(S.tbMode!=='auto')return;if(S.sgShow===false&&!sgForce())v=true;else if(S.sgStay!==false&&!sgForce())v=toolsPinned;if(v===tbVis)return;tbVis=v;applyTb()}
 function isNight(){
   if(S.forceNight!=null)return !!S.forceNight;
   try{if(typeof A.isNight==='function')return !!A.isNight()}catch(e){}
@@ -2203,7 +2212,7 @@ function applyClears(){
 }
 function start(cfg){
   loadPrefs();dictPool=null;swHold=null;applyClears();cfg=cfg||{};S.kind=cfg.kind||'text';S.enter=cfg.enter||'enter';S.noPers=!!cfg.noPers;
-  dropP();closePopup();hidePreview();closeSettings();autoSpace=false;S.shift=0;
+  dropP();toolsPinned=false;closePopup();hidePreview();closeSettings();autoSpace=false;S.shift=0;
   if(S.kind==='number')S.mode='num';
   else if(S.kind==='phone')S.mode='phone';
   else S.mode='letters';

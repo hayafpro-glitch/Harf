@@ -16,8 +16,8 @@ android {
         minSdk = 24
         targetSdk = 34
         // Must stay higher than every previously installed build (last: 71) so Android accepts it as an update.
-        versionCode = 79
-        versionName = "1.0.8"
+        versionCode = 80
+        versionName = "1.0.9"
     }
 
     // Keep the original signing identity so this build can update the installed app.
