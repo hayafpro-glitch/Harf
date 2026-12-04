@@ -15,9 +15,9 @@ android {
         applicationId = "com.harf.keyboard"
         minSdk = 24
         targetSdk = 34
-        // Must stay higher than every previously installed build (last: 70) so Android accepts it as an update.
-        versionCode = 71
-        versionName = "1.0.0"
+        // Must stay higher than every previously installed build (last: 71) so Android accepts it as an update.
+        versionCode = 72
+        versionName = "1.0.1"
     }
 
     // Keep the original signing identity so this build can update the installed app.
