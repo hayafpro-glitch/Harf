@@ -570,6 +570,10 @@ const DICT={
  en:`the be to of and in that have it for not on with as you do at this but by from they we say she or an will my one all would there their what so up out if about who get which go me when make can like time no just know take people into year your good some could them see other than then now look only come over think also back after use two how our work first well way even new want because any these give day most hello thanks thank please sorry okay yes great awesome morning night tomorrow today meeting project keyboard arabic english message`.split(/\s+/)
 };
 const BIGRAM={'السلام':['عليكم'],'عليكم':['ورحمة','السلام'],'ورحمة':['الله'],'الله':['وبركاته','يسعدك','يعطيك'],'إن':['شاء'],'ان':['شاء'],'شاء':['الله'],'ما':['شاء'],'الحمد':['لله'],'صباح':['الخير','النور'],'مساء':['الخير','النور'],'كيف':['حالك','الحال','حالكم'],'جزاك':['الله'],'يعطيك':['العافية'],'رمضان':['كريم'],'عيد':['مبارك','سعيد'],'لوحة':['المفاتيح'],'كلمة':['المرور'],'تسجيل':['الدخول'],'أهلا':['وسهلا'],'شكرا':['جزيلا','لك'],'thank':['you'],'how':['are','is'],'are':['you'],'good':['morning','night','luck'],'see':['you'],'you':['soon','too'],'i':['am','will','think']};
+/* أذكار وعبارات دينية شائعة: بعد كل كلمة تقترح الكلمة التالية لإكمال العبارة (تُضاف بعد الموجود لا قبله) */
+const RBI={'استغفر':['الله'],'أستغفر':['الله'],'أستغفرك':['اللهم'],'الله':['العظيم','أكبر','المستعان','يرحمه','يحفظك','يهديك','يبارك','يسلمك','يعافيك','ولي'],'العظيم':['وأتوب','الذي'],'وأتوب':['إليه'],'أتوب':['إليه'],'سبحان':['الله','ربي'],'سبحانه':['وتعالى'],'وبحمده':['سبحان'],'لا':['إله','حول','بأس'],'إله':['إلا'],'إلا':['الله','بالله'],'حول':['ولا'],'ولا':['قوة','حول'],'قوة':['إلا'],'بالله':['العلي','العظيم'],'العلي':['العظيم'],'بسم':['الله'],'حسبي':['الله'],'حسبنا':['الله'],'توكلت':['على'],'اللهم':['صل','اغفر','ارحم','اهدنا','بارك','آمين','إني','إنك'],'صل':['على'],'صلى':['الله'],'عليه':['وسلم','السلام','الصلاة'],'وسلم':['تسليما'],'رضي':['الله'],'رحمه':['الله'],'رحمها':['الله'],'رحمهم':['الله'],'غفر':['الله'],'تقبل':['الله','منا'],'منا':['ومنكم'],'بارك':['الله'],'باركك':['الله'],'جزاك':['الله'],'جزاكم':['الله'],'يا':['رب','الله','حبيبي'],'رب':['اغفر','ارحم','العالمين'],'ربنا':['آتنا','تقبل','اغفر'],'آمين':['يا'],'امين':['يا'],'ماشاء':['الله'],'تبارك':['الله'],'إنا':['لله'],'لله':['وإنا','رب'],'وإنا':['إليه'],'إليه':['راجعون'],'ونعم':['الوكيل'],'صدق':['الله'],'الصلاة':['والسلام','على'],'والسلام':['عليكم'],'جمعة':['مباركة'],'مباركة':['وطيبة'],'كل':['عام'],'عام':['وأنتم'],'وأنتم':['بخير'],'بإذن':['الله'],'بعون':['الله'],'أمان':['الله'],'أستودعك':['الله'],'استودعك':['الله'],'نسأل':['الله'],'أسأل':['الله'],'اسأل':['الله']};
+const nrm0=w=>w.replace(/[\u064B-\u0652\u0670\u0640]/g,'').replace(/[ڪکگ]/g,'ك').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').toLowerCase();
+for(const k0 in RBI){const n0=nrm0(k0);for(const kk of new Set([k0,n0])){BIGRAM[kk]=[...new Set([...(BIGRAM[kk]||[]),...RBI[k0]])]}}
 let freq=store.get('harf.freq',{}), learnedBi=store.get('harf.bi',{});
 /* حفظ التعلّم: يُؤخَّر قليلاً ثم يُكتب، ويُكتب فوراً عند إخفاء الكيبورد حتى لا تضيع آخر كلماتك */
 let saveT;
@@ -630,7 +634,16 @@ function learn(w,pw,boost){
 function learnCur(){const b=before(),w=curWord(b);if(w)learn(w,prevWord(b.slice(0,-w.length)))}
 let dictPool=null;
 let poolSet=null;const NZ=new Map();const nz=x=>{let v=NZ.get(x);if(v===undefined){v=norm(x);if(NZ.size>20000)NZ.clear();NZ.set(x,v)}return v};
-function pool(){if(!dictPool){const L=window.LEX||{};dictPool=[...new Set([...DICT.ar,...DICT.en,...(L.ar||'').split(/\s+/),...(L.en||'').split(/\s+/)])].filter(Boolean);poolSet=new Set(dictPool)}return dictPool}
+function pool(){if(!dictPool){const L=window.LEX||{};dictPool=[...new Set([...DICT.ar,...DICT.en,...(L.ar||'').split(/\s+/),...(L.en||'').split(/\s+/)])].filter(Boolean);poolSet=new Set(dictPool);dictIdx=dictPool.map(x=>[nz(x),x]).sort((p,q)=>p[0]<q[0]?-1:p[0]>q[0]?1:0)}return dictPool}
+/* فهرس مرتّب بالبحث الثنائي: يبقى الاقتراح سريعاً حتى لو كبر القاموس كثيراً، فلا يُفحص كل شيء مع كل ضغطة */
+let dictIdx=null;
+function idxPrefix(pfx,max){
+  pool();let lo=0,hi=dictIdx.length;
+  while(lo<hi){const m=(lo+hi)>>1;if(dictIdx[m][0]<pfx)lo=m+1;else hi=m}
+  const out=[];for(let i=lo;i<dictIdx.length&&out.length<max&&dictIdx[i][0].startsWith(pfx);i++)out.push(dictIdx[i][1]);
+  return out}
+/* حروف العطف والجر والتعريف الملتصقة بالكلمة: «والذكاء»، «بالتقنية»، «للنجاح»، «وتقنية» */
+const CLITICS=['وبال','وال','بال','كال','فال','لل','ال','و','ف','ب','ل','ك'];
 /* اقتراح الإيموجي: القاموس من emoji.js (EMO_KW) — كلمة عربية أو إنجليزية => رمز أو رمزان */
 const EMO_SG=(()=>{const m=new Map();String(window.EMO_KW||'').split('\n').forEach(l=>{const k=l.indexOf('|');if(k<1)return;const e=l.slice(0,k);l.slice(k+1).split(' ').forEach(w=>{if(!w)return;w=norm(w);const a=m.get(w)||[];if(!a.includes(e))a.push(e);m.set(w,a)})});return m})();
 function emoFor(w){
@@ -653,7 +666,9 @@ const sgForce=()=>!!chipSrc||!!swHold;
 function sgEdge(){const e=suggEl;if(!e.classList.contains('sg'))return;const m=e.scrollWidth-e.clientWidth;e.classList.toggle('ov',m>2&&Math.abs(e.scrollLeft)<m-2)}
 suggEl.addEventListener('scroll',sgEdge,{passive:true});
 /* الأهم أولاً (أقصى اليمين) ثم البقية بلا عدد ثابت: كل ما يتوفر يظهر ويُمرَّر الشريط للمزيد */
-function updateSugg(){
+/* حماية: أي خطأ داخل بناء الاقتراحات لا يوقف الشريط ولا الكيبورد، ويُعاد البناء عند أول ضغطة */
+function updateSugg(){try{_updateSugg()}catch(e){try{suggEl.innerHTML='';console.error('sugg',e)}catch(_){}}}
+function _updateSugg(){
   if(chipSrc){renderChip();return}
   if(swHold){renderSwipeCands();return}
   let b0='';try{b0=before()||''}catch(e){}
@@ -670,15 +685,30 @@ function updateSugg(){
       const pw=prevWord(b.slice(0,-w.length));
       let comp=[];
       if(S.sgWords!==false){
-        const nw=norm(w),uw=new Set(S.userWords||[]),lw=w.toLowerCase();
+        const uw=new Set(S.userWords||[]);
         pool();
-        const cand=new Set([...Object.keys(freq),...uw,...dictPool]);
-        /* السياق: الكلمة التي سبقت ما تكتبه ترفع الكلمات المرتبطة بها (من كتابتك ومن القاموس) */
         const lo=pw?(learnedBi[norm(pw)]||{}):{},bg=pw?new Set([...(BIGRAM[pw.toLowerCase()]||[]),...(BIGRAM[norm(pw)]||[])]):new Set();
         /* الكلمة المتعلَّمة لا تظهر قبل أن تتكرر مرتين (حماية من أخطائك الإملائية)، وقاموسك الشخصي دائماً */
         const sc=x=>(uw.has(x)?50:0)+(freq[x]&&decor(x)?8:0)+(freq[x]||0)*3+(poolSet.has(x)?1:0)+(lo[x]||0)*4+(bg.has(x)?6:0);
-        const ok=x=>x!==w&&x!==lw&&nz(x).startsWith(nw)&&(uw.has(x)||poolSet.has(x)||(freq[x]||0)>=2||(freq[x]>0&&decor(x)));
-        comp=[...new Set([...cand].filter(ok).sort((a,c)=>sc(c)-sc(a)||a.length-c.length).slice(0,MAXSG).map(x=>kafy(matchCase(x,w))))].filter(x=>x!==w);
+        const learned=[...Object.keys(freq),...uw];
+        const gather=(rest,pre)=>{
+          const nr=norm(rest),lr=rest.toLowerCase();
+          const cand=new Set([...learned.filter(x=>nz(x).startsWith(nr)),...idxPrefix(nr,1500)]);
+          const okx=x=>x!==rest&&x!==lr&&(uw.has(x)||poolSet.has(x)||(freq[x]||0)>=2||(freq[x]>0&&decor(x)));
+          return [...cand].filter(okx).sort((a,c)=>sc(c)-sc(a)||a.length-c.length).slice(0,MAXSG).map(x=>kafy(matchCase(x,rest)));
+        };
+        comp=[...new Set(gather(w))].filter(x=>x!==w);
+        /* إن لم يكفِ ما وجدناه: نفصل حرف العطف/التعريف ونكمل الكلمة ثم نعيده («والذك» ← «والذكاء») */
+        if(comp.length<2&&!poolSet.has(w)&&!poolSet.has(w.replace(/[ڪکگ]/g,'ك'))&&/[\u0600-\u06FF]/.test(w)){
+          const wn=w.replace(/[ڪکگ]/g,'ك');let got=0;
+          for(const cp of CLITICS){
+            if(got>=2)break;
+            if(!wn.startsWith(cp))continue;
+            const rest=w.slice(cp.length);
+            if(rest.length<(cp.length>1?2:3))continue;
+            for(const x of gather(rest)){const y=w.slice(0,cp.length)+x;if(y!==w&&!comp.includes(y)){comp.push(y);if(++got>=2)break}}
+          }
+        }
       }
       const ex=findShortcut(w),lead=[];
       if(ex)lead.push({w:clip16(ex),ex,main:1,ic:'bolt'});
@@ -1497,7 +1527,7 @@ function down(e,el,sp){
   if(PREVIEW){try{parent.postMessage({harf:'pick',id:keyId(sp)},'*')}catch(_){}return}
   if(P)finish(P,true);
   el.classList.add('active');tick(sp.type==='char'||sp.type==='cat'?'char':sp.type);
-  const p=P={sp,el,id:e.pointerId,x0:e.clientX,y0:e.clientY,bx:e.clientX,moved:false,pop:null,sel:0,t:null,done:false};
+  const p=P={sp,el,id:e.pointerId,x0:e.clientX,y0:e.clientY,bx:e.clientX,moved:false,pop:null,sel:0,t:null,done:false,t0:performance.now()};
   try{el.setPointerCapture(e.pointerId)}catch(_){}
   if(sp.type==='char'&&swipeOK()&&/\p{L}/u.test(sp.raw||'')){const c=swNorm(sp.raw);p.sw={pts:[[e.clientX,e.clientY]],seq:[c],x0:e.clientX,y0:e.clientY,on:false,keys:null}}
   if(sp.type==='char'){
@@ -2203,10 +2233,10 @@ function edPanel(){
 
 /* ---------- lifecycle hooks called from Android ---------- */
 let rq=0;
-function refresh(hs){cancelAnimationFrame(rq);rq=requestAnimationFrame(()=>{if(P)return;checkSel(hs);updateSugg();if(autoCap())render()})}
+function refresh(hs){cancelAnimationFrame(rq);rq=requestAnimationFrame(()=>{if(P&&!(P.sp&&P.sp.type==='bksp')&&performance.now()-P.t0>8000)dropP();if(P)return;checkSel(hs);updateSugg();if(autoCap())render()})}
 function applyClears(){
   const a=+(S.clearLearnAt||0);
-  if(a>+store.get('harf.clL',0)){freq={};learnedBi={};store.set('harf.freq',{});store.set('harf.bi',{});store.set('harf.clL',a);dictPool=null;SWL=null}
+  if(a>+store.get('harf.clL',0)){freq={};learnedBi={};store.set('harf.freq',{});store.set('harf.bi',{});store.set('harf.clL',a);dictPool=null;dictIdx=null;SWL=null}
   const c=+(S.clearClipAt||0);
   if(c>+(CL.__clC||store.get('harf.clC',0))){
     CL['الحافظة']=[];CL.__clC=c;store.set('harf.clC',c);
@@ -2216,7 +2246,7 @@ function applyClears(){
   try{A.saveSettings(JSON.stringify({stat_words:Object.keys(freq).length,stat_clips:(CL['الحافظة']||[]).length}))}catch(e){}
 }
 function start(cfg){
-  loadPrefs();dictPool=null;swHold=null;applyClears();cfg=cfg||{};S.kind=cfg.kind||'text';S.enter=cfg.enter||'enter';S.noPers=!!cfg.noPers;
+  loadPrefs();dictPool=null;dictIdx=null;swHold=null;applyClears();cfg=cfg||{};S.kind=cfg.kind||'text';S.enter=cfg.enter||'enter';S.noPers=!!cfg.noPers;
   dropP();toolsPinned=false;tbB=false;closePopup();hidePreview();closeSettings();autoSpace=false;S.shift=0;
   if(S.kind==='number')S.mode='num';
   else if(S.kind==='phone')S.mode='phone';
