@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <script>try{var _s=JSON.parse((window.Android&&Android.loadSettings())||"{}"),_m=_s.appTheme,_n=window.Android&&Android.isNight?Android.isNight():true;document.documentElement.dataset.mode=(_m==="light"||(_m==="auto"&&!_n))?"light":"dark"}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>كيبورد تولقار — TOLQAR Keyboard</title>
+<title>كيبورد تولقار برو — TOLQAR Keyboard Pro</title>
 <style>
 @font-face{font-family:'IBM Plex Sans Arabic';font-weight:400;src:url('fonts/IBMPlexSansArabic-Regular.ttf') format('truetype');font-display:swap}
 @font-face{font-family:'IBM Plex Sans Arabic';font-weight:500;src:url('fonts/IBMPlexSansArabic-Medium.ttf') format('truetype');font-display:swap}
 @font-face{font-family:'IBM Plex Sans Arabic';font-weight:700;src:url('fonts/IBMPlexSansArabic-Bold.ttf') format('truetype');font-display:swap}
-:root{--bg:#0a0b0f;--panel:#14161b;--key:#23262d;--key2:#1c1f25;--text:#f2f3f5;--muted:#8d93a0;--line:#23262d;--accent:#ff9f0a;--accentText:#1a0f00;--danger:#ff5a4f}
+:root{--bg:#000000;--panel:#0d0d0f;--key:#1c1c1f;--key2:#141416;--text:#ffffff;--muted:#a3a3a8;--line:#222225;--accent:#f7931e;--accentText:#1a0f00;--danger:#ff5a4f}
 :root{color-scheme:dark}
-:root[data-mode="light"]{color-scheme:light;--bg:#f2f3f7;--panel:#ffffff;--key:#e3e6ed;--key2:#eceef3;--text:#14161b;--muted:#656c79;--line:#e0e3ea;--accent:#c96d00;--accentText:#ffffff;--danger:#d6291f}
+:root[data-mode="light"]{color-scheme:light;--bg:#f4f4f5;--panel:#ffffff;--key:#e4e4e7;--key2:#eeeef0;--text:#0a0a0b;--muted:#63636a;--line:#e1e1e4;--accent:#c96e00;--accentText:#ffffff;--danger:#d6291f}
 :root[data-mode="light"] .ok{color:#1a9a47}
 :root[data-mode="light"] .ch i{border-color:rgba(0,0,0,.22)}
 :root[data-mode="light"] .card{box-shadow:0 1px 2px rgba(20,22,27,.05)}
@@ -48,7 +48,9 @@ h2{font-size:13px;color:var(--muted);margin:22px 8px 8px;font-weight:500}
 .row>div:first-child{min-width:0}
 .val{color:var(--muted);font-size:13px;min-width:30px;text-align:center}
 .hero{display:flex;align-items:center;gap:14px;padding:6px 4px 18px}
-.logo{width:62px;height:62px;border-radius:18px;background:var(--accent);color:var(--accentText);display:grid;place-items:center;font-size:32px;font-weight:700;flex-shrink:0}
+.logo{width:62px;height:62px;border-radius:16px;background:#080808;border:1px solid var(--line);overflow:hidden;flex-shrink:0}.logo img{display:block;width:100%;height:100%}
+.aboutHero .lg.brand{overflow:hidden;padding:0}.aboutHero .lg.brand::after{display:none}.aboutHero .lg.brand img{display:block;width:100%;height:100%}
+.tagline{display:block;direction:ltr;margin-top:6px;font-size:11px;font-weight:500;letter-spacing:.16em;color:var(--muted)}.tagline em{font-style:normal;color:var(--accent)}
 .hero b{font-size:26px;display:block}.hero span{color:var(--muted);font-size:14px}
 .step{display:flex;align-items:center;gap:12px;padding:10px 0;font-size:15px}
 .dot{width:28px;height:28px;border-radius:50%;background:var(--key2);color:var(--muted);display:grid;place-items:center;font-size:14px;flex-shrink:0}
@@ -343,10 +345,10 @@ nav button.on{color:var(--accent);font-weight:600}
 <div id="scroll">
 
 <section class="page show" id="p-home">
-  <div class="hero"><div class="logo">T</div><div><b id="appName">كيبورد تولقار</b><span id="appSub">TOLQAR Keyboard</span></div></div>
+  <div class="hero"><div class="logo"><img alt="TOLQAR" src="data:image/png;base64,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"></div><div><b id="appName">كيبورد تولقار برو</b><span id="appSub">TOLQAR Keyboard Pro</span></div></div>
   <h2 id="stepsH">نبدأ — الخطوة ١ من ٢</h2>
   <div class="card pad">
-    <div class="step" id="s1"><div class="dot">١</div><div>تفعيل «كيبورد تولقار» في النظام</div></div>
+    <div class="step" id="s1"><div class="dot">١</div><div>تفعيل «كيبورد تولقار برو» في النظام</div></div>
     <div class="step" id="s2"><div class="dot">٢</div><div>اختيارها كلوحة المفاتيح الأساسية</div></div>
     <div class="state" id="state"></div>
     <button class="btn" id="mainBtn"></button>
@@ -385,7 +387,7 @@ nav button.on{color:var(--accent);font-weight:600}
 (()=>{
 const $=s=>document.querySelector(s);
 const SITE='https://tolqar.com',SUPPORT='support@tolqar.com';
-const SHARE_TEXT='جرّب «كيبورد تولقار»، لوحة مفاتيح عربية وإنجليزية ذكية: كتابة بالسحب، إملاء صوتي، ترجمة فورية، حافظة واختصارات، وخصوصية كاملة. '+SITE;
+const SHARE_TEXT='جرّب «كيبورد تولقار برو»، لوحة مفاتيح عربية وإنجليزية ذكية: كتابة بالسحب، إملاء صوتي، ترجمة فورية، حافظة واختصارات، وخصوصية كاملة. '+SITE;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 /* ---------- الجسر مع أندرويد  ---------- */
@@ -419,7 +421,7 @@ const THEMES=[
  {id:'ember',name:'وهج',tags:'احمر برتقالي نار',sec:'grad',kb:'linear-gradient(160deg,#1a0505,#6b1208 55%,#d4511a)',key:'rgba(255,255,255,.14)',kt:'#fff0e6',ac:'#ffb347',at:'#2a1400',star:0},
  {id:'ice',name:'جليد',tags:'ابيض ازرق فاتح',sec:'grad',kb:'linear-gradient(160deg,#e8f4ff,#bcdcf5 60%,#8fbfe8)',key:'rgba(255,255,255,.82)',kt:'#0b2540',ac:'#1b7fe0',at:'#ffffff',star:0},
  {id:'royal',name:'ذهب ملكي',tags:'اسود ذهبي فخم',sec:'grad',kb:'linear-gradient(135deg,#0a0a0a,#2a2008 50%,#6b5214)',key:'rgba(255,255,255,.14)',kt:'#fff4d6',ac:'#f5c542',at:'#1f1500',star:1},
- {id:'tolqar',name:'TOLQAR',tags:'برتقالي اسود داكن',sec:'calm',kb:'#101216',key:'#23262d',kt:'#f2f3f5',ac:'#ff9f0a',at:'#1a0f00',star:0},
+ {id:'tolqar',name:'TOLQAR',tags:'برتقالي اسود تولقار الشركة',sec:'calm',kb:'#000000',key:'#1c1c1f',kt:'#ffffff',ac:'#f7931e',at:'#1a0f00',star:0},
  {id:'dark',name:'داكن',tags:'اخضر رمادي',sec:'calm',kb:'#1b2028',key:'#2d343e',kt:'#eef1f5',ac:'#2fbf8f',at:'#03130d',star:0},
  {id:'graphite',name:'رمادي',tags:'فحمي اسود',sec:'calm',kb:'#1e1f22',key:'#34363b',kt:'#f0f1f3',ac:'#c4c9d4',at:'#111214',star:0},
  {id:'midnight',name:'منتصف الليل',tags:'ازرق كحلي',sec:'calm',kb:'#090b1a',key:'#181c3c',kt:'#e8ebff',ac:'#6b7bff',at:'#060a2a',star:0},
@@ -578,7 +580,7 @@ const isLightNow=()=>appMode()==='light'||(appMode()==='auto'&&!SYS_NIGHT);
 function applyTheme(){
   const L=isLightNow(),r=document.documentElement;
   r.dataset.theme='tolqar';r.dataset.mode=L?'light':'dark';
-  try{A.setBars(L?'#f2f3f7':'#0a0b0f',L)}catch(e){}
+  try{A.setBars(L?'#f4f4f5':'#000000',L)}catch(e){}
   if(typeof renderAppear==='function')renderAppear();
 }
 try{if(typeof A.isNight!=='function'&&window.matchMedia)matchMedia('(prefers-color-scheme: dark)').addEventListener('change',e=>{SYS_NIGHT=e.matches;if(appMode()==='auto')applyTheme()})}catch(e){}
@@ -607,9 +609,9 @@ function refresh(){
   $('#s1 .dot').innerHTML=d1?II('check'):'١';$('#s2 .dot').innerHTML=d2?II('check'):'٢';
   $('#stepsH').textContent=d2?'كل شيء جاهز':'نبدأ — الخطوة '+(d1?'٢':'١')+' من ٢';
   const b=$('#mainBtn'),s=$('#state');b.classList.remove('off');
-  if(st.selected){s.textContent='كيبورد تولقار هي لوحة المفاتيح الحالية، وجاهزة في كل التطبيقات.';b.textContent='تبديل لوحة المفاتيح';b.classList.add('off');b.dataset.a='pick'}
-  else if(st.enabled){s.textContent='تم التفعيل. الآن اختر «كيبورد تولقار» من القائمة.';b.textContent='اختر كيبورد تولقار كلوحة أساسية';b.dataset.a='pick'}
-  else{s.textContent='اللوحة غير مفعّلة بعد. فعّل «كيبورد تولقار» من إعدادات النظام ثم ارجع هنا.';b.textContent='فعّل لوحة كيبورد تولقار';b.dataset.a='enable'}
+  if(st.selected){s.textContent='كيبورد تولقار برو هي لوحة المفاتيح الحالية، وجاهزة في كل التطبيقات.';b.textContent='تبديل لوحة المفاتيح';b.classList.add('off');b.dataset.a='pick'}
+  else if(st.enabled){s.textContent='تم التفعيل. الآن اختر «كيبورد تولقار برو» من القائمة.';b.textContent='اختر كيبورد تولقار برو كلوحة أساسية';b.dataset.a='pick'}
+  else{s.textContent='اللوحة غير مفعّلة بعد. فعّل «كيبورد تولقار برو» من إعدادات النظام ثم ارجع هنا.';b.textContent='فعّل لوحة كيبورد تولقار برو';b.dataset.a='enable'}
   if(subOpen&&PAGES[subOpen].live)PAGES[subOpen].live();
   trPermUI();
 }
@@ -710,9 +712,9 @@ document.querySelectorAll('#thTabs button').forEach(b=>b.onclick=()=>{thTab=b.da
 
 /* اسم التطبيق يتكيف مع لغة الجهاز */
 (function(){const EN=!/^ar/i.test(navigator.language||'ar');
-  $('#appName').textContent=EN?'TOLQAR Keyboard':'كيبورد تولقار';
-  $('#appSub').textContent=EN?'كيبورد تولقار':'TOLQAR Keyboard';
-  document.title=EN?'TOLQAR Keyboard':'كيبورد تولقار';})();
+  $('#appName').textContent=EN?'TOLQAR Keyboard Pro':'كيبورد تولقار برو';
+  $('#appSub').textContent=EN?'كيبورد تولقار برو':'TOLQAR Keyboard Pro';
+  document.title=EN?'TOLQAR Keyboard Pro':'كيبورد تولقار برو';})();
 
 /* ---------- المميزات ---------- */
 function ovOK(){try{return A.overlayGranted?!!A.overlayGranted():true}catch(e){return true}}
@@ -756,7 +758,7 @@ function renderCustom(){
    <h2>اللغات والكتابة</h2>
    <div class="card flat"><button class="li" id="ltHero">${ICO('type')}<span class="t"><b>اللغات والكتابة</b><small>الأرقام، تكبير الحرف، وشريط الأدوات</small></span><svg class="ch" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button><button class="li" id="trHero">${ICO('tr')}<span class="t"><b>انسخ وترجم</b><small>ترجمة فورية لأي نص تنسخه</small></span><span class="stbadge ${(D.trFloat||D.trChip)?'':'off'}">${(D.trFloat||D.trChip)?'مفعّل':'متوقف'}</span><svg class="ch" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button><button class="li" id="phHero">${ICO('chat')}<span class="t"><b>العبارات السريعة</b><small>أذكار، تحيات، أعمال… أضف وعدّل ورتّب</small></span><span class="stbadge">${phCount()} عبارة</span><svg class="ch" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button></div>
    <h2>الصوت والاهتزاز</h2>
-   <div class="card flat"><button class="li" id="soundHero">${ICO('sound')}<span class="t"><b>صوت كيبورد تولقار</b><small>أنماط صوتية لكل مفتاح واهتزاز ذكي</small></span><span class="stbadge ${D.sound||D.vibrate?'':'off'}">${D.sound||D.vibrate?'مفعّل':'متوقف'}</span><svg class="ch" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button></div>`;
+   <div class="card flat"><button class="li" id="soundHero">${ICO('sound')}<span class="t"><b>صوت كيبورد تولقار برو</b><small>أنماط صوتية لكل مفتاح واهتزاز ذكي</small></span><span class="stbadge ${D.sound||D.vibrate?'':'off'}">${D.sound||D.vibrate?'مفعّل':'متوقف'}</span><svg class="ch" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button></div>`;
   const B=$('#customBody');bindGeneric(B);
   $('#trHero').onclick=()=>openPage('copytr');
   $('#soundHero')?.addEventListener('click',()=>openPage('soundpro'));
@@ -778,9 +780,9 @@ const NEWS=[
 const newsHtml=n=>`<div class="card"><div class="tl" style="padding:10px 18px 2px">${NEWS.slice(0,n||NEWS.length).map(([t,d])=>`<div class="it"><b>${esc(t)}</b><small>${esc(d)}</small></div>`).join('')}</div></div>`;
 const MORE=[
  ['التطبيق',[['whatsnew','bolt','ما الجديد','أهم الإضافات في آخر تحديث','جديد تحديث إصدار تغييرات اضافات']]],
- ['الكتابة',[['soundpro','sound','صوت كيبورد تولقار','أنماط صوتية لكل مفتاح، واهتزاز ذكي مستقل','صوت نقر لوحة مفاتيح نغمة صوت الحروف المسافة حذف انتر اهتزاز لمس شدة haptic'] ,['phrases','chat','العبارات السريعة','تصنيفات، إضافة، تعديل وترتيب','عبارات سريعة أذكار تحيات ردود قوالب رسائل'],['typing','type','الكتابة والاقتراحات','التنبؤ، التصحيح، قاموسي','اقتراحات تنبؤ تصحيح قاموس كلمات رموز تعبيرية'],['swipe','swipe','الكتابة بالسحب','السحب، الحساسية، الأثر','سحب تمرير gesture حساسية'],['voice','mic','الإدخال الصوتي','الميكروفون ولغة الصوت','صوت إملاء ميكروفون'],['shortcuts','bolt','الاختصارات','اختصارات وعبارات متكررة','اختصار عبارات نص لصق']]],
+ ['الكتابة',[['soundpro','sound','صوت كيبورد تولقار برو','أنماط صوتية لكل مفتاح، واهتزاز ذكي مستقل','صوت نقر لوحة مفاتيح نغمة صوت الحروف المسافة حذف انتر اهتزاز لمس شدة haptic'] ,['phrases','chat','العبارات السريعة','تصنيفات، إضافة، تعديل وترتيب','عبارات سريعة أذكار تحيات ردود قوالب رسائل'],['typing','type','الكتابة والاقتراحات','التنبؤ، التصحيح، قاموسي','اقتراحات تنبؤ تصحيح قاموس كلمات رموز تعبيرية'],['swipe','swipe','الكتابة بالسحب','السحب، الحساسية، الأثر','سحب تمرير gesture حساسية'],['voice','mic','الإدخال الصوتي','الميكروفون ولغة الصوت','صوت إملاء ميكروفون'],['shortcuts','bolt','الاختصارات','اختصارات وعبارات متكررة','اختصار عبارات نص لصق']]],
  ['البيانات والخصوصية',[['privacy','shield','الخصوصية والأمان','التعلّم، وضع الخصوصية، مسح البيانات','خصوصية أمان حماية'],['backup','cloud','النسخ الاحتياطي','تصدير واستيراد محلي','نسخ احتياطي استيراد تصدير'],['lang','globe','لغة التطبيق','العربية، والإنجليزية قريباً','لغة']]],
- ['الدعم',[['help','help','المساعدة والدعم','الأسئلة الشائعة وحل المشكلات','مساعدة دعم مشكلة فحص'],['share','share','شارك التطبيق','أرسل كيبورد تولقار لأصدقائك','مشاركة رابط'],['about','user','حول التطبيق','الإصدار، التواصل، التراخيص','حول تطبيق مطور إصدار تراخيص']]]
+ ['الدعم',[['help','help','المساعدة والدعم','الأسئلة الشائعة وحل المشكلات','مساعدة دعم مشكلة فحص'],['share','share','شارك التطبيق','أرسل كيبورد تولقار برو لأصدقائك','مشاركة رابط'],['about','user','حول التطبيق','الإصدار، التواصل، التراخيص','حول تطبيق مطور إصدار تراخيص']]]
 ];
 function renderMore(f){
   f=(f||'').trim().toLowerCase();let out='';
@@ -820,7 +822,7 @@ function diag(){
   let v=false;try{v=!!A.voiceAvailable()}catch(e){}
   return {st:st,d:d,v:v};
 }
-function diagText(){const x=diag();return `كيبورد تولقار ${st.version||''}\nأندرويد ${x.d.android||'?'} (SDK ${x.d.sdk||'?'}) — ${x.d.brand||''} ${x.d.model||''}\nمفعّل: ${st.enabled?'نعم':'لا'} | أساسي: ${st.selected?'نعم':'لا'} | التعرف على الصوت: ${x.v?'متوفر':'غير متوفر'}`}
+function diagText(){const x=diag();return `كيبورد تولقار برو ${st.version||''}\nأندرويد ${x.d.android||'?'} (SDK ${x.d.sdk||'?'}) — ${x.d.brand||''} ${x.d.model||''}\nمفعّل: ${st.enabled?'نعم':'لا'} | أساسي: ${st.selected?'نعم':'لا'} | التعرف على الصوت: ${x.v?'متوفر':'غير متوفر'}`}
 
 const TBS={hide:"إغلاق",selectall:"تحديد",copy:"نسخ",cut:"قص",paste:"لصق",delword:"حذف كلمة",theme:"المظهر",settings:"إعدادات",clip:"حافظة",emoji:"رموز",phrases:"عبارات",harakat:"تشكيل",translate:"ترجمة",langAr:"عربي",langEn:"English",calc:"حاسبة",pad:"مؤشر"};
 const TBX={harakat:"عَ",langAr:"ع"};
@@ -914,7 +916,7 @@ tbar:{title:'ترتيب الأشرطة',render:()=>`
  <div class="card pad" id="tbeNote" hidden style="margin-top:12px;border-color:var(--accent)"><div style="color:var(--muted);font-size:13px;line-height:1.8">لا يوجد زر لغة في الشريطين، لذلك سيظهر مفتاح 🌐 تلقائياً في الصف السفلي لتبديل اللغة.</div></div>
  <button class="btn ghost" id="tbeReset" style="margin:16px 0 8px;width:100%">إرجاع الترتيب الأساسي</button>`,bind:B=>tbeBind(B)},
 
-soundpro:{title:'صوت كيبورد تولقار',render:()=>{
+soundpro:{title:'صوت كيبورد تولقار برو',render:()=>{
  const SN=[['classic','كلاسيك'],['soft','ناعم'],['click','نقرة'],['mech','ميكانيكي'],['thock','ثوك'],['laptop','لابتوب'],['glass','زجاج'],['pluck','وتر'],['bubble','فقاعة']];
  const KEYS=[['Letters','الحروف والأرقام'],['Space','المسافة'],['Delete','الحذف'],['Enter','Enter'],['Toolbar','شريط الأدوات']];
  const tbtn='border:1px solid var(--line);background:var(--key2);color:var(--accent);border-radius:10px;padding:8px 11px;font:inherit';
@@ -1157,7 +1159,7 @@ copytr:{title:'انسخ وترجم',render:()=>`
  <div class="note">تقدر أيضاً تسحب الزر الحقيقي فوق أي تطبيق، ويحفظ مكانه الجديد تلقائياً.</div>
  <h2>جرّبه الآن</h2>
  <div class="card pad"><div class="sample" id="trSample">Hello! Can you give me a warranty on this phone?</div><button class="btn" id="trCopy">${I('copy')}انسخ هذا النص للتجربة</button></div>
- ${info('بعد النسخ يظهر الزر فوق التطبيق. إن لم يظهر فتأكد من تفعيل الزر العائم ومنح إذن «الظهور فوق التطبيقات»، ومن أن كيبورد تولقار هو لوحة المفاتيح الحالية.','info')}`,
+ ${info('بعد النسخ يظهر الزر فوق التطبيق. إن لم يظهر فتأكد من تفعيل الزر العائم ومنح إذن «الظهور فوق التطبيقات»، ومن أن كيبورد تولقار برو هو لوحة المفاتيح الحالية.','info')}`,
  bind:B=>{
   const tf=B.querySelector('input[data-k="trFloat"]');
   if(tf)tf.onchange=()=>{set('trFloat',tf.checked);if(tf.checked&&!ovOK()){try{A.openOverlaySettings()}catch(e){}toast('فعّل «السماح بالظهور فوق التطبيقات» لتولقار ثم ارجع')}trPermUI()};
@@ -1241,7 +1243,7 @@ voice:{title:'الإدخال الصوتي',live:()=>{const e=$('#vStat');if(e)vF
  ${select('voiceLang','لغة الإملاء',VLANGS)}
  ${toggle('voiceSpace','مسافة بعد الإملاء','تُضاف مسافة بعد النص المُملى')}</div>
  ${tryBox()}
- ${info('اضغط '+II('mic')+' وتكلّم، وسيُدرج النص في الحقل. يعالج صوتَك خدمةُ التعرف على الكلام في نظامك (غالباً Google) وقد تتطلب إنترنت، ولا يمر عبر خوادم كيبورد تولقار. غير متاح في حقول كلمات المرور.','mic')}`,
+ ${info('اضغط '+II('mic')+' وتكلّم، وسيُدرج النص في الحقل. يعالج صوتَك خدمةُ التعرف على الكلام في نظامك (غالباً Google) وقد تتطلب إنترنت، ولا يمر عبر خوادم كيبورد تولقار برو. غير متاح في حقول كلمات المرور.','mic')}`,
  bind:()=>vFill()},
 
 shortcuts:{title:'الاختصارات',render:()=>`
@@ -1284,7 +1286,7 @@ shortcuts:{title:'الاختصارات',render:()=>`
  }},
 
 privacy:{title:'الخصوصية والأمان',live:()=>{},render:()=>`
- ${info('كيبورد تولقار لا يرسل ولا يسجّل ما تكتبه. الاقتراحات والتعلّم وسجل الحافظة تبقى على جهازك. الميزتان اللتان تعتمدان على خدمة خارجية: الترجمة (عند طلبك فقط) والإملاء الصوتي (تعالجه خدمة الكلام في نظامك).','shield')}
+ ${info('كيبورد تولقار برو لا يرسل ولا يسجّل ما تكتبه. الاقتراحات والتعلّم وسجل الحافظة تبقى على جهازك. الميزتان اللتان تعتمدان على خدمة خارجية: الترجمة (عند طلبك فقط) والإملاء الصوتي (تعالجه خدمة الكلام في نظامك).','shield')}
  <h2>الخيارات</h2><div class="card">
  ${toggle('learn','تعلّم الكلمات','يحفظ الكلمات المتكررة على جهازك لتحسين الاقتراحات')}
  ${toggle('incognito','وضع الخصوصية','يوقف الاقتراحات والتعلّم وسجل الحافظة وزر الترجمة التلقائي في كل مكان')}</div>
@@ -1305,9 +1307,9 @@ privacy:{title:'الخصوصية والأمان',live:()=>{},render:()=>`
  </div>
  <h2>سياسة الخصوصية</h2>
  <div class="card">
-  <div class="acc"><button>ما الذي نجمعه؟${I('chev')}</button><div class="ab"><p>لا شيء. لا حسابات ولا تحليلات ولا إعلانات ولا تتبّع، ولا يرسل كيبورد تولقار نصوصك إلى خوادمنا.</p></div></div>
+  <div class="acc"><button>ما الذي نجمعه؟${I('chev')}</button><div class="ab"><p>لا شيء. لا حسابات ولا تحليلات ولا إعلانات ولا تتبّع، ولا يرسل كيبورد تولقار برو نصوصك إلى خوادمنا.</p></div></div>
   <div class="acc"><button>ما الذي يُخزَّن على جهازك؟${I('chev')}</button><div class="ab"><p>إعداداتك، اختصاراتك، قاموسك الشخصي، عباراتك، الكلمات المتعلَّمة، وسجل الحافظة المؤقت. كلها محلية، وتستطيع مسحها من هذه الصفحة أو بحذف التطبيق.</p></div></div>
-  <div class="acc"><button>الخدمات الخارجية${I('chev')}</button><div class="ab"><p><b>الترجمة:</b> عند ضغطك «ترجمه» يُرسَل النص الذي تترجمه فقط إلى خدمة ترجمة عبر الإنترنت (واجهة Google Translate العامة، وMyMemory كبديل)، وتسري عليها سياسة خصوصية مزوّدها.</p><p><b>الإملاء الصوتي:</b> تعالجه خدمة التعرف على الكلام في نظامك، وليس كيبورد تولقار.</p></div></div>
+  <div class="acc"><button>الخدمات الخارجية${I('chev')}</button><div class="ab"><p><b>الترجمة:</b> عند ضغطك «ترجمه» يُرسَل النص الذي تترجمه فقط إلى خدمة ترجمة عبر الإنترنت (واجهة Google Translate العامة، وMyMemory كبديل)، وتسري عليها سياسة خصوصية مزوّدها.</p><p><b>الإملاء الصوتي:</b> تعالجه خدمة التعرف على الكلام في نظامك، وليس كيبورد تولقار برو.</p></div></div>
   <div class="acc"><button>الأذونات${I('chev')}</button><div class="ab"><p>الإنترنت (للترجمة فقط) والاهتزاز (لاستجابة المفاتيح). ويمكنك اختيارياً منح إذن «الظهور فوق التطبيقات» لزر الترجمة العائم فقط. لا يطلب التطبيق إذن الميكروفون ولا الموقع ولا جهات الاتصال.</p></div></div>
  </div>`,
  bind:B=>{
@@ -1355,14 +1357,14 @@ help:{title:'المساعدة والدعم',render:()=>`
  <div class="card pad"><div class="diag" id="dg"></div><div style="display:flex;gap:8px;margin-top:8px"><button class="btn" id="dgRun">تشغيل الفحص</button><button class="btn ghost" id="dgCp" style="width:44%">${I('copy')}نسخ</button></div></div>
  <h2>حل المشكلات</h2>
  <div class="card">
-  <div class="acc"><button>الإعدادات لا تُطبَّق${I('chev')}</button><div class="ab"><p>تُحمَّل الإعدادات كلما فتحت الكيبورد. أغلقه وافتحه من جديد، وتأكد أن «كيبورد تولقار» هي اللوحة المختارة من الصفحة الرئيسية.</p></div></div>
+  <div class="acc"><button>الإعدادات لا تُطبَّق${I('chev')}</button><div class="ab"><p>تُحمَّل الإعدادات كلما فتحت الكيبورد. أغلقه وافتحه من جديد، وتأكد أن «كيبورد تولقار برو» هي اللوحة المختارة من الصفحة الرئيسية.</p></div></div>
   <div class="acc"><button>الكتابة الصوتية لا تعمل${I('chev')}</button><div class="ab"><p>تحتاج خدمة التعرف على الكلام في جهازك (Google). اضغط «تشغيل الفحص» أعلاه للتأكد من توفرها، وتحقق من الإنترنت ولغة الإملاء. لا تعمل في حقول كلمات المرور.</p></div></div>
   <div class="acc"><button>الترجمة لا تعمل${I('chev')}</button><div class="ab"><p>تحتاج إنترنت. انسخ النص أو حدّده ثم اضغط «ترجمه». لا تعمل في حقول كلمات المرور.</p></div></div>
-  <div class="acc"><button>الزر العائم «ترجمه» لا يظهر فوق التطبيقات${I('chev')}</button><div class="ab"><p>فعّل «انسخ للترجمة (زر عائم)» من «المميزات ${II('arrL')} الترجمة»، وامنح تولقار إذن «الظهور فوق التطبيقات» من إعدادات النظام، وتأكد أن «كيبورد تولقار» هي لوحة المفاتيح المختارة. لا يظهر مع النصوص الحساسة ولا في وضع الخصوصية.</p></div></div>
+  <div class="acc"><button>الزر العائم «ترجمه» لا يظهر فوق التطبيقات${I('chev')}</button><div class="ab"><p>فعّل «انسخ للترجمة (زر عائم)» من «المميزات ${II('arrL')} الترجمة»، وامنح تولقار إذن «الظهور فوق التطبيقات» من إعدادات النظام، وتأكد أن «كيبورد تولقار برو» هي لوحة المفاتيح المختارة. لا يظهر مع النصوص الحساسة ولا في وضع الخصوصية.</p></div></div>
   <div class="acc"><button>لا يظهر زر «ترجمه» عند النسخ${I('chev')}</button><div class="ab"><p>تأكد أنه مفعّل من «المميزات ${II('arrL')} الترجمة». لا يظهر مع النصوص المعلَّمة حساسة، ولا في وضع الخصوصية أو حقول كلمات المرور.</p></div></div>
   <div class="acc"><button>لا تظهر اقتراحات${I('chev')}</button><div class="ab"><p>الاقتراحات معطّلة في حقول كلمات المرور ووضع الخصوصية. تأكد أن «اقتراحات الكلمات» مفعّلة من «الكتابة والاقتراحات».</p></div></div>
   <div class="acc"><button>الكتابة بالسحب لا تتعرف على الكلمة${I('chev')}</button><div class="ab"><p>أضف الكلمة إلى «قاموسي الشخصي» ثم اسحب مجدداً مروراً بحروفها. تعمل على الحروف العادية فقط وفي حقول النص العادية.</p></div></div>
-  <div class="acc"><button>الكيبورد لا يظهر${I('chev')}</button><div class="ab"><p>من الصفحة الرئيسية فعّل «كيبورد تولقار» في إعدادات النظام، ثم اختَرها كلوحة أساسية.</p></div></div>
+  <div class="acc"><button>الكيبورد لا يظهر${I('chev')}</button><div class="ab"><p>من الصفحة الرئيسية فعّل «كيبورد تولقار برو» في إعدادات النظام، ثم اختَرها كلوحة أساسية.</p></div></div>
  </div>
  <h2>تواصل معنا</h2>
  <div class="card flat">
@@ -1375,18 +1377,18 @@ help:{title:'المساعدة والدعم',render:()=>`
    $('#dg').innerHTML=r('الكيبورد مفعّل',st.enabled,st.enabled?'نعم '+II('check'):'لا '+II('x'))+r('الكيبورد الأساسي',st.selected,st.selected?'نعم '+II('check'):'لا '+II('x'))+r('التعرف على الصوت',x.v,x.v?'متوفر '+II('check'):'غير متوفر '+II('x'))+`<div class="row"><span>الجهاز</span><span class="val" style="direction:ltr">Android ${esc(x.d.android||'?')} · ${esc((x.d.brand||'')+' '+(x.d.model||''))}</span></div>`;};
   run();$('#dgRun').onclick=()=>{run();toast('تم الفحص')};
   $('#dgCp').onclick=()=>{A.copy(diagText());toast('تم نسخ التقرير')};
-  $('#hBug').onclick=()=>A.mail(SUPPORT,'بلاغ مشكلة — كيبورد تولقار',`وصف المشكلة:\n\n\n—— معلومات تقنية ——\n${diagText()}`);
-  $('#hMail').onclick=()=>A.mail(SUPPORT,'استفسار — كيبورد تولقار','');
+  $('#hBug').onclick=()=>A.mail(SUPPORT,'بلاغ مشكلة — كيبورد تولقار برو',`وصف المشكلة:\n\n\n—— معلومات تقنية ——\n${diagText()}`);
+  $('#hMail').onclick=()=>A.mail(SUPPORT,'استفسار — كيبورد تولقار برو','');
  }},
 
 share:{title:'شارك التطبيق',render:()=>`
- <div class="aboutHero"><div class="lg">${I('share').replace('<svg','<svg style="width:46px;height:46px;stroke:var(--accent);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round"')}</div><b>شارك كيبورد تولقار</b><span>ساعد أصدقاءك على كتابة أذكى وأسرع</span></div>
+ <div class="aboutHero"><div class="lg">${I('share').replace('<svg','<svg style="width:46px;height:46px;stroke:var(--accent);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round"')}</div><b>شارك كيبورد تولقار برو</b><span>ساعد أصدقاءك على كتابة أذكى وأسرع</span></div>
  <div class="card pad"><div class="note" style="padding:0;color:var(--text)" id="shTxt"></div></div>
  <div style="display:flex;flex-direction:column;gap:10px"><button class="btn" id="shGo">${I('share')}مشاركة</button><button class="btn ghost" id="shCp">${I('copy')}نسخ الرابط</button></div>`,
  bind:()=>{$('#shTxt').textContent=SHARE_TEXT;$('#shGo').onclick=()=>A.share(SHARE_TEXT);$('#shCp').onclick=()=>{A.copy(SITE);toast('تم نسخ الرابط')}}},
 
 about:{title:'حول التطبيق',render:()=>`
- <div class="aboutHero"><div class="lg" id="abLogo">T</div><b>كيبورد تولقار</b>
+ <div class="aboutHero"><div class="lg brand" id="abLogo"><img alt="TOLQAR" src="data:image/png;base64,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"></div><b>كيبورد تولقار برو</b><span class="tagline">BUILDING THE FUTURE, <em>DIGITALLY.</em></span>
   <div class="stats"><i>الإصدار <b>${esc(st.version||'—')}</b></i><i><b>بلا إعلانات</b></i><i>Android <b>7+</b></i></div></div>
  <h2>التطبيق</h2>
  <div class="card"><div class="kv" id="abVer"><span>الإصدار</span><span>${esc(st.version||'—')}</span></div>
@@ -1406,7 +1408,7 @@ about:{title:'حول التطبيق',render:()=>`
  </div>`,
  bind:B=>{
   B.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>A.openUrl(b.dataset.u));
-  $('#abMail').onclick=()=>A.mail(SUPPORT,'تواصل — كيبورد تولقار','');
+  $('#abMail').onclick=()=>A.mail(SUPPORT,'تواصل — كيبورد تولقار برو','');
   $('#abPriv').onclick=()=>openPage('privacy');
  }}
 };
@@ -1422,7 +1424,7 @@ function imported(text){
   if(subOpen!=='backup')return;
   const box=$('#bkPrev');if(!box)return;
   let obj=null;try{obj=JSON.parse(text)}catch(e){}
-  if(!obj||(obj.app!=='tolqar-keyboard'&&obj.app!=='hayaf-pro')||!obj.data){box.innerHTML='';toast('ملف غير صالح: ليس نسخة من كيبورد تولقار');return}
+  if(!obj||(obj.app!=='tolqar-keyboard'&&obj.app!=='hayaf-pro')||!obj.data){box.innerHTML='';toast('ملف غير صالح: ليس نسخة من كيبورد تولقار برو');return}
   const d=sanitize(obj.data),n=Object.keys(d).length;
   if(!n){box.innerHTML='';toast('الملف لا يحتوي إعدادات صالحة');return}
   pendingImport=d;
@@ -1437,7 +1439,7 @@ function imported(text){
 /* صفحة: ثيم جديد بألوانك */
 /* ---------- محرّر الثيم ---------- */
 const CH=[['kb','الخلفية'],['key','الأزرار'],['key2','أزرار خاصة'],['kt','لون الحروف'],['ac','زر الإدخال'],['act','عند الضغط'],['pb','فقاعة الحرف'],['pt','نص الفقاعة']];
-const PAL=['#000000','#1e1f22','#3a3d44','#8d93a0','#d3d7dd','#ffffff','#ff4d5e','#ff7a2f','#ff9f0a','#f5c542','#25d366','#2fbf8f','#3aa0ff','#6b7bff','#a66bff','#ff6bb5'];
+const PAL=['#000000','#1e1f22','#3a3d44','#8d93a0','#d3d7dd','#ffffff','#ff4d5e','#ff7a2f','#f7931e','#f5c542','#25d366','#2fbf8f','#3aa0ff','#6b7bff','#a66bff','#ff6bb5'];
 let ct,pk='kb',hsv=[0,0,0];
 function freshCt(){const b=THEMES.find(t=>t.id==='tolqar');return{id:null,name:'',kb:b.kb,key:b.key,key2:autoKey2(b.kb),kt:b.kt,ac:b.ac,rd:8,gr:0,bgr:0,sh:1,br:0,kwid:{},rh:[100,100,100,100,100],lay:null,vr:{},lo:1,ft:'kb',bi:'',bd:30,bb:0,ko:100,gl:0,ksp:{},gx:5,gy:9,bz:100,bx:0,by:0,dual:0,nt:null,man:{},ntm:{}}}
 function fromTheme(t){

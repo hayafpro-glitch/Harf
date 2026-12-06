@@ -1,4 +1,6 @@
-# كيبورد تولقار — TOLQAR Keyboard
+# كيبورد تولقار برو — TOLQAR Keyboard Pro
+
+> Building the future, digitally. — من تولقار (tolqar.com)
 
 لوحة مفاتيح أندرويد عربية/إنجليزية سريعة تحترم الخصوصية: بلا حسابات ولا إعلانات ولا تتبّع.
 
