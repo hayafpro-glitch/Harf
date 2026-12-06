@@ -180,6 +180,7 @@ class HarfIME : InputMethodService() {
         hasComposing = false
         if (pageReady) js("harf.start(${editorJson()})")
         main.postDelayed({ flushVoice() }, 300)
+        try { AutoBackup.maybe(this) } catch (_: Exception) { }
     }
 
     override fun onFinishInputView(finishingInput: Boolean) {

@@ -59,6 +59,12 @@ body:not(.dev){background:var(--kbBg,var(--kb))}
 :root[data-theme="aurora"]{--bg:#070b1a;--panel:#0d1330;--kb:#0b1d3a;--key:rgba(255,255,255,.13);--key2:rgba(255,255,255,.07);--keyActive:rgba(255,255,255,.28);--keyText:#f2f6ff;--text:#eef3ff;--muted:#9fb0d6;--line:rgba(255,255,255,.14);--accent:#4de1c1;--accentText:#02201a}
 :root[data-theme="aurora"] .kbd{background:linear-gradient(125deg,#0b1d3a,#2a0f4d,#07403a,#0b1d3a);background-size:320% 320%;animation:aur 16s ease infinite}
 @keyframes aur{0%{background-position:0 50%}50%{background-position:100% 50%}100%{background-position:0 50%}}
+/* تولقار زجاجي: زجاج أسود شفاف مع حواف مضيئة ولمسات برتقالية وفضية */
+:root[data-theme="tqglass"]{--bg:#070708;--panel:#0b0b0e;--kb:#08080a;--key:rgba(255,255,255,.09);--key2:rgba(255,255,255,.05);--keyActive:rgba(247,147,30,.4);--keyText:#f6f6f8;--text:#f6f6f8;--muted:#9a9aa3;--line:rgba(255,255,255,.1);--accent:#f7931e;--accentText:#1a0f00;--kr:10px;--popBg:#1a1a1f;--popText:#f6f6f8;--shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -1px 0 rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.06),0 2px 3px rgba(0,0,0,.45)}
+:root[data-theme="tqglass"] .kbd{background:radial-gradient(90% 70% at 94% 114%,rgba(247,147,30,.26),transparent 60%),radial-gradient(80% 60% at 4% -10%,rgba(196,201,212,.14),transparent 62%),linear-gradient(180deg,#0e0e12 0%,#050506 100%)}
+:root[data-theme="tqglass"] .key.accent{background:linear-gradient(180deg,#ffb23a 0%,#f7700a 100%);color:#1a0f00;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(120,50,0,.5),0 0 16px rgba(247,147,30,.3)}
+:root[data-theme="tqglass"] .key.space{box-shadow:var(--shadow),inset 0 -2px 0 rgba(247,147,30,.75)}
+:root[data-theme="tqglass"] .key.on,:root[data-theme="tqglass"] .key.lock{background:linear-gradient(180deg,#ffb23a 0%,#f7700a 100%);color:#1a0f00}
 :root[data-theme="neon"]{--bg:#07070d;--panel:#0e0e18;--kb:#0a0a12;--key:#15151f;--key2:#101018;--keyActive:#2a2a40;--keyText:#f4f4ff;--text:#f0f0ff;--muted:#9a9ac0;--line:#26263a;--accent:#ff3df0;--accentText:#16001a}
 :root[data-theme="neon"] .key{box-shadow:0 0 0 1px rgba(255,61,240,.35),0 0 10px rgba(255,61,240,.18)}
 :root[data-theme="neon"] .key.accent{animation:pls 2.4s ease-in-out infinite}
@@ -541,10 +547,15 @@ const S={lang:'ar',mode:'letters',shift:0,digits:'western',sound:true,soundStyle
 const store={get:(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set:(k,v)=>{if(PREVIEW)return;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const SOUND_STYLES=['classic','soft','click','mech','thock','laptop','glass','pluck','bubble'];
 function fixSound(o){['soundStyle','soundStyleLetters','soundStyleSpace','soundStyleDelete','soundStyleEnter','soundStyleToolbar'].forEach(k=>{const v=o[k];if(v===undefined)return;o[k]=v==='iphone'?'soft':(SOUND_STYLES.includes(v)||(k!=='soundStyle'&&v==='inherit'))?v:(k==='soundStyle'?'classic':'inherit')});return o}
-function loadPrefs(){try{Object.assign(S,JSON.parse(A.loadSettings()||'{}'))}catch(e){}fixSound(S)}
+function loadPrefs(){try{Object.assign(S,JSON.parse(A.loadSettings()||'{}'))}catch(e){}fixSound(S);try{snap()}catch(e){}}
 loadPrefs();
 S.mode='letters';S.shift=0;
-function save(){const o={};['lang','digits','sound','soundStyle','soundStyleLetters','soundStyleSpace','soundStyleDelete','soundStyleEnter','soundStyleToolbar','soundVolume','soundLetters','soundSpace','soundDelete','soundEnter','soundToolbar','vibrate','vibrateAdaptive','vibrateGestures','vibrateLetters','vibrateSpace','vibrateDelete','vibrateEnter','vibrateToolbar','vibrateStyle','vibrateIntensity','vibrateCustomMs','preview','theme','kh','dblSpace','numRow','kw','fs','al','tbMode','fx','anim','trChip','arabizi','trTo','phrases'].forEach(k=>o[k]=S[k]);try{A.saveSettings(JSON.stringify(o))}catch(e){}}
+const SAVE_KEYS=['lang','digits','sound','soundStyle','soundStyleLetters','soundStyleSpace','soundStyleDelete','soundStyleEnter','soundStyleToolbar','soundVolume','soundLetters','soundSpace','soundDelete','soundEnter','soundToolbar','vibrate','vibrateAdaptive','vibrateGestures','vibrateLetters','vibrateSpace','vibrateDelete','vibrateEnter','vibrateToolbar','vibrateStyle','vibrateIntensity','vibrateCustomMs','preview','theme','kh','dblSpace','numRow','kw','fs','al','tbMode','fx','anim','trChip','arabizi','trTo','phrases'];
+let SNAP={};
+function snap(){SNAP={};SAVE_KEYS.forEach(k=>{SNAP[k]=JSON.stringify(S[k])})}
+/* يحفظ فقط ما تغيّر هنا، فلا تُكتب قيم قديمة فوق تغييرات أجراها التطبيق */
+function save(){const o={};SAVE_KEYS.forEach(k=>{const v=JSON.stringify(S[k]);if(v!==SNAP[k]){o[k]=S[k];SNAP[k]=v}});if(Object.keys(o).length){try{A.saveSettings(JSON.stringify(o))}catch(e){}}}
+snap();
 
 /* ---------- layouts ---------- */
 const L={
@@ -1689,7 +1700,7 @@ function selectPop(p,x,y){
 function closePopup(){popEl.classList.remove('show','grid');popEl.style.gridTemplateColumns='';popEl.style.width=''}
 
 /* ---------- toolbar ---------- */
-const THEMES=[['tolqar','#f7931e','#0d0d0f'],['dark','#2fbf8f','#1b2028'],['light','#0f9d6e','#d3d7dd'],['desert','#d9a441','#2a2014'],['ocean','#3aa0ff','#0f2236'],['emerald','#25d366','#0f3a1f'],['violet','#a66bff','#241442'],['aurora','#4de1c1','#0b1d3a'],['neon','#ff3df0','#0a0a12'],['ruby','#ff4d5e','#2a0b10'],['gold','#f5c542','#1f1a0f'],['rose','#ff6bb5','#2a0f20'],['mint','#12a56f','#cfe9dd'],['graphite','#c4c9d4','#1e1f22'],['sunset','#ff7a2f','#2b130b'],['midnight','#6b7bff','#090b1a'],['dunes','#ffb74d','#3b2a18'],['islamic','#e3b04b','#0c2b2a'],['stars','#9db4ff','#070c22'],['waves','#7ff0e0','#0a4a58'],['diamond','#e0e3ea','#17181b'],['dotgrid','#4da3ff','#0b1226'],['dusk','#ffd166','#4a1a6b'],['deepsea','#5ef2d6','#04303d'],['forest','#8df06e','#0a2a14'],['ember','#ffb347','#5a1208'],['ice','#1b7fe0','#bcdcf5'],['royal','#f5c542','#2a2008']];
+const THEMES=[['tqglass','#f7931e','#0b0b0e'],['tolqar','#f7931e','#0d0d0f'],['dark','#2fbf8f','#1b2028'],['light','#0f9d6e','#d3d7dd'],['desert','#d9a441','#2a2014'],['ocean','#3aa0ff','#0f2236'],['emerald','#25d366','#0f3a1f'],['violet','#a66bff','#241442'],['aurora','#4de1c1','#0b1d3a'],['neon','#ff3df0','#0a0a12'],['ruby','#ff4d5e','#2a0b10'],['gold','#f5c542','#1f1a0f'],['rose','#ff6bb5','#2a0f20'],['mint','#12a56f','#cfe9dd'],['graphite','#c4c9d4','#1e1f22'],['sunset','#ff7a2f','#2b130b'],['midnight','#6b7bff','#090b1a'],['dunes','#ffb74d','#3b2a18'],['islamic','#e3b04b','#0c2b2a'],['stars','#9db4ff','#070c22'],['waves','#7ff0e0','#0a4a58'],['diamond','#e0e3ea','#17181b'],['dotgrid','#4da3ff','#0b1226'],['dusk','#ffd166','#4a1a6b'],['deepsea','#5ef2d6','#04303d'],['forest','#8df06e','#0a2a14'],['ember','#ffb347','#5a1208'],['ice','#1b7fe0','#bcdcf5'],['royal','#f5c542','#2a2008']];
 const TBI={
  hide:{t:"إغلاق الكيبورد",i:'<rect x="2.5" y="4" width="19" height="11.5" rx="2.5"/><path d="M6.5 8h.01M10 8h.01M14 8h.01M17.5 8h.01M8 11.5h8"/><path d="m9 19 3 2.5L15 19"/>'},
  selectall:{t:"تحديد الكل",i:'<rect x="3.5" y="3.5" width="17" height="17" rx="3.5" stroke-dasharray="3.2 3"/><path d="M8 9h8M8 12h8M8 15h5"/>'},

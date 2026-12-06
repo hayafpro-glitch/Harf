@@ -36,6 +36,7 @@ class MainActivity : Activity() {
     private val REQ_EXPORT = 71
     private val REQ_IMPORT = 72
     private val REQ_IMAGE = 73
+    private val REQ_AUTO = 74
     private var fileCb: ValueCallback<Array<Uri>>? = null
     private var pendingPage: String? = null
     private var pageLoaded = false
@@ -137,6 +138,27 @@ class MainActivity : Activity() {
                 web.evaluateJavascript("window.app && app.imported(${jsq(buf.toString("UTF-8"))})", null)
             } catch (e: Exception) {
                 web.evaluateJavascript("window.app && app.imported(null)", null)
+            }
+        } else if (requestCode == REQ_AUTO) {
+            if (resultCode == RESULT_OK && uri != null) {
+                try {
+                    contentResolver.takePersistableUriPermission(
+                        uri,
+                        Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                    )
+                } catch (e: Exception) { }
+                val cfg = JSONObject()
+                cfg.put(AutoBackup.K_URI, uri.toString())
+                cfg.put(AutoBackup.K_ON, true)
+                cfg.put(AutoBackup.K_AT, 0L)
+                cfg.put(AutoBackup.K_ERR, "")
+                Prefs.merge(this, cfg.toString())
+                Thread {
+                    val r = AutoBackup.runNow(applicationContext)
+                    runOnUiThread { web.evaluateJavascript("window.app && app.autoDone($r)", null) }
+                }.start()
+            } else {
+                web.evaluateJavascript("window.app && app.autoDone(null)", null)
             }
         }
     }
@@ -398,6 +420,61 @@ class MainActivity : Activity() {
                 }
             }
         }
+
+        @JavascriptInterface
+        fun autoBackupPick() {
+            runOnUiThread {
+                try {
+                    val i = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+                        addCategory(Intent.CATEGORY_OPENABLE)
+                        type = "application/json"
+                        putExtra(Intent.EXTRA_TITLE, "tolqar-auto-backup.json")
+                        addFlags(
+                            Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                                Intent.FLAG_GRANT_WRITE_URI_PERMISSION or
+                                Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION
+                        )
+                    }
+                    @Suppress("DEPRECATION")
+                    startActivityForResult(i, REQ_AUTO)
+                } catch (e: Exception) {
+                    web.evaluateJavascript("window.app && app.autoDone(null)", null)
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun autoBackupNow() {
+            Thread {
+                val r = AutoBackup.runNow(applicationContext)
+                runOnUiThread { web.evaluateJavascript("window.app && app.autoDone($r)", null) }
+            }.start()
+        }
+
+        @JavascriptInterface
+        fun autoBackupOff() {
+            try {
+                val u = JSONObject(Prefs.load(this@MainActivity)).optString(AutoBackup.K_URI, "")
+                if (u.isNotEmpty()) {
+                    contentResolver.releasePersistableUriPermission(
+                        Uri.parse(u),
+                        Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                    )
+                }
+            } catch (e: Exception) { }
+            val cfg = JSONObject()
+            cfg.put(AutoBackup.K_ON, false)
+            cfg.put(AutoBackup.K_URI, "")
+            cfg.put(AutoBackup.K_AT, 0L)
+            cfg.put(AutoBackup.K_ERR, "")
+            Prefs.merge(this@MainActivity, cfg.toString())
+        }
+
+        @JavascriptInterface
+        fun loadClips(): String = ClipStore.load(this@MainActivity)
+
+        @JavascriptInterface
+        fun saveClips(json: String) = ClipStore.save(this@MainActivity, json)
 
         @JavascriptInterface
         fun importBackup() {
