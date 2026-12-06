@@ -537,14 +537,14 @@ function makeMock(){
 }
 
 /* ---------- state ---------- */
-const S={lang:'ar',mode:'letters',shift:0,digits:'western',sound:true,soundStyle:'classic',soundStyleLetters:'inherit',soundStyleSpace:'inherit',soundStyleDelete:'inherit',soundStyleEnter:'inherit',soundStyleToolbar:'inherit',soundVolume:65,soundLetters:true,soundSpace:true,soundDelete:true,soundEnter:true,soundToolbar:true,vibrate:false,vibrateAdaptive:true,vibrateGestures:true,vibrateLetters:true,vibrateSpace:true,vibrateDelete:true,vibrateEnter:true,vibrateToolbar:true,vibrateStyle:'medium',vibrateIntensity:70,vibrateCustomMs:12,preview:true,theme:'tolqar',kh:55,dblSpace:true,numRow:true,kw:100,fs:100,al:'center',tbMode:'auto',fx:'pop',anim:true,trChip:true,trTo:'auto',phrases:[],shortcuts:[],userWords:[],trTarget:'auto',kind:'text',enter:'enter'};
+const S={lang:'ar',mode:'letters',shift:0,digits:'western',sound:true,soundStyle:'classic',soundStyleLetters:'inherit',soundStyleSpace:'inherit',soundStyleDelete:'inherit',soundStyleEnter:'inherit',soundStyleToolbar:'inherit',soundVolume:65,soundLetters:true,soundSpace:true,soundDelete:true,soundEnter:true,soundToolbar:true,vibrate:false,vibrateAdaptive:true,vibrateGestures:true,vibrateLetters:true,vibrateSpace:true,vibrateDelete:true,vibrateEnter:true,vibrateToolbar:true,vibrateStyle:'medium',vibrateIntensity:70,vibrateCustomMs:12,preview:true,theme:'tolqar',kh:55,dblSpace:true,numRow:true,kw:100,fs:100,al:'center',tbMode:'auto',fx:'pop',anim:true,trChip:true,arabizi:false,trTo:'auto',phrases:[],shortcuts:[],userWords:[],trTarget:'auto',kind:'text',enter:'enter'};
 const store={get:(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set:(k,v)=>{if(PREVIEW)return;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const SOUND_STYLES=['classic','soft','click','mech','thock','laptop','glass','pluck','bubble'];
 function fixSound(o){['soundStyle','soundStyleLetters','soundStyleSpace','soundStyleDelete','soundStyleEnter','soundStyleToolbar'].forEach(k=>{const v=o[k];if(v===undefined)return;o[k]=v==='iphone'?'soft':(SOUND_STYLES.includes(v)||(k!=='soundStyle'&&v==='inherit'))?v:(k==='soundStyle'?'classic':'inherit')});return o}
 function loadPrefs(){try{Object.assign(S,JSON.parse(A.loadSettings()||'{}'))}catch(e){}fixSound(S)}
 loadPrefs();
 S.mode='letters';S.shift=0;
-function save(){const o={};['lang','digits','sound','soundStyle','soundStyleLetters','soundStyleSpace','soundStyleDelete','soundStyleEnter','soundStyleToolbar','soundVolume','soundLetters','soundSpace','soundDelete','soundEnter','soundToolbar','vibrate','vibrateAdaptive','vibrateGestures','vibrateLetters','vibrateSpace','vibrateDelete','vibrateEnter','vibrateToolbar','vibrateStyle','vibrateIntensity','vibrateCustomMs','preview','theme','kh','dblSpace','numRow','kw','fs','al','tbMode','fx','anim','trChip','trTo','phrases'].forEach(k=>o[k]=S[k]);try{A.saveSettings(JSON.stringify(o))}catch(e){}}
+function save(){const o={};['lang','digits','sound','soundStyle','soundStyleLetters','soundStyleSpace','soundStyleDelete','soundStyleEnter','soundStyleToolbar','soundVolume','soundLetters','soundSpace','soundDelete','soundEnter','soundToolbar','vibrate','vibrateAdaptive','vibrateGestures','vibrateLetters','vibrateSpace','vibrateDelete','vibrateEnter','vibrateToolbar','vibrateStyle','vibrateIntensity','vibrateCustomMs','preview','theme','kh','dblSpace','numRow','kw','fs','al','tbMode','fx','anim','trChip','arabizi','trTo','phrases'].forEach(k=>o[k]=S[k]);try{A.saveSettings(JSON.stringify(o))}catch(e){}}
 
 /* ---------- layouts ---------- */
 const L={
@@ -669,6 +669,42 @@ function sgEdge(){const e=suggEl;if(!e.classList.contains('sg'))return;const m=e
 suggEl.addEventListener('scroll',sgEdge,{passive:true});
 /* الأهم أولاً (أقصى اليمين) ثم البقية بلا عدد ثابت: كل ما يتوفر يظهر ويُمرَّر الشريط للمزيد */
 /* حماية: أي خطأ داخل بناء الاقتراحات لا يوقف الشريط ولا الكيبورد، ويُعاد البناء عند أول ضغطة */
+/* عربيزي ← عربي: حروف لاتينية وأرقام الشات (3=ع 7=ح 5=خ 6=ط 9=ص 8=غ 2=ء) تتحوّل لكلمة عربية، ويُرجَّح ما هو موجود في القاموس */
+const AZ_DICT={shlonk:'شلونك',shlonik:'شلونك',shlon:'شلون',habibi:'حبيبي',habibti:'حبيبتي',inshallah:'إن شاء الله',inshaallah:'إن شاء الله',mashallah:'ما شاء الله',mashaallah:'ما شاء الله',wallah:'والله',walla:'والله',yalla:'يلا',yallah:'يلا',shukran:'شكرا',shokran:'شكرا',marhaba:'مرحبا',ahlan:'أهلا',salam:'سلام',tamam:'تمام',zain:'زين',wayed:'وايد',wayid:'وايد',khalas:'خلاص',halla:'هلا',hala:'هلا',alhamdulillah:'الحمد لله'};
+const AZ_DIG={'2':['ء','أ'],'3':['ع'],'5':['خ'],'6':['ط'],'7':['ح'],'8':['غ','ق'],'9':['ص','ق']};
+const AZ_DI={sh:['ش'],kh:['خ'],gh:['غ'],th:['ث','ذ'],dh:['ذ','ض'],ch:['تش','ك'],aa:['ا'],ee:['ي'],ii:['ي'],oo:['و'],uu:['و'],ou:['و'],ai:['ي'],ay:['ي']};
+const AZ_C={b:['ب'],t:['ت','ط'],j:['ج'],h:['ه','ح'],d:['د','ض'],r:['ر'],z:['ز','ظ'],s:['س','ص'],f:['ف'],k:['ك'],l:['ل'],m:['م'],n:['ن'],w:['و'],y:['ي'],p:['ب'],v:['ف'],x:['كس'],c:['ك','س'],q:['ق'],g:['ق','ج']};
+const AZ_V={a:{i:['ا','أ'],m:['','ا'],f:['ا','ة','']},e:{i:['ا','إ'],m:['','ي'],f:['ي','']},i:{i:['ا','إ'],m:['','ي'],f:['ي','']},o:{i:['ا','أ'],m:['','و'],f:['و','']},u:{i:['ا','أ'],m:['','و'],f:['و','']}};
+function azBuild(s){
+  let beam=[''];const n=s.length;let i=0;
+  while(i<n){
+    let opts,adv=1;const d=s.slice(i,i+2),c=s[i];
+    if(AZ_DI[d]){opts=AZ_DI[d];adv=2}
+    else if(AZ_DIG[c])opts=AZ_DIG[c];
+    else if(AZ_C[c])opts=AZ_C[c];
+    else if(AZ_V[c])opts=AZ_V[c][i===0?'i':(i===n-1?'f':'m')];
+    else return [];
+    const nb=[];for(const p of beam)for(const o of opts)nb.push(p+o);
+    beam=[...new Set(nb)].slice(0,64);i+=adv;
+  }
+  return beam.filter(Boolean);
+}
+function azKnown(x){const n=nz(x);if(!n)return false;pool();return poolSet.has(x)||idxPrefix(n,8).some(y=>nz(y)===n)}
+function arabiziCands(w){
+  if(!/^[A-Za-z0-9]+$/.test(w)||!/[A-Za-z]/.test(w)||w.length<2)return null;
+  if(/^\d+(st|nd|rd|th)$/i.test(w))return null;
+  const lw=w.toLowerCase(),hasDig=/[235-9]/.test(w),dc=AZ_DICT[lw];
+  pool();
+  if(!hasDig&&!dc&&poolSet.has(lw))return null;
+  const uw=S.userWords||[];
+  const all=azBuild(lw);
+  const known=all.filter(azKnown).sort((a,b)=>((freq[b]||0)*3+(uw.includes(b)?50:0))-((freq[a]||0)*3+(uw.includes(a)?50:0)));
+  const out=[];if(dc)out.push(dc);
+  known.forEach(x=>{if(!out.includes(x))out.push(x)});
+  const strong=out.length>0||hasDig;
+  if(all[0]&&!out.includes(all[0]))out.push(all[0]);
+  return out.length?{list:out.slice(0,3),strong}:null;
+}
 function updateSugg(){try{_updateSugg()}catch(e){try{suggEl.innerHTML='';console.error('sugg',e)}catch(_){}}}
 function _updateSugg(){
   if(chipSrc){renderChip();return}
@@ -719,6 +755,14 @@ function _updateSugg(){
       if(ex)lead.push({w:clip16(ex),ex,main:1,ic:'bolt'});
       else if(comp.length)lead.push({w:comp.shift(),main:1});
       items=[...lead,{w,q:1},...emojiItems(w),...comp.map(x=>({w:x}))];
+      if(S.arabizi&&S.lang==='en'){
+        const az=arabiziCands(w);
+        if(az){
+          const a=az.list.map(x=>({w:x}));
+          if(az.strong&&!ex){a[0].main=1;items.forEach(i=>{delete i.main});items=[...a,...items]}
+          else items.splice(items.findIndex(i=>i.q)+1,0,...a);
+        }
+      }
     }else{
       const pw=prevWord(b),k=pw.toLowerCase();
       if(S.sgNext!==false){
