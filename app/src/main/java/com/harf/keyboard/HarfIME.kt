@@ -58,7 +58,7 @@ class HarfIME : InputMethodService() {
             if (status == 0) synchronized(soundLock) { loadedSoundIds.add(sampleId) }
         }
         soundPool = pool
-        val styles = listOf("click", "typewriter", "bubble", "wood", "system", "iphone")
+        val styles = listOf("click", "typewriter", "bubble", "wood", "system", "iphone", "mech", "thock", "laptop", "glass", "pluck", "classic")
         val kinds = listOf("char", "space", "bksp", "enter")
         val iphoneFiles = mapOf("char" to "ios_standard", "space" to "ios_space", "bksp" to "ios_delete", "enter" to "ios_enter")
         for (style in styles) for (kind in kinds) {
@@ -580,7 +580,7 @@ class HarfIME : InputMethodService() {
         @JavascriptInterface
         fun sound(kind: String, style: String, volume: Int) {
             if (style == "silent" || volume <= 0) return
-            val safeStyle = style.takeIf { it in listOf("click", "typewriter", "bubble", "wood", "system", "iphone") } ?: "iphone"
+            val safeStyle = style.takeIf { it in listOf("click", "typewriter", "bubble", "wood", "system", "iphone", "mech", "thock", "laptop", "glass", "pluck", "classic") } ?: "iphone"
             val safeKind = kind.takeIf { it in listOf("char", "space", "bksp", "enter") } ?: "char"
             try {
                 if (soundPool == null) initKeySounds()

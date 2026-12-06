@@ -427,7 +427,7 @@ input[type=range]{accent-color:var(--accent);width:140px}
     <div class="opt"><span>العبارات السريعة</span><button class="btn ghost" id="oPhOpen">إدارة العبارات</button></div>
     <div class="opt"><span>الكلمات المتعلَّمة</span><button class="btn ghost" id="oForget">مسح</button></div>
     <div class="grp">اللمس والصوت</div>
-    <label class="opt"><span>صوت النقر</span><input type="checkbox" id="oSound"></label><div class="opt"><span>النمط الصوتي</span><select id="oSoundStyle"><option value="click">نقرة</option><option value="typewriter">كاتبة</option><option value="bubble">فقاعة</option><option value="wood">خشبي</option><option value="system">النظام</option><option value="iphone">ناعم</option></select></div><div class="opt"><span>مستوى الصوت</span><input type="range" min="0" max="100" id="oSoundVolume"></div>
+    <label class="opt"><span>صوت النقر</span><input type="checkbox" id="oSound"></label><div class="opt"><span>النمط الصوتي</span><select id="oSoundStyle"><option value="click">نقرة</option><option value="typewriter">كاتبة</option><option value="bubble">فقاعة</option><option value="wood">خشبي</option><option value="system">النظام</option><option value="iphone">ناعم</option><option value="mech">ميكانيكي</option><option value="thock">ثوك</option><option value="laptop">لابتوب</option><option value="glass">زجاج</option><option value="pluck">وتر</option><option value="classic">كلاسيك أيفون</option></select></div><div class="opt"><span>مستوى الصوت</span><input type="range" min="0" max="100" id="oSoundVolume"></div>
     <label class="opt"><span>الاهتزاز الذكي</span><input type="checkbox" id="oVib"></label>
     <label class="opt"><span>تكبير الحرف عند الضغط</span><input type="checkbox" id="oPrev"></label>
     <div class="grp">شريط الأدوات والترجمة</div>
@@ -695,7 +695,10 @@ function _updateSugg(){
           const nr=norm(rest),lr=rest.toLowerCase();
           const cand=new Set([...learned.filter(x=>nz(x).startsWith(nr)),...idxPrefix(nr,1500)]);
           const okx=x=>x!==rest&&x!==lr&&(uw.has(x)||poolSet.has(x)||(freq[x]||0)>=2||(freq[x]>0&&decor(x)));
-          return [...cand].filter(okx).sort((a,c)=>sc(c)-sc(a)||a.length-c.length).slice(0,MAXSG).map(x=>kafy(matchCase(x,rest)));
+          const sorted=[...cand].filter(okx).sort((a,c)=>sc(c)-sc(a)||(/[أإآ]/.test(c)-/[أإآ]/.test(a))||a.length-c.length);
+          /* صيغتان تختلفان بالهمزة فقط (ابدا/أبدا): تظهر إحداهما فقط */
+          const seenN=new Set(),out=[];for(const x of sorted){const n=nz(x);if(seenN.has(n))continue;seenN.add(n);out.push(x);if(out.length>=MAXSG)break}
+          return out.map(x=>kafy(matchCase(x,rest)));
         };
         comp=[...new Set(gather(w))].filter(x=>x!==w);
         /* إن لم يكفِ ما وجدناه: نفصل حرف العطف/التعريف ونكمل الكلمة ثم نعيده («والذك» ← «والذكاء») */
