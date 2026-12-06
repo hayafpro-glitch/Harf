@@ -137,7 +137,7 @@ class TranslateOverlay(base: Context, private val insertText: (String) -> Boolea
     private fun copyToClip(s: String) {
         try {
             (ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager)
-                .setPrimaryClip(ClipData.newPlainText("hayaf", s))
+                .setPrimaryClip(ClipData.newPlainText("tolqar", s))
         } catch (e: Exception) { }
     }
 
@@ -500,7 +500,7 @@ class TranslateOverlay(base: Context, private val insertText: (String) -> Boolea
 
         val titleCol = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
         val title = TextView(ctx).apply {
-            this.text = "ترجمة هياف"
+            this.text = "ترجمة تولقار"
             setTextColor(fg)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
             typeface = Typeface.DEFAULT_BOLD

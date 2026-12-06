@@ -53,11 +53,8 @@ class MainActivity : Activity() {
         val pool = SoundPool.Builder().setMaxStreams(6).setAudioAttributes(attrs).build()
         pool.setOnLoadCompleteListener { _, id, status -> if (status == 0) previewLoadedIds.add(id) }
         previewSoundPool = pool
-        val styles = listOf("click", "typewriter", "bubble", "wood", "system", "iphone", "mech", "thock", "laptop", "glass", "pluck", "classic", "desk", "tick", "pop")
-        val kinds = listOf("char", "space", "bksp", "enter")
-        val iphoneFiles = mapOf("char" to "ios_standard", "space" to "ios_space", "bksp" to "ios_delete", "enter" to "ios_enter")
-        for (style in styles) for (kind in kinds) {
-            try { assets.openFd("key_sounds/${if (style == "iphone") iphoneFiles.getValue(kind) else "${style}_$kind"}.mp3").use { fd -> previewSoundIds["$style:$kind"] = pool.load(fd, 1) } }
+        for (style in KeySounds.STYLES) for (kind in KeySounds.KINDS) {
+            try { assets.openFd(KeySounds.asset(style, kind)).use { fd -> previewSoundIds["$style:$kind"] = pool.load(fd, 1) } }
             catch (_: Exception) { }
         }
     }
@@ -65,8 +62,8 @@ class MainActivity : Activity() {
     private fun playPreviewSound(kind: String, style: String, volume: Int, attempt: Int = 0) {
         if (volume <= 0 || style == "silent") return
         if (previewSoundPool == null) initPreviewSounds()
-        val safeStyle = style.takeIf { it in listOf("click", "typewriter", "bubble", "wood", "system", "iphone", "mech", "thock", "laptop", "glass", "pluck", "classic", "desk", "tick", "pop") } ?: "iphone"
-        val safeKind = kind.takeIf { it in listOf("char", "space", "bksp", "enter") } ?: "char"
+        val safeStyle = KeySounds.style(style)
+        val safeKind = KeySounds.kind(kind)
         val id = previewSoundIds["$safeStyle:$safeKind"] ?: return
         if (!previewLoadedIds.contains(id)) {
             // SoundPool loads asynchronously; retry for a short window so an early preview tap is not lost.
@@ -365,7 +362,7 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun copy(text: String): Boolean = try {
             (getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager)
-                .setPrimaryClip(ClipData.newPlainText("hayaf", text))
+                .setPrimaryClip(ClipData.newPlainText("tolqar", text))
             true
         } catch (e: Exception) { false }
 

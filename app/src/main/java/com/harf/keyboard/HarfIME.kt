@@ -58,12 +58,9 @@ class HarfIME : InputMethodService() {
             if (status == 0) synchronized(soundLock) { loadedSoundIds.add(sampleId) }
         }
         soundPool = pool
-        val styles = listOf("click", "typewriter", "bubble", "wood", "system", "iphone", "mech", "thock", "laptop", "glass", "pluck", "classic", "desk", "tick", "pop")
-        val kinds = listOf("char", "space", "bksp", "enter")
-        val iphoneFiles = mapOf("char" to "ios_standard", "space" to "ios_space", "bksp" to "ios_delete", "enter" to "ios_enter")
-        for (style in styles) for (kind in kinds) {
+        for (style in KeySounds.STYLES) for (kind in KeySounds.KINDS) {
             try {
-                assets.openFd("key_sounds/${if (style == "iphone") iphoneFiles.getValue(kind) else "${style}_$kind"}.mp3").use { fd ->
+                assets.openFd(KeySounds.asset(style, kind)).use { fd ->
                     soundIds["$style:$kind"] = pool.load(fd, 1)
                 }
             } catch (_: Exception) { }
@@ -309,7 +306,7 @@ class HarfIME : InputMethodService() {
         fun copyText(s: String): Boolean = try {
             overlay.ignore(s)
             val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-            cm.setPrimaryClip(ClipData.newPlainText("hayaf", s))
+            cm.setPrimaryClip(ClipData.newPlainText("tolqar", s))
             true
         } catch (e: Exception) { false }
 
@@ -580,8 +577,8 @@ class HarfIME : InputMethodService() {
         @JavascriptInterface
         fun sound(kind: String, style: String, volume: Int) {
             if (style == "silent" || volume <= 0) return
-            val safeStyle = style.takeIf { it in listOf("click", "typewriter", "bubble", "wood", "system", "iphone", "mech", "thock", "laptop", "glass", "pluck", "classic", "desk", "tick", "pop") } ?: "iphone"
-            val safeKind = kind.takeIf { it in listOf("char", "space", "bksp", "enter") } ?: "char"
+            val safeStyle = KeySounds.style(style)
+            val safeKind = KeySounds.kind(kind)
             try {
                 if (soundPool == null) initKeySounds()
                 val pool = soundPool ?: return

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <script>try{var _s=JSON.parse((window.Android&&Android.loadSettings())||"{}"),_m=_s.appTheme,_n=window.Android&&Android.isNight?Android.isNight():true;document.documentElement.dataset.mode=(_m==="light"||(_m==="auto"&&!_n))?"light":"dark"}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>كيبورد هياف برو — Hayaf Keyboard Pro</title>
+<title>كيبورد تولقار — TOLQAR Keyboard</title>
 <style>
 @font-face{font-family:'IBM Plex Sans Arabic';font-weight:400;src:url('fonts/IBMPlexSansArabic-Regular.ttf') format('truetype');font-display:swap}
 @font-face{font-family:'IBM Plex Sans Arabic';font-weight:500;src:url('fonts/IBMPlexSansArabic-Medium.ttf') format('truetype');font-display:swap}
@@ -343,10 +343,10 @@ nav button.on{color:var(--accent);font-weight:600}
 <div id="scroll">
 
 <section class="page show" id="p-home">
-  <div class="hero"><div class="logo">هـ</div><div><b id="appName">كيبورد هياف برو</b><span id="appSub">Hayaf Keyboard Pro</span></div></div>
+  <div class="hero"><div class="logo">T</div><div><b id="appName">كيبورد تولقار</b><span id="appSub">TOLQAR Keyboard</span></div></div>
   <h2 id="stepsH">نبدأ — الخطوة ١ من ٢</h2>
   <div class="card pad">
-    <div class="step" id="s1"><div class="dot">١</div><div>تفعيل «كيبورد هياف برو» في النظام</div></div>
+    <div class="step" id="s1"><div class="dot">١</div><div>تفعيل «كيبورد تولقار» في النظام</div></div>
     <div class="step" id="s2"><div class="dot">٢</div><div>اختيارها كلوحة المفاتيح الأساسية</div></div>
     <div class="state" id="state"></div>
     <button class="btn" id="mainBtn"></button>
@@ -385,7 +385,7 @@ nav button.on{color:var(--accent);font-weight:600}
 (()=>{
 const $=s=>document.querySelector(s);
 const SITE='https://tolqar.com',SUPPORT='support@tolqar.com';
-const SHARE_TEXT='جرّب «كيبورد هياف برو»، لوحة مفاتيح عربية وإنجليزية ذكية: كتابة بالسحب، إملاء صوتي، ترجمة فورية، حافظة واختصارات، وخصوصية كاملة. '+SITE;
+const SHARE_TEXT='جرّب «كيبورد تولقار»، لوحة مفاتيح عربية وإنجليزية ذكية: كتابة بالسحب، إملاء صوتي، ترجمة فورية، حافظة واختصارات، وخصوصية كاملة. '+SITE;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 /* ---------- الجسر مع أندرويد  ---------- */
@@ -436,20 +436,23 @@ const THEMES=[
  {id:'aurora',name:'أورورا',tags:'تركوازي متحرك',sec:'more',kb:'linear-gradient(125deg,#0b1d3a,#2a0f4d,#07403a)',key:'rgba(255,255,255,.16)',kt:'#f2f6ff',ac:'#4de1c1',at:'#02201a',star:1},
  {id:'neon',name:'نيون',tags:'وردي متحرك توهج',sec:'more',kb:'#0a0a12',key:'#15151f',kt:'#f4f4ff',ac:'#ff3df0',at:'#16001a',star:1}
 ];
-const D={lang:'ar',digits:'western',sound:true,soundStyle:'iphone',soundStyleLetters:'inherit',soundStyleSpace:'inherit',soundStyleDelete:'inherit',soundStyleEnter:'inherit',soundStyleToolbar:'inherit',soundVolume:65,soundLetters:true,soundSpace:true,soundDelete:true,soundEnter:true,soundToolbar:true,vibrate:false,vibrateAdaptive:true,vibrateGestures:true,vibrateLetters:true,vibrateSpace:true,vibrateDelete:true,vibrateEnter:true,vibrateToolbar:true,vibrateStyle:'medium',vibrateIntensity:70,vibrateCustomMs:12,preview:true,theme:'tolqar',kh:55,gx:-1,gy:-1,rw:[100,100,100,100,100],dblSpace:true,numRow:true,kw:100,fs:100,al:'center',tbMode:'auto',fx:'pop',anim:true,
+const SOUND_STYLES=['classic','soft','click','mech','thock','laptop','glass','pluck','bubble'];
+/* يرحّل أسماء الأنماط القديمة: iphone صار soft، وأي نمط محذوف يرجع للأساسي (أو لاتباع العام في المفاتيح الفردية) */
+function fixSound(o){['soundStyle','soundStyleLetters','soundStyleSpace','soundStyleDelete','soundStyleEnter','soundStyleToolbar'].forEach(k=>{const v=o[k];if(v===undefined)return;o[k]=v==='iphone'?'soft':(SOUND_STYLES.includes(v)||(k!=='soundStyle'&&v==='inherit'))?v:(k==='soundStyle'?'classic':'inherit')});return o}
+const D={lang:'ar',digits:'western',sound:true,soundStyle:'classic',soundStyleLetters:'inherit',soundStyleSpace:'inherit',soundStyleDelete:'inherit',soundStyleEnter:'inherit',soundStyleToolbar:'inherit',soundVolume:65,soundLetters:true,soundSpace:true,soundDelete:true,soundEnter:true,soundToolbar:true,vibrate:false,vibrateAdaptive:true,vibrateGestures:true,vibrateLetters:true,vibrateSpace:true,vibrateDelete:true,vibrateEnter:true,vibrateToolbar:true,vibrateStyle:'medium',vibrateIntensity:70,vibrateCustomMs:12,preview:true,theme:'tolqar',kh:55,gx:-1,gy:-1,rw:[100,100,100,100,100],dblSpace:true,numRow:true,kw:100,fs:100,al:'center',tbMode:'auto',fx:'pop',anim:true,
   phrases:[],phraseGroups:null,shortcuts:[],userWords:[],trChip:true,trFloat:false,trTo:'auto',trTarget:'auto',trSide:'right',trY:30,trSize:1,trHide:8,
   learn:true,incognito:false,sgShow:true,sgAuto:true,sgStay:true,sgWords:true,sgNext:true,sgEmoji:true,autoFix:true,autoCap:true,kashEnter:true,kafSwap:true,scOn:true,scSpace:true,
   swipe:true,swipeTrail:true,swipeSens:1,spaceCursor:true,voiceKey:true,voiceLang:'auto',voiceSpace:true,appLang:'ar',customThemes:[],stat_words:0,stat_clips:0};
-function reloadD(){try{Object.assign(D,JSON.parse(A.loadSettings()||'{}'))}catch(e){}}
+function reloadD(){try{Object.assign(D,JSON.parse(A.loadSettings()||'{}'))}catch(e){}fixSound(D)}
 reloadD();
 function set(k,v){D[k]=v;try{A.saveSettings(JSON.stringify({[k]:v}))}catch(e){}if(k==='theme'||k==='appTheme')applyTheme()}
 const SCHEMA={
  bool:['sound','soundLetters','soundSpace','soundDelete','soundEnter','soundToolbar','vibrate','vibrateAdaptive','vibrateGestures','vibrateLetters','vibrateSpace','vibrateDelete','vibrateEnter','vibrateToolbar','preview','dblSpace','numRow','anim','trChip','trFloat','learn','incognito','sgShow','sgStay','sgAuto','sgWords','sgNext','sgEmoji','autoFix','autoCap','kashEnter','kafSwap','scOn','scSpace','swipe','swipeTrail','spaceCursor','voiceKey','voiceSpace'],
  num:{soundVolume:[0,100],vibrateIntensity:[1,100],vibrateCustomMs:[1,60],kh:[34,72],gx:[-1,16],gy:[-1,20],kw:[50,100],fs:[80,150],swipeSens:[.5,2],trSize:[.7,1.5],trY:[0,100],trHide:[3,20]},
- en:{soundStyle:['click','typewriter','bubble','wood','system','iphone','mech','thock','laptop','glass','pluck','classic','desk','tick','pop'],soundStyleLetters:['inherit','click','typewriter','bubble','wood','system','iphone','mech','thock','laptop','glass','pluck','classic','desk','tick','pop'],soundStyleSpace:['inherit','click','typewriter','bubble','wood','system','iphone','mech','thock','laptop','glass','pluck','classic','desk','tick','pop'],soundStyleDelete:['inherit','click','typewriter','bubble','wood','system','iphone','mech','thock','laptop','glass','pluck','classic','desk','tick','pop'],soundStyleEnter:['inherit','click','typewriter','bubble','wood','system','iphone','mech','thock','laptop','glass','pluck','classic','desk','tick','pop'],soundStyleToolbar:['inherit','click','typewriter','bubble','wood','system','iphone','mech','thock','laptop','glass','pluck','classic','desk','tick','pop'],vibrateStyle:['light','medium','strong','custom'],lang:['ar','en'],digits:['western','arabic'],theme:THEMES.map(t=>t.id),al:['center','left','right'],tbMode:['auto','show','hide'],fx:['none','pop','ripple','glow'],trTo:['auto',...LANGS.map(x=>x[0])],trSide:['right','left','center'],voiceLang:VLANGS.map(x=>x[0]),trTarget:['auto','ar','en'],appLang:['ar']}
+ en:{soundStyle:SOUND_STYLES,soundStyleLetters:['inherit',...SOUND_STYLES],soundStyleSpace:['inherit',...SOUND_STYLES],soundStyleDelete:['inherit',...SOUND_STYLES],soundStyleEnter:['inherit',...SOUND_STYLES],soundStyleToolbar:['inherit',...SOUND_STYLES],vibrateStyle:['light','medium','strong','custom'],lang:['ar','en'],digits:['western','arabic'],theme:THEMES.map(t=>t.id),al:['center','left','right'],tbMode:['auto','show','hide'],fx:['none','pop','ripple','glow'],trTo:['auto',...LANGS.map(x=>x[0])],trSide:['right','left','center'],voiceLang:VLANGS.map(x=>x[0]),trTarget:['auto','ar','en'],appLang:['ar']}
 };
 function sanitize(o){
-  const r={};if(!o||typeof o!=='object')return r;
+  const r={};if(!o||typeof o!=='object')return r;o=fixSound(Object.assign({},o));
   SCHEMA.bool.forEach(k=>{if(typeof o[k]==='boolean')r[k]=o[k]});
   Object.entries(SCHEMA.num).forEach(([k,[a,b]])=>{const v=+o[k];if(typeof o[k]==='number'&&isFinite(v))r[k]=Math.min(b,Math.max(a,v))});
   if(Array.isArray(o.rw)&&o.rw.length===5)r.rw=o.rw.map(v=>Math.min(100,Math.max(50,Math.round(+v)||100)));
@@ -604,9 +607,9 @@ function refresh(){
   $('#s1 .dot').innerHTML=d1?II('check'):'١';$('#s2 .dot').innerHTML=d2?II('check'):'٢';
   $('#stepsH').textContent=d2?'كل شيء جاهز':'نبدأ — الخطوة '+(d1?'٢':'١')+' من ٢';
   const b=$('#mainBtn'),s=$('#state');b.classList.remove('off');
-  if(st.selected){s.textContent='كيبورد هياف برو هي لوحة المفاتيح الحالية، وجاهزة في كل التطبيقات.';b.textContent='تبديل لوحة المفاتيح';b.classList.add('off');b.dataset.a='pick'}
-  else if(st.enabled){s.textContent='تم التفعيل. الآن اختر «كيبورد هياف برو» من القائمة.';b.textContent='اختر كيبورد هياف برو كلوحة أساسية';b.dataset.a='pick'}
-  else{s.textContent='اللوحة غير مفعّلة بعد. فعّل «كيبورد هياف برو» من إعدادات النظام ثم ارجع هنا.';b.textContent='فعّل لوحة كيبورد هياف برو';b.dataset.a='enable'}
+  if(st.selected){s.textContent='كيبورد تولقار هي لوحة المفاتيح الحالية، وجاهزة في كل التطبيقات.';b.textContent='تبديل لوحة المفاتيح';b.classList.add('off');b.dataset.a='pick'}
+  else if(st.enabled){s.textContent='تم التفعيل. الآن اختر «كيبورد تولقار» من القائمة.';b.textContent='اختر كيبورد تولقار كلوحة أساسية';b.dataset.a='pick'}
+  else{s.textContent='اللوحة غير مفعّلة بعد. فعّل «كيبورد تولقار» من إعدادات النظام ثم ارجع هنا.';b.textContent='فعّل لوحة كيبورد تولقار';b.dataset.a='enable'}
   if(subOpen&&PAGES[subOpen].live)PAGES[subOpen].live();
   trPermUI();
 }
@@ -707,9 +710,9 @@ document.querySelectorAll('#thTabs button').forEach(b=>b.onclick=()=>{thTab=b.da
 
 /* اسم التطبيق يتكيف مع لغة الجهاز */
 (function(){const EN=!/^ar/i.test(navigator.language||'ar');
-  $('#appName').textContent=EN?'Hayaf Keyboard Pro':'كيبورد هياف برو';
-  $('#appSub').textContent=EN?'كيبورد هياف برو':'Hayaf Keyboard Pro';
-  document.title=EN?'Hayaf Keyboard Pro':'كيبورد هياف برو';})();
+  $('#appName').textContent=EN?'TOLQAR Keyboard':'كيبورد تولقار';
+  $('#appSub').textContent=EN?'كيبورد تولقار':'TOLQAR Keyboard';
+  document.title=EN?'TOLQAR Keyboard':'كيبورد تولقار';})();
 
 /* ---------- المميزات ---------- */
 function ovOK(){try{return A.overlayGranted?!!A.overlayGranted():true}catch(e){return true}}
@@ -753,7 +756,7 @@ function renderCustom(){
    <h2>اللغات والكتابة</h2>
    <div class="card flat"><button class="li" id="ltHero">${ICO('type')}<span class="t"><b>اللغات والكتابة</b><small>الأرقام، تكبير الحرف، وشريط الأدوات</small></span><svg class="ch" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button><button class="li" id="trHero">${ICO('tr')}<span class="t"><b>انسخ وترجم</b><small>ترجمة فورية لأي نص تنسخه</small></span><span class="stbadge ${(D.trFloat||D.trChip)?'':'off'}">${(D.trFloat||D.trChip)?'مفعّل':'متوقف'}</span><svg class="ch" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button><button class="li" id="phHero">${ICO('chat')}<span class="t"><b>العبارات السريعة</b><small>أذكار، تحيات، أعمال… أضف وعدّل ورتّب</small></span><span class="stbadge">${phCount()} عبارة</span><svg class="ch" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button></div>
    <h2>الصوت والاهتزاز</h2>
-   <div class="card flat"><button class="li" id="soundHero">${ICO('sound')}<span class="t"><b>صوت كيبورد هياف برو</b><small>أنماط صوتية لكل مفتاح واهتزاز ذكي</small></span><span class="stbadge ${D.sound||D.vibrate?'':'off'}">${D.sound||D.vibrate?'مفعّل':'متوقف'}</span><svg class="ch" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button></div>`;
+   <div class="card flat"><button class="li" id="soundHero">${ICO('sound')}<span class="t"><b>صوت كيبورد تولقار</b><small>أنماط صوتية لكل مفتاح واهتزاز ذكي</small></span><span class="stbadge ${D.sound||D.vibrate?'':'off'}">${D.sound||D.vibrate?'مفعّل':'متوقف'}</span><svg class="ch" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button></div>`;
   const B=$('#customBody');bindGeneric(B);
   $('#trHero').onclick=()=>openPage('copytr');
   $('#soundHero')?.addEventListener('click',()=>openPage('soundpro'));
@@ -769,15 +772,15 @@ const NEWS=[
  ['الكتابة','اقتراحات ذكية وتصحيح، قاموس شخصي واختصارات، كتابة بالسحب، إملاء صوتي، وحاسبة وأرقام مدمجة.'],
  ['الحافظة والعبارات','سجل حافظة محلي بتبويبات مع تثبيت، وعبارات سريعة جاهزة قابلة للتعديل، مع مكتبة أذكار وآيات وردود للأعمال.'],
  ['الترجمة','زر «ترجمه» عند النسخ مع كشف تلقائي للغة، ويعمل عند طلبك فقط ولا يُرسل أي شيء قبل ضغطك.'],
- ['التخصيص','ثيمات جاهزة ومحرر ثيمات كامل، ترتيب الشريطين بالسحب، أبعاد المفاتيح، وستة أنماط صوتية مع اهتزاز ذكي.'],
+ ['التخصيص','ثيمات جاهزة ومحرر ثيمات كامل، ترتيب الشريطين بالسحب، أبعاد المفاتيح، وتسعة أنماط صوتية مع اهتزاز ذكي.'],
  ['الخصوصية','وضع الخصوصية، حماية تلقائية لحقول كلمات المرور والنصوص الحساسة، ونسخ احتياطي محلي للتفضيلات.']
 ];
 const newsHtml=n=>`<div class="card"><div class="tl" style="padding:10px 18px 2px">${NEWS.slice(0,n||NEWS.length).map(([t,d])=>`<div class="it"><b>${esc(t)}</b><small>${esc(d)}</small></div>`).join('')}</div></div>`;
 const MORE=[
  ['التطبيق',[['whatsnew','bolt','ما الجديد','أهم الإضافات في آخر تحديث','جديد تحديث إصدار تغييرات اضافات']]],
- ['الكتابة',[['soundpro','sound','صوت كيبورد هياف برو','أنماط صوتية لكل مفتاح، واهتزاز ذكي مستقل','صوت نقر لوحة مفاتيح نغمة صوت الحروف المسافة حذف انتر اهتزاز لمس شدة haptic'] ,['phrases','chat','العبارات السريعة','تصنيفات، إضافة، تعديل وترتيب','عبارات سريعة أذكار تحيات ردود قوالب رسائل'],['typing','type','الكتابة والاقتراحات','التنبؤ، التصحيح، قاموسي','اقتراحات تنبؤ تصحيح قاموس كلمات رموز تعبيرية'],['swipe','swipe','الكتابة بالسحب','السحب، الحساسية، الأثر','سحب تمرير gesture حساسية'],['voice','mic','الإدخال الصوتي','الميكروفون ولغة الصوت','صوت إملاء ميكروفون'],['shortcuts','bolt','الاختصارات','اختصارات وعبارات متكررة','اختصار عبارات نص لصق']]],
+ ['الكتابة',[['soundpro','sound','صوت كيبورد تولقار','أنماط صوتية لكل مفتاح، واهتزاز ذكي مستقل','صوت نقر لوحة مفاتيح نغمة صوت الحروف المسافة حذف انتر اهتزاز لمس شدة haptic'] ,['phrases','chat','العبارات السريعة','تصنيفات، إضافة، تعديل وترتيب','عبارات سريعة أذكار تحيات ردود قوالب رسائل'],['typing','type','الكتابة والاقتراحات','التنبؤ، التصحيح، قاموسي','اقتراحات تنبؤ تصحيح قاموس كلمات رموز تعبيرية'],['swipe','swipe','الكتابة بالسحب','السحب، الحساسية، الأثر','سحب تمرير gesture حساسية'],['voice','mic','الإدخال الصوتي','الميكروفون ولغة الصوت','صوت إملاء ميكروفون'],['shortcuts','bolt','الاختصارات','اختصارات وعبارات متكررة','اختصار عبارات نص لصق']]],
  ['البيانات والخصوصية',[['privacy','shield','الخصوصية والأمان','التعلّم، وضع الخصوصية، مسح البيانات','خصوصية أمان حماية'],['backup','cloud','النسخ الاحتياطي','تصدير واستيراد محلي','نسخ احتياطي استيراد تصدير'],['lang','globe','لغة التطبيق','العربية، والإنجليزية قريباً','لغة']]],
- ['الدعم',[['help','help','المساعدة والدعم','الأسئلة الشائعة وحل المشكلات','مساعدة دعم مشكلة فحص'],['share','share','شارك التطبيق','أرسل كيبورد هياف برو لأصدقائك','مشاركة رابط'],['about','user','حول التطبيق','الإصدار، التواصل، التراخيص','حول تطبيق مطور إصدار تراخيص']]]
+ ['الدعم',[['help','help','المساعدة والدعم','الأسئلة الشائعة وحل المشكلات','مساعدة دعم مشكلة فحص'],['share','share','شارك التطبيق','أرسل كيبورد تولقار لأصدقائك','مشاركة رابط'],['about','user','حول التطبيق','الإصدار، التواصل، التراخيص','حول تطبيق مطور إصدار تراخيص']]]
 ];
 function renderMore(f){
   f=(f||'').trim().toLowerCase();let out='';
@@ -817,7 +820,7 @@ function diag(){
   let v=false;try{v=!!A.voiceAvailable()}catch(e){}
   return {st:st,d:d,v:v};
 }
-function diagText(){const x=diag();return `كيبورد هياف برو ${st.version||''}\nأندرويد ${x.d.android||'?'} (SDK ${x.d.sdk||'?'}) — ${x.d.brand||''} ${x.d.model||''}\nمفعّل: ${st.enabled?'نعم':'لا'} | أساسي: ${st.selected?'نعم':'لا'} | التعرف على الصوت: ${x.v?'متوفر':'غير متوفر'}`}
+function diagText(){const x=diag();return `كيبورد تولقار ${st.version||''}\nأندرويد ${x.d.android||'?'} (SDK ${x.d.sdk||'?'}) — ${x.d.brand||''} ${x.d.model||''}\nمفعّل: ${st.enabled?'نعم':'لا'} | أساسي: ${st.selected?'نعم':'لا'} | التعرف على الصوت: ${x.v?'متوفر':'غير متوفر'}`}
 
 const TBS={hide:"إغلاق",selectall:"تحديد",copy:"نسخ",cut:"قص",paste:"لصق",delword:"حذف كلمة",theme:"المظهر",settings:"إعدادات",clip:"حافظة",emoji:"رموز",phrases:"عبارات",harakat:"تشكيل",translate:"ترجمة",langAr:"عربي",langEn:"English",calc:"حاسبة",pad:"مؤشر"};
 const TBX={harakat:"عَ",langAr:"ع"};
@@ -911,8 +914,8 @@ tbar:{title:'ترتيب الأشرطة',render:()=>`
  <div class="card pad" id="tbeNote" hidden style="margin-top:12px;border-color:var(--accent)"><div style="color:var(--muted);font-size:13px;line-height:1.8">لا يوجد زر لغة في الشريطين، لذلك سيظهر مفتاح 🌐 تلقائياً في الصف السفلي لتبديل اللغة.</div></div>
  <button class="btn ghost" id="tbeReset" style="margin:16px 0 8px;width:100%">إرجاع الترتيب الأساسي</button>`,bind:B=>tbeBind(B)},
 
-soundpro:{title:'صوت كيبورد هياف برو',render:()=>{
- const SN=[['click','نقرة'],['typewriter','كاتبة'],['bubble','فقاعة'],['wood','خشبي'],['system','النظام'],['iphone','ناعم'],['mech','ميكانيكي'],['thock','ثوك'],['laptop','لابتوب'],['glass','زجاج'],['pluck','وتر'],['classic','كلاسيك أيفون'],['desk','مكتبي'],['tick','تك سريع'],['pop','بوب']];
+soundpro:{title:'صوت كيبورد تولقار',render:()=>{
+ const SN=[['classic','كلاسيك'],['soft','ناعم'],['click','نقرة'],['mech','ميكانيكي'],['thock','ثوك'],['laptop','لابتوب'],['glass','زجاج'],['pluck','وتر'],['bubble','فقاعة']];
  const KEYS=[['Letters','الحروف والأرقام'],['Space','المسافة'],['Delete','الحذف'],['Enter','Enter'],['Toolbar','شريط الأدوات']];
  const tbtn='border:1px solid var(--line);background:var(--key2);color:var(--accent);border-radius:10px;padding:8px 11px;font:inherit';
  const soundRow=([s,t])=>{const cur=D['soundStyle'+s]||'inherit';return `<div class="row"><span>${t}</span><span style="display:flex;align-items:center;gap:8px"><select data-sel="soundStyle${s}" style="max-width:124px"><option value="inherit" ${cur==='inherit'?'selected':''}>اتباع العام</option>${SN.map(([v,n])=>`<option value="${v}" ${cur===v?'selected':''}>${n}</option>`).join('')}</select><button type="button" data-test="${s}" aria-label="تجربة" style="${tbtn}">▶</button><input type="checkbox" data-k="sound${s}" ${D['sound'+s]?'checked':''}></span></div>`};
@@ -929,7 +932,7 @@ soundpro:{title:'صوت كيبورد هياف برو',render:()=>{
   </div>
   <h2>صوت كل مفتاح</h2><div class="card">${KEYS.map(soundRow).join('')}</div>
  </div>
- <div id="soundStyleModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.72);align-items:center;justify-content:center;padding:22px;backdrop-filter:blur(8px)"><div style="width:100%;max-width:440px;max-height:82vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:26px;padding:18px;box-shadow:0 24px 80px rgba(0,0,0,.45)"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><b style="font-size:19px">اختَر بصمة هياف الصوتية</b><button id="soundStyleClose" style="border:0;background:var(--key);color:var(--text);border-radius:50%;width:38px;height:38px;font-size:22px">×</button></div><div style="color:var(--muted);font-size:13px;line-height:1.7;margin-bottom:14px">اضغط على أي بطاقة للاستماع واختيار النمط.</div><div id="soundStyleCards" style="display:grid;gap:9px"></div></div></div>
+ <div id="soundStyleModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.72);align-items:center;justify-content:center;padding:22px;backdrop-filter:blur(8px)"><div style="width:100%;max-width:440px;max-height:82vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:26px;padding:18px;box-shadow:0 24px 80px rgba(0,0,0,.45)"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><b style="font-size:19px">اختر صوت الكتابة</b><button id="soundStyleClose" style="border:0;background:var(--key);color:var(--text);border-radius:50%;width:38px;height:38px;font-size:22px">×</button></div><div style="color:var(--muted);font-size:13px;line-height:1.7;margin-bottom:14px">اضغط على أي بطاقة للاستماع واختيار النمط.</div><div id="soundStyleCards" style="display:grid;gap:9px"></div></div></div>
 
  <h2>الاهتزاز الذكي</h2><div class="card">${toggle('vibrate','الاهتزاز الذكي','اهتزاز مستقل يتكيّف مع سرعة كتابتك ونوع كل مفتاح')}</div>
  <div id="vibBody" style="${D.vibrate?'':'display:none'}">
@@ -945,12 +948,12 @@ soundpro:{title:'صوت كيبورد هياف برو',render:()=>{
  </div>
  ${info('تُحفظ الاختيارات على جهازك. شدة الاهتزاز تعتمد على عتاد الهاتف، وبعض الأجهزة لا تدعم التحكم بالشدة.','info')}
  `},bind:B=>{
- const names={click:['نقرة','تكة ناعمة وواضحة بطابع راقٍ'],typewriter:['كاتبة','تكتكة آلة كاتبة هادئة وفخمة'],bubble:['فقاعة','نقطة ماء ناعمة وهادئة'],wood:['خشبي','نقرة خشب دافئة ومتزنة'],system:['النظام','نغمة نظيفة واحترافية'],iphone:['ناعم','نقرة ناعمة ومريحة للأذن'],mech:['ميكانيكي','تكّة كيبورد ميكانيكي حادّة ومنعشة'],thock:['ثوك','صوت عميق ودافئ مثل الكيبوردات المخصصة'],laptop:['لابتوب','نقرة خفيفة وسريعة مثل لوحات اللابتوب'],glass:['زجاج','رنين زجاجي ناعم وراقٍ'],pluck:['وتر','نغمة وتر قصيرة وجميلة'],classic:['كلاسيك أيفون','صوت لوحة المفاتيح الكلاسيكي من كيبوردك القديم (أهدأ قليلاً، ارفع الشدة إن أردت)'],desk:['مكتبي','نقرة ناعمة مثل لوحات المكاتب والحواسيب'],tick:['تك سريع','تكة قصيرة جداً وحادة وخفيفة'],pop:['بوب','نقرة مستديرة ولطيفة']};
+ const names={classic:['كلاسيك','صوت لوحة مفاتيح كلاسيكي هادئ ومريح'],soft:['ناعم','نقرة ناعمة ومريحة للأذن'],click:['نقرة','تكة ناعمة وواضحة بطابع راقٍ'],mech:['ميكانيكي','تكّة كيبورد ميكانيكي حادّة ومنعشة'],thock:['ثوك','صوت عميق ودافئ مثل الكيبوردات المخصصة'],laptop:['لابتوب','نقرة خفيفة وسريعة مثل لوحات اللابتوب'],glass:['زجاج','رنين زجاجي ناعم وراقٍ'],pluck:['وتر','نغمة وتر قصيرة وجميلة'],bubble:['فقاعة','نقطة ماء ناعمة وهادئة']};
  const KIND={Letters:'char',Space:'space',Delete:'bksp',Enter:'enter',Toolbar:'char'};
  const native=$('#soundStyleNative'),modal=$('#soundStyleModal'),cards=$('#soundStyleCards'),label=$('#soundStyleLabel');
- native.value=names[D.soundStyle]?D.soundStyle:'iphone';
+ native.value=names[D.soundStyle]?D.soundStyle:'classic';
  const play=(kind,style)=>{const st=style==='inherit'?D.soundStyle:style;A.sound(kind,st,D.soundVolume)};
- const paint=()=>{const cur=names[D.soundStyle]?D.soundStyle:'iphone';label.textContent=names[cur][0];
+ const paint=()=>{const cur=names[D.soundStyle]?D.soundStyle:'classic';label.textContent=names[cur][0];
   cards.innerHTML=Object.keys(names).map(k=>`<button type="button" data-style="${k}" style="display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:right;padding:15px;font-family:inherit;width:100%;border-radius:17px;border:1px solid ${cur===k?'var(--accent)':'var(--line)'};background:${cur===k?'color-mix(in srgb,var(--accent) 16%,var(--panel))':'var(--key2)'};color:var(--text)"><span><b style="display:block;font-size:15px;font-family:inherit">${names[k][0]}</b><small style="display:block;color:var(--muted);margin-top:4px;font-size:12px">${names[k][1]}</small></span><span style="color:${cur===k?'var(--accent)':'var(--muted)'};font-size:20px">${cur===k?'✓':'◯'}</span></button>`).join('');
   cards.querySelectorAll('[data-style]').forEach(b=>b.onclick=()=>{const k=b.dataset.style;native.value=k;native.dispatchEvent(new Event('change',{bubbles:true}));paint();play('char',k)})};
  paint();
@@ -1112,7 +1115,7 @@ copytr:{title:'انسخ وترجم',render:()=>`
  <div class="demo" style="padding:14px"><div style="display:flex;gap:12px;align-items:center">${ICO('tr')}<div style="font-size:13.5px;line-height:1.8;color:var(--muted)"><b style="color:var(--text);font-size:16px">ترجمة فورية من أي تطبيق</b><br>انسخ نصاً في واتساب أو تويتر أو المتصفح، فيظهر زر «ترجمه» تضغطه لتفتح الترجمة. لا يُرسل شيء قبل أن تضغط.</div></div></div>
  <h2>التفعيل</h2><div class="card">
  ${toggle('trFloat','الزر العائم فوق التطبيقات','يظهر عند نسخ نص في أي تطبيق')}
- <div class="row" id="trPerm" hidden><div>يلزم إذن «الظهور فوق التطبيقات»<small>اضغط، فعّل الإذن لهياف، ثم ارجع</small></div><button class="btn sm" id="trPermBtn">منح الإذن</button></div>
+ <div class="row" id="trPerm" hidden><div>يلزم إذن «الظهور فوق التطبيقات»<small>اضغط، فعّل الإذن لتولقار، ثم ارجع</small></div><button class="btn sm" id="trPermBtn">منح الإذن</button></div>
  ${toggle('trChip','زر «ترجمه» في شريط الكيبورد','يظهر عند النسخ أو التحديد أثناء الكتابة')}
  ${select('trTo','الترجمة إلى',[['auto','تلقائي (للعربية، والعربي للإنجليزية)'],...LANGS])}</div>
  <h2>جرّبها بنفسك</h2>
@@ -1126,7 +1129,7 @@ copytr:{title:'انسخ وترجم',render:()=>`
    <div class="sim-in" id="simIn">اكتب رسالة…</div>
    <div class="trb ring" id="simB" hidden><svg viewBox="0 0 24 24"><path d="M4 5h8M8 3v2M5.5 5c.6 3 2.6 5.3 5.5 6.8M10.5 5c-.8 3.2-3 5.4-6.5 7"/><path d="m12.5 20 4.2-10 4.3 10M14 16.5h5.4"/></svg><span>ترجمه</span></div>
    <div class="sim-card" id="simCard" hidden>
-    <div class="sc-h"><span class="sc-badge"><svg viewBox="0 0 24 24"><path d="M4 5h8M8 3v2M5.5 5c.6 3 2.6 5.3 5.5 6.8M10.5 5c-.8 3.2-3 5.4-6.5 7"/><path d="m12.5 20 4.2-10 4.3 10M14 16.5h5.4"/></svg></span><div><b>ترجمة هياف</b><small>اللغة المكتشفة: English</small></div><button class="sc-x" id="simX">${II('x')}</button></div>
+    <div class="sc-h"><span class="sc-badge"><svg viewBox="0 0 24 24"><path d="M4 5h8M8 3v2M5.5 5c.6 3 2.6 5.3 5.5 6.8M10.5 5c-.8 3.2-3 5.4-6.5 7"/><path d="m12.5 20 4.2-10 4.3 10M14 16.5h5.4"/></svg></span><div><b>ترجمة تولقار</b><small>اللغة المكتشفة: English</small></div><button class="sc-x" id="simX">${II('x')}</button></div>
     <div class="sc-src">Hello! Can you give me a warranty on this phone?</div>
     <div class="sc-sel"><span>الترجمة إلى</span><button id="simDd">العربية ${II('chev')}</button></div>
     <div class="sc-grid" id="simGrid" hidden></div>
@@ -1154,10 +1157,10 @@ copytr:{title:'انسخ وترجم',render:()=>`
  <div class="note">تقدر أيضاً تسحب الزر الحقيقي فوق أي تطبيق، ويحفظ مكانه الجديد تلقائياً.</div>
  <h2>جرّبه الآن</h2>
  <div class="card pad"><div class="sample" id="trSample">Hello! Can you give me a warranty on this phone?</div><button class="btn" id="trCopy">${I('copy')}انسخ هذا النص للتجربة</button></div>
- ${info('بعد النسخ يظهر الزر فوق التطبيق. إن لم يظهر فتأكد من تفعيل الزر العائم ومنح إذن «الظهور فوق التطبيقات»، ومن أن هياف هي لوحة المفاتيح الحالية.','info')}`,
+ ${info('بعد النسخ يظهر الزر فوق التطبيق. إن لم يظهر فتأكد من تفعيل الزر العائم ومنح إذن «الظهور فوق التطبيقات»، ومن أن كيبورد تولقار هو لوحة المفاتيح الحالية.','info')}`,
  bind:B=>{
   const tf=B.querySelector('input[data-k="trFloat"]');
-  if(tf)tf.onchange=()=>{set('trFloat',tf.checked);if(tf.checked&&!ovOK()){try{A.openOverlaySettings()}catch(e){}toast('فعّل «السماح بالظهور فوق التطبيقات» لهياف ثم ارجع')}trPermUI()};
+  if(tf)tf.onchange=()=>{set('trFloat',tf.checked);if(tf.checked&&!ovOK()){try{A.openOverlaySettings()}catch(e){}toast('فعّل «السماح بالظهور فوق التطبيقات» لتولقار ثم ارجع')}trPermUI()};
   $('#trPermBtn').onclick=()=>{try{A.openOverlaySettings()}catch(e){}};
   trPermUI();
   $('#trCopy').onclick=()=>{const t=$('#trSample').textContent;let ok=false;try{navigator.clipboard.writeText(t);ok=true}catch(e){}
@@ -1180,7 +1183,7 @@ copytr:{title:'انسخ وترجم',render:()=>`
   b.onpointerup=end;b.onpointercancel=end;
   $('#trReal').onclick=()=>{let ok=false;try{ok=!!A.previewBubble()}catch(e){}
    if(ok){toast('ظهر الزر فوق الشاشة بإعداداتك، اضغطه أو اسحبه')}
-   else if(!ovOK()){try{A.openOverlaySettings()}catch(e){}toast('فعّل «السماح بالظهور فوق التطبيقات» لهياف ثم ارجع')}
+   else if(!ovOK()){try{A.openOverlaySettings()}catch(e){}toast('فعّل «السماح بالظهور فوق التطبيقات» لتولقار ثم ارجع')}
    else toast('تعذّر عرض الزر')};
   /* محاكي تعليمي: نسخ ثم زر الترجمة ثم نافذة النتيجة، كله يعمل فعلاً */
   (function(){
@@ -1238,7 +1241,7 @@ voice:{title:'الإدخال الصوتي',live:()=>{const e=$('#vStat');if(e)vF
  ${select('voiceLang','لغة الإملاء',VLANGS)}
  ${toggle('voiceSpace','مسافة بعد الإملاء','تُضاف مسافة بعد النص المُملى')}</div>
  ${tryBox()}
- ${info('اضغط '+II('mic')+' وتكلّم، وسيُدرج النص في الحقل. يعالج صوتَك خدمةُ التعرف على الكلام في نظامك (غالباً Google) وقد تتطلب إنترنت، ولا يمر عبر خوادم كيبورد هياف برو. غير متاح في حقول كلمات المرور.','mic')}`,
+ ${info('اضغط '+II('mic')+' وتكلّم، وسيُدرج النص في الحقل. يعالج صوتَك خدمةُ التعرف على الكلام في نظامك (غالباً Google) وقد تتطلب إنترنت، ولا يمر عبر خوادم كيبورد تولقار. غير متاح في حقول كلمات المرور.','mic')}`,
  bind:()=>vFill()},
 
 shortcuts:{title:'الاختصارات',render:()=>`
@@ -1281,7 +1284,7 @@ shortcuts:{title:'الاختصارات',render:()=>`
  }},
 
 privacy:{title:'الخصوصية والأمان',live:()=>{},render:()=>`
- ${info('كيبورد هياف برو لا يرسل ولا يسجّل ما تكتبه. الاقتراحات والتعلّم وسجل الحافظة تبقى على جهازك. الميزتان اللتان تعتمدان على خدمة خارجية: الترجمة (عند طلبك فقط) والإملاء الصوتي (تعالجه خدمة الكلام في نظامك).','shield')}
+ ${info('كيبورد تولقار لا يرسل ولا يسجّل ما تكتبه. الاقتراحات والتعلّم وسجل الحافظة تبقى على جهازك. الميزتان اللتان تعتمدان على خدمة خارجية: الترجمة (عند طلبك فقط) والإملاء الصوتي (تعالجه خدمة الكلام في نظامك).','shield')}
  <h2>الخيارات</h2><div class="card">
  ${toggle('learn','تعلّم الكلمات','يحفظ الكلمات المتكررة على جهازك لتحسين الاقتراحات')}
  ${toggle('incognito','وضع الخصوصية','يوقف الاقتراحات والتعلّم وسجل الحافظة وزر الترجمة التلقائي في كل مكان')}</div>
@@ -1302,9 +1305,9 @@ privacy:{title:'الخصوصية والأمان',live:()=>{},render:()=>`
  </div>
  <h2>سياسة الخصوصية</h2>
  <div class="card">
-  <div class="acc"><button>ما الذي نجمعه؟${I('chev')}</button><div class="ab"><p>لا شيء. لا حسابات ولا تحليلات ولا إعلانات ولا تتبّع، ولا يرسل كيبورد هياف برو نصوصك إلى خوادمنا.</p></div></div>
+  <div class="acc"><button>ما الذي نجمعه؟${I('chev')}</button><div class="ab"><p>لا شيء. لا حسابات ولا تحليلات ولا إعلانات ولا تتبّع، ولا يرسل كيبورد تولقار نصوصك إلى خوادمنا.</p></div></div>
   <div class="acc"><button>ما الذي يُخزَّن على جهازك؟${I('chev')}</button><div class="ab"><p>إعداداتك، اختصاراتك، قاموسك الشخصي، عباراتك، الكلمات المتعلَّمة، وسجل الحافظة المؤقت. كلها محلية، وتستطيع مسحها من هذه الصفحة أو بحذف التطبيق.</p></div></div>
-  <div class="acc"><button>الخدمات الخارجية${I('chev')}</button><div class="ab"><p><b>الترجمة:</b> عند ضغطك «ترجمه» يُرسَل النص الذي تترجمه فقط إلى خدمة ترجمة عبر الإنترنت (واجهة Google Translate العامة، وMyMemory كبديل)، وتسري عليها سياسة خصوصية مزوّدها.</p><p><b>الإملاء الصوتي:</b> تعالجه خدمة التعرف على الكلام في نظامك، وليس كيبورد هياف برو.</p></div></div>
+  <div class="acc"><button>الخدمات الخارجية${I('chev')}</button><div class="ab"><p><b>الترجمة:</b> عند ضغطك «ترجمه» يُرسَل النص الذي تترجمه فقط إلى خدمة ترجمة عبر الإنترنت (واجهة Google Translate العامة، وMyMemory كبديل)، وتسري عليها سياسة خصوصية مزوّدها.</p><p><b>الإملاء الصوتي:</b> تعالجه خدمة التعرف على الكلام في نظامك، وليس كيبورد تولقار.</p></div></div>
   <div class="acc"><button>الأذونات${I('chev')}</button><div class="ab"><p>الإنترنت (للترجمة فقط) والاهتزاز (لاستجابة المفاتيح). ويمكنك اختيارياً منح إذن «الظهور فوق التطبيقات» لزر الترجمة العائم فقط. لا يطلب التطبيق إذن الميكروفون ولا الموقع ولا جهات الاتصال.</p></div></div>
  </div>`,
  bind:B=>{
@@ -1330,9 +1333,9 @@ backup:{title:'النسخ الاحتياطي',render:()=>`
  bind:()=>{
   $('#bkOut').onclick=()=>{
    const n=new Date(),p=x=>String(x).padStart(2,'0');
-   const name=`hayaf-backup-${n.getFullYear()}${p(n.getMonth()+1)}${p(n.getDate())}.json`;
+   const name=`tolqar-backup-${n.getFullYear()}${p(n.getMonth()+1)}${p(n.getDate())}.json`;
    const data=sanitize(D);
-   A.exportBackup(JSON.stringify({app:'hayaf-pro',format:1,exportedAt:n.toISOString(),appVersion:st.version||'',data},null,1),name);
+   A.exportBackup(JSON.stringify({app:'tolqar-keyboard',format:1,exportedAt:n.toISOString(),appVersion:st.version||'',data},null,1),name);
   };
   $('#bkIn').onclick=()=>A.importBackup();
  }},
@@ -1352,14 +1355,14 @@ help:{title:'المساعدة والدعم',render:()=>`
  <div class="card pad"><div class="diag" id="dg"></div><div style="display:flex;gap:8px;margin-top:8px"><button class="btn" id="dgRun">تشغيل الفحص</button><button class="btn ghost" id="dgCp" style="width:44%">${I('copy')}نسخ</button></div></div>
  <h2>حل المشكلات</h2>
  <div class="card">
-  <div class="acc"><button>الإعدادات لا تُطبَّق${I('chev')}</button><div class="ab"><p>تُحمَّل الإعدادات كلما فتحت الكيبورد. أغلقه وافتحه من جديد، وتأكد أن «كيبورد هياف برو» هي اللوحة المختارة من الصفحة الرئيسية.</p></div></div>
+  <div class="acc"><button>الإعدادات لا تُطبَّق${I('chev')}</button><div class="ab"><p>تُحمَّل الإعدادات كلما فتحت الكيبورد. أغلقه وافتحه من جديد، وتأكد أن «كيبورد تولقار» هي اللوحة المختارة من الصفحة الرئيسية.</p></div></div>
   <div class="acc"><button>الكتابة الصوتية لا تعمل${I('chev')}</button><div class="ab"><p>تحتاج خدمة التعرف على الكلام في جهازك (Google). اضغط «تشغيل الفحص» أعلاه للتأكد من توفرها، وتحقق من الإنترنت ولغة الإملاء. لا تعمل في حقول كلمات المرور.</p></div></div>
   <div class="acc"><button>الترجمة لا تعمل${I('chev')}</button><div class="ab"><p>تحتاج إنترنت. انسخ النص أو حدّده ثم اضغط «ترجمه». لا تعمل في حقول كلمات المرور.</p></div></div>
-  <div class="acc"><button>الزر العائم «ترجمه» لا يظهر فوق التطبيقات${I('chev')}</button><div class="ab"><p>فعّل «انسخ للترجمة (زر عائم)» من «المميزات ${II('arrL')} الترجمة»، وامنح هياف إذن «الظهور فوق التطبيقات» من إعدادات النظام، وتأكد أن «كيبورد هياف برو» هي لوحة المفاتيح المختارة. لا يظهر مع النصوص الحساسة ولا في وضع الخصوصية.</p></div></div>
+  <div class="acc"><button>الزر العائم «ترجمه» لا يظهر فوق التطبيقات${I('chev')}</button><div class="ab"><p>فعّل «انسخ للترجمة (زر عائم)» من «المميزات ${II('arrL')} الترجمة»، وامنح تولقار إذن «الظهور فوق التطبيقات» من إعدادات النظام، وتأكد أن «كيبورد تولقار» هي لوحة المفاتيح المختارة. لا يظهر مع النصوص الحساسة ولا في وضع الخصوصية.</p></div></div>
   <div class="acc"><button>لا يظهر زر «ترجمه» عند النسخ${I('chev')}</button><div class="ab"><p>تأكد أنه مفعّل من «المميزات ${II('arrL')} الترجمة». لا يظهر مع النصوص المعلَّمة حساسة، ولا في وضع الخصوصية أو حقول كلمات المرور.</p></div></div>
   <div class="acc"><button>لا تظهر اقتراحات${I('chev')}</button><div class="ab"><p>الاقتراحات معطّلة في حقول كلمات المرور ووضع الخصوصية. تأكد أن «اقتراحات الكلمات» مفعّلة من «الكتابة والاقتراحات».</p></div></div>
   <div class="acc"><button>الكتابة بالسحب لا تتعرف على الكلمة${I('chev')}</button><div class="ab"><p>أضف الكلمة إلى «قاموسي الشخصي» ثم اسحب مجدداً مروراً بحروفها. تعمل على الحروف العادية فقط وفي حقول النص العادية.</p></div></div>
-  <div class="acc"><button>الكيبورد لا يظهر${I('chev')}</button><div class="ab"><p>من الصفحة الرئيسية فعّل «كيبورد هياف برو» في إعدادات النظام، ثم اختَرها كلوحة أساسية.</p></div></div>
+  <div class="acc"><button>الكيبورد لا يظهر${I('chev')}</button><div class="ab"><p>من الصفحة الرئيسية فعّل «كيبورد تولقار» في إعدادات النظام، ثم اختَرها كلوحة أساسية.</p></div></div>
  </div>
  <h2>تواصل معنا</h2>
  <div class="card flat">
@@ -1372,18 +1375,18 @@ help:{title:'المساعدة والدعم',render:()=>`
    $('#dg').innerHTML=r('الكيبورد مفعّل',st.enabled,st.enabled?'نعم '+II('check'):'لا '+II('x'))+r('الكيبورد الأساسي',st.selected,st.selected?'نعم '+II('check'):'لا '+II('x'))+r('التعرف على الصوت',x.v,x.v?'متوفر '+II('check'):'غير متوفر '+II('x'))+`<div class="row"><span>الجهاز</span><span class="val" style="direction:ltr">Android ${esc(x.d.android||'?')} · ${esc((x.d.brand||'')+' '+(x.d.model||''))}</span></div>`;};
   run();$('#dgRun').onclick=()=>{run();toast('تم الفحص')};
   $('#dgCp').onclick=()=>{A.copy(diagText());toast('تم نسخ التقرير')};
-  $('#hBug').onclick=()=>A.mail(SUPPORT,'بلاغ مشكلة — كيبورد هياف برو',`وصف المشكلة:\n\n\n—— معلومات تقنية ——\n${diagText()}`);
-  $('#hMail').onclick=()=>A.mail(SUPPORT,'استفسار — كيبورد هياف برو','');
+  $('#hBug').onclick=()=>A.mail(SUPPORT,'بلاغ مشكلة — كيبورد تولقار',`وصف المشكلة:\n\n\n—— معلومات تقنية ——\n${diagText()}`);
+  $('#hMail').onclick=()=>A.mail(SUPPORT,'استفسار — كيبورد تولقار','');
  }},
 
 share:{title:'شارك التطبيق',render:()=>`
- <div class="aboutHero"><div class="lg">${I('share').replace('<svg','<svg style="width:46px;height:46px;stroke:var(--accent);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round"')}</div><b>شارك كيبورد هياف برو</b><span>ساعد أصدقاءك على كتابة أذكى وأسرع</span></div>
+ <div class="aboutHero"><div class="lg">${I('share').replace('<svg','<svg style="width:46px;height:46px;stroke:var(--accent);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round"')}</div><b>شارك كيبورد تولقار</b><span>ساعد أصدقاءك على كتابة أذكى وأسرع</span></div>
  <div class="card pad"><div class="note" style="padding:0;color:var(--text)" id="shTxt"></div></div>
  <div style="display:flex;flex-direction:column;gap:10px"><button class="btn" id="shGo">${I('share')}مشاركة</button><button class="btn ghost" id="shCp">${I('copy')}نسخ الرابط</button></div>`,
  bind:()=>{$('#shTxt').textContent=SHARE_TEXT;$('#shGo').onclick=()=>A.share(SHARE_TEXT);$('#shCp').onclick=()=>{A.copy(SITE);toast('تم نسخ الرابط')}}},
 
 about:{title:'حول التطبيق',render:()=>`
- <div class="aboutHero"><div class="lg" id="abLogo">هـ</div><b>كيبورد هياف برو</b>
+ <div class="aboutHero"><div class="lg" id="abLogo">T</div><b>كيبورد تولقار</b>
   <div class="stats"><i>الإصدار <b>${esc(st.version||'—')}</b></i><i><b>بلا إعلانات</b></i><i>Android <b>7+</b></i></div></div>
  <h2>التطبيق</h2>
  <div class="card"><div class="kv" id="abVer"><span>الإصدار</span><span>${esc(st.version||'—')}</span></div>
@@ -1400,11 +1403,10 @@ about:{title:'حول التطبيق',render:()=>`
  <h2>تراخيص المصادر المفتوحة</h2>
  <div class="card">
   <div class="acc"><button>IBM Plex Sans Arabic${I('chev')}</button><div class="ab"><p>خط الواجهة، من IBM، بترخيص SIL Open Font License 1.1 (OFL). يُسمح باستخدامه وتضمينه وتوزيعه بحرية مع الإبقاء على إشعار الترخيص.</p></div></div>
-  <div class="acc"><button>خدمات الترجمة${I('chev')}</button><div class="ab"><p>تستخدم الترجمة واجهة Google Translate العامة، وMyMemory كبديل، عبر الإنترنت. هذه خدمات خارجية وليست مكتبات مضمّنة في التطبيق، وتخضع لشروط مزوّديها.</p></div></div>
  </div>`,
  bind:B=>{
   B.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>A.openUrl(b.dataset.u));
-  $('#abMail').onclick=()=>A.mail(SUPPORT,'تواصل — كيبورد هياف برو','');
+  $('#abMail').onclick=()=>A.mail(SUPPORT,'تواصل — كيبورد تولقار','');
   $('#abPriv').onclick=()=>openPage('privacy');
  }}
 };
@@ -1420,7 +1422,7 @@ function imported(text){
   if(subOpen!=='backup')return;
   const box=$('#bkPrev');if(!box)return;
   let obj=null;try{obj=JSON.parse(text)}catch(e){}
-  if(!obj||obj.app!=='hayaf-pro'||!obj.data){box.innerHTML='';toast('ملف غير صالح: ليس نسخة من كيبورد هياف برو');return}
+  if(!obj||(obj.app!=='tolqar-keyboard'&&obj.app!=='hayaf-pro')||!obj.data){box.innerHTML='';toast('ملف غير صالح: ليس نسخة من كيبورد تولقار');return}
   const d=sanitize(obj.data),n=Object.keys(d).length;
   if(!n){box.innerHTML='';toast('الملف لا يحتوي إعدادات صالحة');return}
   pendingImport=d;

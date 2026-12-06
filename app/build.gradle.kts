@@ -16,8 +16,8 @@ android {
         minSdk = 24
         targetSdk = 34
         // Must stay higher than every previously installed build (last: 71) so Android accepts it as an update.
-        versionCode = 90
-        versionName = "1.0.19"
+        versionCode = 91
+        versionName = "1.0.20"
     }
 
     // Keep the original signing identity so this build can update the installed app.
@@ -51,6 +51,6 @@ android {
 // A release build must never be produced with the wrong (debug) key: it could not update the installed app.
 gradle.taskGraph.whenReady {
     if (allTasks.any { it.name.contains("Release") && it.project == project } && !hayafKeystore.exists()) {
-        throw GradleException("Missing app/hayaf.jks: release builds must be signed with the Hayaf key.")
+        throw GradleException("Missing app/hayaf.jks: release builds must be signed with the release key.")
     }
 }
