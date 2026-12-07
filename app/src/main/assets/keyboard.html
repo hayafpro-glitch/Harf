@@ -1691,11 +1691,17 @@ document.addEventListener('pointermove',e=>{
     if(!q.on&&Math.hypot(x-q.x0,y-q.y0)>42/(S.swipeSens||1)){q.on=true;clearTimeout(p.t);hidePreview();p.el.classList.remove('active');q.keys=swKeys();trailStart()}
     if(q.on){const k=swHit(q.keys,x,y);if(k&&k.ch!==q.seq[q.seq.length-1])q.seq.push(k.ch);trailDraw(q.pts);return}
   }
+  if(p.sp.type==='bksp'&&S.bkSwipe!==false){
+    /* حذف بالسحب: كل مسافة باتجاه بداية النص تحذف كلمة، ويتوقف التكرار بالحرف */
+    const dx=(e.clientX-p.bx)*(S.lang==='ar'?1:-1);
+    if(dx>=36){p.bkSw=p.done=true;clearTimeout(p.t);p.bx=e.clientX;try{A.deleteWord()}catch(_){}gvib(8);p.el.classList.add('swiping')}
+    return;
+  }
   if(p.sp.type==='space'&&S.spaceCursor!==false){
     if(Math.abs(e.clientX-p.x0)>10){p.moved=true;clearTimeout(p.t)}
-    const dx=e.clientX-p.bx;
-    if(p.moved&&Math.abs(dx)>=12){
-      const steps=Math.trunc(dx/12);p.bx+=steps*12;
+    const dx=e.clientX-p.bx,st=12/(S.cursorSens||1);
+    if(p.moved&&Math.abs(dx)>=st){
+      const steps=Math.trunc(dx/st);p.bx+=steps*st;
       A.move(S.lang==='ar'?-steps:steps);p.el.classList.add('swiping');
       gvib(3);
     }
@@ -1709,6 +1715,7 @@ function finish(p,commit){
   if(p.sw&&p.sw.on)setTimeout(trailClear,90);
   if(p.pop){const v=p.pop[p.sel];closePopup();if(commit&&v){if(v==='☺'){S.mode='emoji';render()}else typeChar(v)}return}
   if(p.kash){updateSugg();return}
+  if(p.bkSw){autoSpace=false;afterInput();return}
   if(!commit||p.done)return;
   if(p.sw&&p.sw.on){if(p.sw.seq.length<2){typeChar(p.sp.ch);return}commitSwipe(p.sw);return}
   const sp=p.sp;

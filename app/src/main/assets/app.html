@@ -526,7 +526,7 @@ const THEMES=[
 const SOUND_STYLES=['classic','soft','click','mech','thock','laptop','glass','pluck','bubble'];
 /* يرحّل أسماء الأنماط القديمة: iphone صار soft، وأي نمط محذوف يرجع للأساسي (أو لاتباع العام في المفاتيح الفردية) */
 function fixSound(o){['soundStyle','soundStyleLetters','soundStyleSpace','soundStyleDelete','soundStyleEnter','soundStyleToolbar'].forEach(k=>{const v=o[k];if(v===undefined)return;o[k]=v==='iphone'?'soft':(SOUND_STYLES.includes(v)||(k!=='soundStyle'&&v==='inherit'))?v:(k==='soundStyle'?'classic':'inherit')});return o}
-const D={lang:'ar',digits:'western',sound:true,soundStyle:'classic',soundStyleLetters:'inherit',soundStyleSpace:'inherit',soundStyleDelete:'inherit',soundStyleEnter:'inherit',soundStyleToolbar:'inherit',soundVolume:65,soundLetters:true,soundSpace:true,soundDelete:true,soundEnter:true,soundToolbar:true,vibrate:false,vibrateAdaptive:true,vibrateGestures:true,vibrateLetters:true,vibrateSpace:true,vibrateDelete:true,vibrateEnter:true,vibrateToolbar:true,vibrateStyle:'medium',vibrateIntensity:70,vibrateCustomMs:12,preview:true,theme:'tolqar',kh:55,khl:100,kr:-1,kbot:0,kop:100,kbr:false,k3d:false,kgl:'off',tbs:100,gx:-1,gy:-1,rw:[100,100,100,100,100],dblSpace:true,numRow:true,kw:100,fs:100,al:'center',tbMode:'auto',fx:'pop',anim:true,
+const D={lang:'ar',digits:'western',sound:true,soundStyle:'classic',soundStyleLetters:'inherit',soundStyleSpace:'inherit',soundStyleDelete:'inherit',soundStyleEnter:'inherit',soundStyleToolbar:'inherit',soundVolume:65,soundLetters:true,soundSpace:true,soundDelete:true,soundEnter:true,soundToolbar:true,vibrate:false,vibrateAdaptive:true,vibrateGestures:true,vibrateLetters:true,vibrateSpace:true,vibrateDelete:true,vibrateEnter:true,vibrateToolbar:true,vibrateStyle:'medium',vibrateIntensity:70,vibrateCustomMs:12,preview:true,theme:'tolqar',kh:55,bkSwipe:true,cursorSens:1,khl:100,kr:-1,kbot:0,kop:100,kbr:false,k3d:false,kgl:'off',tbs:100,gx:-1,gy:-1,rw:[100,100,100,100,100],dblSpace:true,numRow:true,kw:100,fs:100,al:'center',tbMode:'auto',fx:'pop',anim:true,
   phrases:[],phraseGroups:null,shortcuts:[],userWords:[],trChip:true,trFloat:false,trTo:'auto',trTarget:'auto',trSide:'right',trY:30,trSize:1,trHide:8,
   learn:true,incognito:false,sgShow:true,sgAuto:true,sgStay:true,sgWords:true,sgNext:true,sgEmoji:true,autoFix:true,appGlass:true,arabizi:false,autoCap:true,kashEnter:true,kafSwap:true,scOn:true,scSpace:true,
   swipe:true,swipeTrail:true,swipeSens:1,spaceCursor:true,voiceKey:true,voiceLang:'auto',voiceSpace:true,appLang:'ar',customThemes:[],stat_words:0,stat_clips:0,clipOn:true,clMax:200,clTtl:0,clOrder:'new'};
@@ -535,8 +535,8 @@ function reloadD(){try{Object.assign(D,JSON.parse(A.loadSettings()||'{}'))}catch
 reloadD();
 function set(k,v){D[k]=v;try{A.saveSettings(JSON.stringify({[k]:v}))}catch(e){}if(k==='theme'||k==='appTheme')applyTheme()}
 const SCHEMA={
- bool:['sound','soundLetters','soundSpace','soundDelete','soundEnter','soundToolbar','vibrate','vibrateAdaptive','vibrateGestures','vibrateLetters','vibrateSpace','vibrateDelete','vibrateEnter','vibrateToolbar','preview','kbr','k3d','dblSpace','numRow','anim','trChip','trFloat','learn','incognito','sgShow','sgStay','sgAuto','sgWords','sgNext','sgEmoji','autoFix','appGlass','arabizi','autoCap','kashEnter','kafSwap','scOn','scSpace','swipe','swipeTrail','spaceCursor','voiceKey','voiceSpace','clipOn'],
- num:{clMax:[20,200],clTtl:[0,90],soundVolume:[0,100],vibrateIntensity:[1,100],vibrateCustomMs:[1,60],kh:[34,72],khl:[60,100],kr:[-1,20],kbot:[0,48],kop:[30,100],tbs:[80,130],gx:[-1,16],gy:[-1,20],kw:[50,100],fs:[80,150],swipeSens:[.5,2],trSize:[.7,1.5],trY:[0,100],trHide:[3,20]},
+ bool:['sound','soundLetters','soundSpace','soundDelete','soundEnter','soundToolbar','vibrate','vibrateAdaptive','vibrateGestures','vibrateLetters','vibrateSpace','vibrateDelete','vibrateEnter','vibrateToolbar','preview','bkSwipe','kbr','k3d','dblSpace','numRow','anim','trChip','trFloat','learn','incognito','sgShow','sgStay','sgAuto','sgWords','sgNext','sgEmoji','autoFix','appGlass','arabizi','autoCap','kashEnter','kafSwap','scOn','scSpace','swipe','swipeTrail','spaceCursor','voiceKey','voiceSpace','clipOn'],
+ num:{clMax:[20,200],clTtl:[0,90],soundVolume:[0,100],vibrateIntensity:[1,100],vibrateCustomMs:[1,60],kh:[34,72],khl:[60,100],kr:[-1,20],kbot:[0,48],kop:[30,100],tbs:[80,130],gx:[-1,16],gy:[-1,20],kw:[50,100],fs:[80,150],swipeSens:[.5,2],cursorSens:[.5,2],trSize:[.7,1.5],trY:[0,100],trHide:[3,20]},
  en:{clOrder:['new','old'],soundStyle:SOUND_STYLES,soundStyleLetters:['inherit',...SOUND_STYLES],soundStyleSpace:['inherit',...SOUND_STYLES],soundStyleDelete:['inherit',...SOUND_STYLES],soundStyleEnter:['inherit',...SOUND_STYLES],soundStyleToolbar:['inherit',...SOUND_STYLES],vibrateStyle:['light','medium','strong','custom'],lang:['ar','en'],digits:['western','arabic'],theme:THEMES.map(t=>t.id),al:['center','left','right'],tbMode:['auto','show','hide'],fx:['none','pop','ripple','glow'],kgl:['off','soft','strong'],trTo:['auto',...LANGS.map(x=>x[0])],trSide:['right','left','center'],voiceLang:VLANGS.map(x=>x[0]),trTarget:['auto','ar','en'],appLang:['ar']}
 };
 function sanitize(o){
@@ -850,7 +850,6 @@ const FEATURES=[
   ['tbar','tbar','ترتيب الأشرطة','رتّب أزرار الشريطين بالسحب وأخفِ ما لا تحتاجه',null,'شريط أدوات ترتيب أزرار اقتراحات']]],
  ['محرّك الكتابة','الطبقة الأساسية للكتابة: تنبؤ وتصحيح ومعالجة محلية دون إنترنت.',[
   ['typing','type','الكتابة والاقتراحات','توقّع الكلمة التالية، تصحيح تلقائي، قاموس شخصي',()=>stOn(D.sgShow!==false),'اقتراحات تنبؤ تصحيح قاموس كلمات رموز تعبيرية'],
-  ['swipe','swipe','الكتابة بالسحب','اسحب عبر الحروف، أثر السحب، ومؤشر بالمسافة',()=>stOn(D.swipe!==false),'سحب تمرير gesture حساسية'],
   ['voice','mic','الإدخال الصوتي','إملاء بمفتاح مخصص ولغة قابلة للاختيار',()=>stOn(D.voiceKey!==false),'صوت إملاء ميكروفون'],
   ['langtype','globe','اللغات والكتابة','الأرقام، تكبير الحرف، وشريط الأدوات',null,'لغات عربي انجليزي أرقام تكبير حرف']]],
  ['الإنتاجية والاختصارات','اختصر الوقت: توسيع نصوص، عبارات جاهزة، وترجمة فورية.',[
@@ -860,7 +859,8 @@ const FEATURES=[
  ['البيانات داخل الكيبورد','سجل الحافظة وكلمات المرور، تعملان من داخل لوحة المفاتيح وتبقيان على جهازك.',[
   ['clipboard','clip','الحافظة','سجل النسخ بتبويبات وتثبيت وحذف تلقائي',()=>stOn(D.clipOn!==false),'حافظة نسخ سجل لصق ترتيب حذف تلقائي'],
   ['vault','lock','كلمات المرور','حساباتك وبطاقاتك والآيبان وملاحظاتك… تكتبها ببصمة، وتُعبّأ تلقائياً في المواقع والتطبيقات',null,'كلمات المرور خزنة باسورد حسابات بطاقات بنك ايبان آيبان هوية بصمة سر مفاتيح ملء تلقائي autofill تعبئة تلقائية رمز تحقق 2fa otp مصادق']]],
- ['الصوت واللمس','ردّ فعل الكتابة: أنماط صوتية لكل مفتاح واهتزاز ذكي.',[
+ ['السحب واللمس والاهتزاز','إيماءات الكتابة، وردّ فعل الضغط: أنماط صوتية لكل مفتاح واهتزاز ذكي.',[
+  ['swipe','swipe','الإيماءات','الكتابة بالسحب، تحريك المؤشر، الحذف بالسحب',()=>stOn(D.swipe!==false||D.spaceCursor!==false||D.bkSwipe!==false),'إيماءات سحب تمرير gesture حساسية مؤشر مسافة حذف كلمة'],
   ['soundpro','sound','صوت كيبورد تولقار برو','تسعة أنماط صوتية لكل مفتاح، واهتزاز ذكي مستقل',()=>stOn(D.sound||D.vibrate),'صوت نقر لوحة مفاتيح نغمة صوت الحروف المسافة حذف انتر اهتزاز لمس شدة haptic']]]
 ];
 const featVal=v=>typeof v==='function'?v():v;
@@ -878,6 +878,7 @@ function renderCustom(){
 
 /* ---------- المزيد ---------- */
 const NEWS=[
+ ['قسم «الإيماءات»','صار الكتابة بالسحب وتحريك المؤشر والحذف بالسحب في صفحة واحدة مرتّبة، ومعها قسم «السحب واللمس والاهتزاز» في المميزات. جديد: حذف كلمة كاملة بسحب مفتاح الحذف، وضبط سرعة المؤشر.'],
  ['صفحة المظهر أُعيد ترتيبها','تخصيص الكيبورد صار بأقسام واضحة: الواجهة، الخلفية والزجاج، شكل الأزرار، الإحساس عند الضغط، الحروف، الكيبورد، الشريط، مع معاينة حيّة. وأُضيف انحناء الزوايا، شفافية الأزرار، الإطار، الأبعاد الثلاثة، التوهّج، ارتفاع أفقي مستقل، مسافة من الأسفل، وحجم الشريط.'],
  ['«المميزات» أعيد تنظيمها','كل ما يعمل داخل الكيبورد صار في «المميزات» بتسلسل واضح: المظهر، محرّك الكتابة، الإنتاجية والاختصارات، البيانات داخل الكيبورد، ثم الصوت واللمس، مع حالة التفعيل لكل ميزة. وبقي «المزيد» للتطبيق والخصوصية والنسخ الاحتياطي والدعم، والبحث فيه يصل لكل الميزات.'],
  ['النسخ الاحتياطي إلى Google Drive','دخول بحساب Google ونسخة احتياطية واسترجاع من مجلد خاص بالتطبيق، دون أي خادم وسيط.'],
@@ -1338,7 +1339,7 @@ copytr:{title:'انسخ وترجم',render:()=>`
   setTimeout(trPreview,60);setTimeout(trPreview,300);
  }},
 
-swipe:{title:'الكتابة بالسحب',render:()=>`
+swipe:{title:'الإيماءات',render:()=>`
  <div class="demo"><svg viewBox="0 0 320 130" aria-hidden="true">
   <g fill="var(--key)"><rect x="6" y="8" width="28" height="34" rx="6"/><rect x="38" y="8" width="28" height="34" rx="6"/><rect x="70" y="8" width="28" height="34" rx="6"/><rect x="102" y="8" width="28" height="34" rx="6"/><rect x="134" y="8" width="28" height="34" rx="6"/><rect x="166" y="8" width="28" height="34" rx="6"/><rect x="198" y="8" width="28" height="34" rx="6"/><rect x="230" y="8" width="28" height="34" rx="6"/><rect x="262" y="8" width="28" height="34" rx="6"/>
   <rect x="22" y="48" width="28" height="34" rx="6"/><rect x="54" y="48" width="28" height="34" rx="6"/><rect x="86" y="48" width="28" height="34" rx="6"/><rect x="118" y="48" width="28" height="34" rx="6"/><rect x="150" y="48" width="28" height="34" rx="6"/><rect x="182" y="48" width="28" height="34" rx="6"/><rect x="214" y="48" width="28" height="34" rx="6"/><rect x="246" y="48" width="28" height="34" rx="6"/></g>
@@ -1346,15 +1347,25 @@ swipe:{title:'الكتابة بالسحب',render:()=>`
   <path class="trail" d="M132 66 C120 40 100 30 84 26 C110 60 220 70 260 66 C270 50 274 40 276 28" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
   <circle cx="132" cy="66" r="6" fill="var(--accent)"/>
   <text x="160" y="116" fill="var(--text)" font-size="14" text-anchor="middle" font-family="sans-serif">h › e › l › o  =  hello</text></svg></div>
+ <h2>الكتابة بالسحب</h2>
  <div class="card">
  ${toggle('swipe','الكتابة بالسحب','اسحب عبر الحروف دون رفع إصبعك')}
  ${toggle('swipeTrail','إظهار أثر السحب')}
  ${range('swipeSens','الحساسية',.5,2,'',.1,'x')}</div>
- <h2>الإيماءات</h2><div class="card">
- ${toggle('spaceCursor','تحريك المؤشر بمفتاح المسافة','اسحب يميناً أو يساراً على المسافة')}</div>
+ <h2>تحريك المؤشر</h2>
+ <div class="card">
+ ${toggle('spaceCursor','تحريك المؤشر بمفتاح المسافة','اسحب يميناً أو يساراً على المسافة')}
+ ${range('cursorSens','سرعة المؤشر',.5,2,'',.1,'x')}</div>
+ <h2>الحذف بالسحب</h2>
+ <div class="card">
+ ${toggle('bkSwipe','الحذف بالسحب','اسحب من مفتاح الحذف باتجاه بداية النص لحذف كلمة كاملة بكل مسافة')}
+ <div class="hint2" style="margin:0 14px 10px">في العربية اسحب لليمين، وفي الإنجليزية لليسار. الضغط المطوّل يبقى حذفاً بالحرف كما هو.</div></div>
+ <h2>اللمس</h2>
+ <div class="card"><div class="row"><div>اهتزاز الإيماءات<small>يُضبط مع شدة الاهتزاز وأنماط الصوت</small></div><button class="btn sm ghost" data-go="soundpro">فتح</button></div></div>
  ${tryBox()}
  ${info('تطابق الكتابة بالسحب مساركَ مع كلمات قاموس اللوحة وكلماتك المتعلَّمة وقاموسك الشخصي، فتتحسّن كلما كتبت أكثر. بعد السحب تظهر بدائل في شريط الاقتراحات لتصحيح الكلمة بلمسة. تعمل في حقول النص العادية على الحروف العربية والإنجليزية.','swipe')}
- <div class="card pad"><ul class="tips num"><li>ابدأ بالحرف الأول وانتهِ عند الأخير مروراً بحروف الكلمة.</li><li>إن لم تُعرف الكلمة أضفها إلى «قاموسي الشخصي» ثم اسحب مجدداً.</li><li>قلّل الحساسية إن حسبت اللمسات العادية سحباً، وزِدها إن أردت بدء السحب بحركة أقصر.</li></ul></div>`},
+ <div class="card pad"><ul class="tips num"><li>الكتابة: ابدأ بالحرف الأول وانتهِ عند الأخير مروراً بحروف الكلمة. وإن لم تُعرف الكلمة أضفها إلى «قاموسي الشخصي».</li><li>المؤشر: ابدأ السحب من منتصف المسافة، وزِد السرعة إن احتجت حركة أقل لقطع المسافة نفسها.</li><li>الحذف: كل مسافة تسحبها تحذف كلمة، فارفع إصبعك عند الكلمة التي تريد التوقف عندها.</li><li>قلّل حساسية الكتابة بالسحب إن حسبت اللمسات العادية سحباً.</li></ul></div>`,
+ bind:B=>{B.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>openPage(b.dataset.go))}},
 
 voice:{title:'الإدخال الصوتي',live:()=>{const e=$('#vStat');if(e)vFill()},render:()=>`
  <div class="card diag" style="margin-top:14px"><div class="row"><span>خدمة التعرف على الصوت</span><span id="vStat">—</span></div></div>
