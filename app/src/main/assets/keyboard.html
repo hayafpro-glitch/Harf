@@ -431,6 +431,8 @@ input[type=range]{accent-color:var(--accent);width:140px}
 .cl-el{flex:0 0 auto;font-size:12px;color:var(--muted)}
 .cl-evt{flex:1;min-width:0;white-space:pre-wrap;word-break:break-word;unicode-bidi:plaintext;text-align:start;font-size:16px;line-height:1.5}
 .cl-evt.ph{color:var(--muted);opacity:.7}
+.toolbar{height:calc(38px*var(--tbs,1))}
+.tb{height:calc(34px*var(--tbs,1))}
 </style>
 </head>
 <body>
@@ -1462,8 +1464,17 @@ function render(){
     if(ct.bi&&/^data:image\//.test(ct.bi)){sp('--bgImg','url("'+ct.bi+'")');sp('--bgDim',(ct.bd==null?30:ct.bd)/100);sp('--bgBlur',(ct.bb|0)+'px');sp('--bgZ',((ct.bz==null?100:ct.bz)/100).toFixed(2));sp('--bgX',(ct.bx|0)+'%');sp('--bgY',(ct.by|0)+'%')}
     if(ct.lo!==0){sp('--gx',(ct.gx==null?5:ct.gx)+'px');sp('--gy',(ct.gy==null?9:ct.gy)+'px')}else{root.style.removeProperty('--gx');root.style.removeProperty('--gy')}}
   else{Object.values(CP).concat(['--text'],XP).forEach(p=>root.style.removeProperty(p));root.dataset.theme=S.theme}
-  root.style.setProperty('--kh',S.kh+'px');
+  root.style.setProperty('--kh',(S.kh*((+S.khl>=60&&+S.khl<100&&innerWidth>innerHeight)?S.khl/100:1)).toFixed(1)+'px');if(+S.kr>=0)root.style.setProperty('--kr',(+S.kr)+'px');kbdEl.style.paddingBottom=(8+(+S.kbot>0?Math.min(48,+S.kbot):0))+'px';
   if(S.gx>=0)root.style.setProperty('--gx',S.gx+'px');if(S.gy>=0)root.style.setProperty('--gy',S.gy+'px');
+  /* خيارات الشكل العامة: شفافية وإطار وتوهّج وتجسيم، تُطبَّق فوق أي ثيم */
+  {const sp=(n,v)=>root.style.setProperty(n,v),kop=+S.kop;
+   if(kop>=30&&kop<100&&!(ct&&ct.gr)){sp('--keyBg','color-mix(in srgb,var(--key) '+kop+'%,transparent)');sp('--key2Bg','color-mix(in srgb,var(--key2) '+kop+'%,transparent)')}
+   const ex=[];
+   if(S.kbr)ex.push('inset 0 0 0 1px color-mix(in srgb,var(--keyText) 28%,transparent)');
+   if(S.k3d)ex.push('inset 0 1px 0 rgba(255,255,255,.3)','inset 0 -2px 0 rgba(0,0,0,.28)','0 3px 0 rgba(0,0,0,.4)');
+   if(S.kgl==='soft'||S.kgl==='strong'){const st=S.kgl==='soft';ex.push('0 0 '+(st?6:12)+'px color-mix(in srgb,var(--accent) '+(st?45:70)+'%,transparent)')}
+   if(ex.length){let b=root.style.getPropertyValue('--shadow').trim();if(!b)b=getComputedStyle(root).getPropertyValue('--shadow').trim();sp('--shadow',(b&&b!=='none'?b+',':'')+ex.join(','))}
+   sp('--tbs',(+S.tbs>=80&&+S.tbs<=130)?(S.tbs/100).toFixed(2):'1')}
   kbdEl.classList.toggle('bgimg',!!(ct&&ct.bi&&/^data:image\//.test(ct.bi)));
   keysEl.innerHTML='';buildToolbars();syncLangBtns();
   const dir=S.lang==='ar'?'rtl':'ltr';
@@ -2463,6 +2474,7 @@ if(!window.Android&&!PREVIEW){const t=$('#devta');['input','click','keyup'].forE
 
 /* ---------- init ---------- */
 try{start(JSON.parse(A.editorInfo()))}catch(e){start({})}
+let _land=innerWidth>innerHeight;addEventListener('resize',()=>{const l=innerWidth>innerHeight;if(l!==_land){_land=l;if(+S.khl>=60&&+S.khl<100)try{render()}catch(e){}}});
 if(PREVIEW){
   window.addEventListener('message',e=>{const d=e.data;if(!d||d.harf!=='cfg')return;
     Object.assign(S,d.s||{});

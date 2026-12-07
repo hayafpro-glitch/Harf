@@ -526,7 +526,7 @@ const THEMES=[
 const SOUND_STYLES=['classic','soft','click','mech','thock','laptop','glass','pluck','bubble'];
 /* يرحّل أسماء الأنماط القديمة: iphone صار soft، وأي نمط محذوف يرجع للأساسي (أو لاتباع العام في المفاتيح الفردية) */
 function fixSound(o){['soundStyle','soundStyleLetters','soundStyleSpace','soundStyleDelete','soundStyleEnter','soundStyleToolbar'].forEach(k=>{const v=o[k];if(v===undefined)return;o[k]=v==='iphone'?'soft':(SOUND_STYLES.includes(v)||(k!=='soundStyle'&&v==='inherit'))?v:(k==='soundStyle'?'classic':'inherit')});return o}
-const D={lang:'ar',digits:'western',sound:true,soundStyle:'classic',soundStyleLetters:'inherit',soundStyleSpace:'inherit',soundStyleDelete:'inherit',soundStyleEnter:'inherit',soundStyleToolbar:'inherit',soundVolume:65,soundLetters:true,soundSpace:true,soundDelete:true,soundEnter:true,soundToolbar:true,vibrate:false,vibrateAdaptive:true,vibrateGestures:true,vibrateLetters:true,vibrateSpace:true,vibrateDelete:true,vibrateEnter:true,vibrateToolbar:true,vibrateStyle:'medium',vibrateIntensity:70,vibrateCustomMs:12,preview:true,theme:'tolqar',kh:55,gx:-1,gy:-1,rw:[100,100,100,100,100],dblSpace:true,numRow:true,kw:100,fs:100,al:'center',tbMode:'auto',fx:'pop',anim:true,
+const D={lang:'ar',digits:'western',sound:true,soundStyle:'classic',soundStyleLetters:'inherit',soundStyleSpace:'inherit',soundStyleDelete:'inherit',soundStyleEnter:'inherit',soundStyleToolbar:'inherit',soundVolume:65,soundLetters:true,soundSpace:true,soundDelete:true,soundEnter:true,soundToolbar:true,vibrate:false,vibrateAdaptive:true,vibrateGestures:true,vibrateLetters:true,vibrateSpace:true,vibrateDelete:true,vibrateEnter:true,vibrateToolbar:true,vibrateStyle:'medium',vibrateIntensity:70,vibrateCustomMs:12,preview:true,theme:'tolqar',kh:55,khl:100,kr:-1,kbot:0,kop:100,kbr:false,k3d:false,kgl:'off',tbs:100,gx:-1,gy:-1,rw:[100,100,100,100,100],dblSpace:true,numRow:true,kw:100,fs:100,al:'center',tbMode:'auto',fx:'pop',anim:true,
   phrases:[],phraseGroups:null,shortcuts:[],userWords:[],trChip:true,trFloat:false,trTo:'auto',trTarget:'auto',trSide:'right',trY:30,trSize:1,trHide:8,
   learn:true,incognito:false,sgShow:true,sgAuto:true,sgStay:true,sgWords:true,sgNext:true,sgEmoji:true,autoFix:true,appGlass:true,arabizi:false,autoCap:true,kashEnter:true,kafSwap:true,scOn:true,scSpace:true,
   swipe:true,swipeTrail:true,swipeSens:1,spaceCursor:true,voiceKey:true,voiceLang:'auto',voiceSpace:true,appLang:'ar',customThemes:[],stat_words:0,stat_clips:0,clipOn:true,clMax:200,clTtl:0,clOrder:'new'};
@@ -535,9 +535,9 @@ function reloadD(){try{Object.assign(D,JSON.parse(A.loadSettings()||'{}'))}catch
 reloadD();
 function set(k,v){D[k]=v;try{A.saveSettings(JSON.stringify({[k]:v}))}catch(e){}if(k==='theme'||k==='appTheme')applyTheme()}
 const SCHEMA={
- bool:['sound','soundLetters','soundSpace','soundDelete','soundEnter','soundToolbar','vibrate','vibrateAdaptive','vibrateGestures','vibrateLetters','vibrateSpace','vibrateDelete','vibrateEnter','vibrateToolbar','preview','dblSpace','numRow','anim','trChip','trFloat','learn','incognito','sgShow','sgStay','sgAuto','sgWords','sgNext','sgEmoji','autoFix','appGlass','arabizi','autoCap','kashEnter','kafSwap','scOn','scSpace','swipe','swipeTrail','spaceCursor','voiceKey','voiceSpace','clipOn'],
- num:{clMax:[20,200],clTtl:[0,90],soundVolume:[0,100],vibrateIntensity:[1,100],vibrateCustomMs:[1,60],kh:[34,72],gx:[-1,16],gy:[-1,20],kw:[50,100],fs:[80,150],swipeSens:[.5,2],trSize:[.7,1.5],trY:[0,100],trHide:[3,20]},
- en:{clOrder:['new','old'],soundStyle:SOUND_STYLES,soundStyleLetters:['inherit',...SOUND_STYLES],soundStyleSpace:['inherit',...SOUND_STYLES],soundStyleDelete:['inherit',...SOUND_STYLES],soundStyleEnter:['inherit',...SOUND_STYLES],soundStyleToolbar:['inherit',...SOUND_STYLES],vibrateStyle:['light','medium','strong','custom'],lang:['ar','en'],digits:['western','arabic'],theme:THEMES.map(t=>t.id),al:['center','left','right'],tbMode:['auto','show','hide'],fx:['none','pop','ripple','glow'],trTo:['auto',...LANGS.map(x=>x[0])],trSide:['right','left','center'],voiceLang:VLANGS.map(x=>x[0]),trTarget:['auto','ar','en'],appLang:['ar']}
+ bool:['sound','soundLetters','soundSpace','soundDelete','soundEnter','soundToolbar','vibrate','vibrateAdaptive','vibrateGestures','vibrateLetters','vibrateSpace','vibrateDelete','vibrateEnter','vibrateToolbar','preview','kbr','k3d','dblSpace','numRow','anim','trChip','trFloat','learn','incognito','sgShow','sgStay','sgAuto','sgWords','sgNext','sgEmoji','autoFix','appGlass','arabizi','autoCap','kashEnter','kafSwap','scOn','scSpace','swipe','swipeTrail','spaceCursor','voiceKey','voiceSpace','clipOn'],
+ num:{clMax:[20,200],clTtl:[0,90],soundVolume:[0,100],vibrateIntensity:[1,100],vibrateCustomMs:[1,60],kh:[34,72],khl:[60,100],kr:[-1,20],kbot:[0,48],kop:[30,100],tbs:[80,130],gx:[-1,16],gy:[-1,20],kw:[50,100],fs:[80,150],swipeSens:[.5,2],trSize:[.7,1.5],trY:[0,100],trHide:[3,20]},
+ en:{clOrder:['new','old'],soundStyle:SOUND_STYLES,soundStyleLetters:['inherit',...SOUND_STYLES],soundStyleSpace:['inherit',...SOUND_STYLES],soundStyleDelete:['inherit',...SOUND_STYLES],soundStyleEnter:['inherit',...SOUND_STYLES],soundStyleToolbar:['inherit',...SOUND_STYLES],vibrateStyle:['light','medium','strong','custom'],lang:['ar','en'],digits:['western','arabic'],theme:THEMES.map(t=>t.id),al:['center','left','right'],tbMode:['auto','show','hide'],fx:['none','pop','ripple','glow'],kgl:['off','soft','strong'],trTo:['auto',...LANGS.map(x=>x[0])],trSide:['right','left','center'],voiceLang:VLANGS.map(x=>x[0]),trTarget:['auto','ar','en'],appLang:['ar']}
 };
 function sanitize(o){
   const r={};if(!o||typeof o!=='object')return r;o=fixSound(Object.assign({},o));
@@ -878,6 +878,7 @@ function renderCustom(){
 
 /* ---------- المزيد ---------- */
 const NEWS=[
+ ['صفحة المظهر أُعيد ترتيبها','تخصيص الكيبورد صار بأقسام واضحة: الواجهة، الخلفية والزجاج، شكل الأزرار، الإحساس عند الضغط، الحروف، الكيبورد، الشريط، مع معاينة حيّة. وأُضيف انحناء الزوايا، شفافية الأزرار، الإطار، الأبعاد الثلاثة، التوهّج، ارتفاع أفقي مستقل، مسافة من الأسفل، وحجم الشريط.'],
  ['«المميزات» أعيد تنظيمها','كل ما يعمل داخل الكيبورد صار في «المميزات» بتسلسل واضح: المظهر، محرّك الكتابة، الإنتاجية والاختصارات، البيانات داخل الكيبورد، ثم الصوت واللمس، مع حالة التفعيل لكل ميزة. وبقي «المزيد» للتطبيق والخصوصية والنسخ الاحتياطي والدعم، والبحث فيه يصل لكل الميزات.'],
  ['النسخ الاحتياطي إلى Google Drive','دخول بحساب Google ونسخة احتياطية واسترجاع من مجلد خاص بالتطبيق، دون أي خادم وسيط.'],
  ['كلمات المرور المطوّرة','ملء تلقائي لكلمات المرور في المواقع والتطبيقات بتأكيد البصمة مع عرض حفظ الحساب الجديد، اقتراح ذكي في الكيبورد لحساب التطبيق المفتوح، رموز تحقق بخطوتين (2FA)، فحص أمان للضعيف والمكرر والقديم، مفضلة، مولّد كلمات سر بخيارات، وفتح الموقع.'],
@@ -1904,7 +1905,12 @@ function vaultBind(B){
   if(!vtOpen()||vt.err){vtTimerStop();return}
   if(vt.edit){
     vtTimerStop();
-    $('#vfCat').querySelectorAll('button').forEach(b=>b.onclick=()=>{vtCollect();vt.edit.item.c=b.dataset.v;rerender()});
+    $('#vfCat').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+      vtCollect();const e=vt.edit,it=e.item,nc=b.dataset.v;if(nc===it.c)return;
+      /* كل تصنيف يحتفظ ببياناته لحاله: الانتقال لا ينسخ الخانات، ويبدأ التصنيف الجديد فارغاً (يبقى العنوان والمفضلة فقط) */
+      e.drafts=e.drafts||{};e.drafts[it.c]={u:it.u||'',p:it.p||'',w:it.w||'',x:it.x||'',n:it.n||'',o:it.o||''};
+      Object.assign(it,e.drafts[nc]||{u:'',p:'',w:'',x:'',n:'',o:''});it.c=nc;rerender();
+    });
     const eye=$('#vfEye'),gen=$('#vfGen'),pf=$('#vfP'),sm=$('#vfSt');
     const meter=()=>{if(sm&&pf)sm.innerHTML=vtMeter(pf.value)};
     if(pf){pf.style.webkitTextSecurity='disc';pf.dataset.h='1';pf.oninput=meter;meter()}
@@ -2049,24 +2055,42 @@ ct=freshCt();
 PAGES.look={title:'تخصيص الكيبورد',
 render(){
   const th=findTheme(D.theme)||THEMES[0],isC=/^c\d+$/.test(D.theme)&&(D.customThemes||[]).some(t=>t.id===D.theme);
+  const rowS=(id,t,sm,mn,mx)=>`<div class="row"><div>${t}<small>${sm}</small></div><span style="display:flex;align-items:center;gap:8px"><input type="range" id="${id}" min="${mn}" max="${mx}" step="1"><span class="val" id="${id}v" style="min-width:34px"></span></span></div>`;
+  const go=(id,t,sm,b)=>`<div class="row"><div>${t}<small>${sm}</small></div><button class="btn sm ghost" data-go="${id}">${b||'فتح'}</button></div>`;
   return `<div class="pvw"><div class="ntbar"><button class="btn sm ghost" id="lkLang" style="height:38px">العربية</button><span style="flex:1"></span><span class="hint2" style="margin:0">معاينة مباشرة: غيّر وشوف النتيجة</span></div><iframe id="lkFrame" class="ntf" src="keyboard.html?preview=1" scrolling="no" title="معاينة"></iframe></div>
-  <h2>الحجم</h2>
-  <div class="card">${range('kh','ارتفاع المفاتيح',34,72,'')}${range('kw','عرض الكيبورد',50,100,'%')}${range('fs','حجم الخط',80,150,'%')}${seg('al','موضع الكيبورد',[['left','يسار'],['center','وسط'],['right','يمين']])}
-  <div class="hint2" style="margin:0 14px 12px">الموضع يظهر أثره لما يكون عرض الكيبورد أقل من ١٠٠٪، وعند اختيار يسار أو يمين أضبط العرض تلقائياً لتشوف الفرق.</div></div>
-  <h2>المسافات</h2>
-  <div class="card">
-    <div class="row"><div>المسافة بين الأزرار<small>٠ = ملتصقة، ٥ = الأساسي</small></div><span style="display:flex;align-items:center;gap:8px"><input type="range" id="lkGx" min="0" max="16" step="1"><span class="val" id="lkGxv" style="min-width:34px"></span></span></div>
-    <div class="row"><div>المسافة بين الصفوف<small>٩ = الأساسي</small></div><span style="display:flex;align-items:center;gap:8px"><input type="range" id="lkGy" min="0" max="20" step="1"><span class="val" id="lkGyv" style="min-width:34px"></span></span></div>
-  </div>
-  <h2>عرض كل صف</h2>
-  <div class="hint2" style="margin:0 2px 8px">صغّر أي صف ليصير أضيق ويتوسّط، والنتيجة تظهر فوراً في المعاينة. ١٠٠٪ = عرض كامل.</div>
-  <div class="card" id="lkRows"></div>
-  <h2>الشكل</h2>
+  <h2>الواجهة</h2>
   <div class="card"><div class="row"><div>الثيم الحالي<small>${esc(th.name)}</small></div><button class="btn sm ghost" id="lkTheme">تغيير الثيم</button></div>
-  ${select('fx','حركة الضغط',[['none','بدون'],['pop','تصغير'],['ripple','موجة'],['glow','توهّج']])}
-  ${toggle('anim','تحريك المظاهر الحيّة','أورورا ونيون')}</div>
-  <div class="card pad" style="margin-top:10px"><div class="hint2" style="margin:0 0 8px">ألوان الكيبورد وترتيب أزراره وعرض كل زر تُعدَّل من محرّر الثيم.</div>
-    <div style="display:flex;gap:8px"><button class="btn sm ghost" id="lkEdit" style="flex:1">${isC?'تعديل ثيمي الحالي':'ثيم جديد بألوانك'}</button><button class="btn sm ghost" id="lkReset" style="flex:1">${II('reset')} إرجاع الأساسي</button></div></div>
+    <div class="row"><div>${isC?'ثيمي المخصص':'ثيم بألوانك'}<small>ألوان المفاتيح والخط وترتيب الأزرار</small></div><button class="btn sm ghost" id="lkEdit">${isC?'تعديل':'تصميم جديد'}</button></div>
+    ${toggle('anim','تحريك المظاهر الحيّة','أورورا ونيون')}</div>
+  <h2>الخلفية والزجاج</h2>
+  <div class="card">${go('bg','صورة خلفية للكيبورد','اختيار صورة مع الضبابية والتعتيم والموضع','اختيار صورة')}
+    ${rowS('lkOp','شفافية الأزرار','١٠٠٪ = معتمة، قلّلها لمظهر زجاجي',30,100)}</div>
+  <h2>شكل الأزرار</h2>
+  <div class="card">
+    ${rowS('lkKr','انحناء الزوايا','يتبع الثيم حتى تحرّكه',0,20)}
+    ${rowS('lkGx','المسافة بين الأزرار','٠ = ملتصقة، ٥ = الأساسي',0,16)}
+    ${rowS('lkGy','المسافة بين الصفوف','٩ = الأساسي',0,20)}
+    ${toggle('kbr','إطار حول الأزرار','حدّ رفيع بلون الخط')}
+    ${toggle('k3d','أزرار ثلاثية الأبعاد','حافة سفلية وإضاءة علوية')}
+  </div>
+  <h2>الإحساس عند الضغط</h2>
+  <div class="card">${select('fx','حركة الضغط',[['none','بدون'],['pop','تصغير'],['ripple','موجة'],['glow','توهّج']])}
+    ${select('kgl','توهّج الأزرار',[['off','بدون'],['soft','خفيف'],['strong','قوي']])}
+    ${go('soundpro','الاهتزاز والصوت','شدة الاهتزاز وأنماط الصوت لكل مفتاح')}</div>
+  <h2>الحروف</h2>
+  <div class="card">${range('fs','حجم الحرف',80,150,'%')}
+    ${go('langtype','تكبير الحرف عند الضغط','معاينة الحرف وشكل الأرقام')}</div>
+  <h2>الكيبورد</h2>
+  <div class="card">${range('kh','ارتفاع المفاتيح',34,72,'')}${range('khl','ارتفاع المفاتيح في الوضع الأفقي',60,100,'%')}${range('kw','عرض الكيبورد',50,100,'%')}${seg('al','موضع الكيبورد',[['left','يسار'],['center','وسط'],['right','يمين']])}
+  <div class="hint2" style="margin:0 14px 8px">الموضع يظهر أثره لما يكون عرض الكيبورد أقل من ١٠٠٪.</div>
+  ${range('kbot','مسافة من أسفل الشاشة',0,48,'px')}</div>
+  <h2>عرض كل صف</h2>
+  <div class="hint2" style="margin:0 2px 8px">صغّر أي صف ليصير أضيق ويتوسّط. ١٠٠٪ = عرض كامل.</div>
+  <div class="card" id="lkRows"></div>
+  <h2>الشريط</h2>
+  <div class="card">${range('tbs','حجم الشريط',80,130,'%')}
+    ${go('tbar','ترتيب أزرار الشريطين','سحب الأزرار وإخفاء ما لا تحتاجه')}</div>
+  <div class="card pad" style="margin-top:10px"><button class="btn sm ghost" id="lkReset" style="width:100%">${II('reset')} إرجاع الأساسي</button></div>
   <div style="height:16px"></div>`},
 bind(B){
   B.classList.add('nt');
@@ -2075,7 +2099,7 @@ bind(B){
   const curTh=()=>(D.customThemes||[]).find(t=>t.id===D.theme)||null;
   const draw=()=>{if(!ready||!frame.contentWindow)return;
     frame.contentWindow.postMessage({harf:'cfg',theme:curTh(),tid:D.theme,cts:D.customThemes||[],sel:'',
-      s:{kh:D.kh,kw:D.kw,fs:D.fs,al:D.al,numRow:D.numRow,digits:D.digits,fx:D.fx,anim:D.anim,lang,voiceKey:D.voiceKey,gx:D.gx,gy:D.gy,rw:D.rw}},'*')};
+      s:{kh:D.kh,khl:D.khl,kr:D.kr,kbot:D.kbot,kop:D.kop,kbr:D.kbr,k3d:D.k3d,kgl:D.kgl,tbs:D.tbs,kw:D.kw,fs:D.fs,al:D.al,numRow:D.numRow,digits:D.digits,fx:D.fx,anim:D.anim,lang,voiceKey:D.voiceKey,gx:D.gx,gy:D.gy,rw:D.rw}},'*')};
   const onMsg=e=>{
     if(!document.body.contains(frame)){window.removeEventListener('message',onMsg);return}
     if(e.source!==frame.contentWindow)return;const d=e.data||{};
@@ -2092,6 +2116,8 @@ bind(B){
   qa('input[type=checkbox][data-k]').forEach(i=>i.addEventListener('change',()=>setTimeout(draw,0)));
   /* المسافات: إن لم تُضبط تُقرأ من الثيم الحالي */
   const effG=k=>{if(D[k]>=0)return D[k];const t=curTh();return t&&t.lo!==0&&t[k]!=null?t[k]:(k==='gx'?5:9)};
+  {const r=q('#lkKr'),v=q('#lkKrv');const t0=curTh(),def=t0&&t0.rd!=null?t0.rd:10;r.value=D.kr>=0?D.kr:def;v.textContent=r.value;
+    r.oninput=()=>{v.textContent=r.value;set('kr',+r.value);draw()}}
   [['gx','#lkGx','#lkGxv'],['gy','#lkGy','#lkGyv']].forEach(([k,a,b])=>{const r=q(a),v=q(b);r.value=effG(k);v.textContent=r.value;
     r.oninput=()=>{v.textContent=r.value;set(k,+r.value);draw()}});
   /* عرض كل صف */
@@ -2102,9 +2128,13 @@ bind(B){
   qa('#lkRows input').forEach(r=>r.oninput=()=>{const a=rwv();a[+r.dataset.rw]=+r.value;r.parentNode.querySelector('.val').textContent=r.value+'%';set('rw',a);draw()});
   /* أزرار */
   q('#lkTheme').onclick=()=>{closePage();go('home');setTimeout(()=>{const g=$('#thGrid');if(g)g.scrollIntoView({behavior:'smooth',block:'start'})},60)};
-  q('#lkEdit').onclick=()=>{if(/^c\d+$/.test(D.theme)&&(D.customThemes||[]).some(t=>t.id===D.theme))editTheme(D.theme);else{ct=freshCt();pk='kb';PAGES.newtheme.title='ثيم جديد';openPage('newtheme')}};
+  const openEd=tab=>{if(/^c\d+$/.test(D.theme)&&(D.customThemes||[]).some(t=>t.id===D.theme))editTheme(D.theme);else{ct=freshCt();pk='kb';PAGES.newtheme.title='ثيم جديد';openPage('newtheme')}
+    if(tab)setTimeout(()=>{const b=document.querySelector('#ntTabs [data-p="'+tab+'"]');if(b)b.click()},60)};
+  q('#lkEdit').onclick=()=>openEd();
+  qa('[data-go]').forEach(b=>b.onclick=()=>{const g=b.dataset.go;if(g==='bg')openEd('g');else openPage(g)});
+  {const r=q('#lkOp'),v=q('#lkOpv');r.value=D.kop;v.textContent=r.value+'%';r.oninput=()=>{v.textContent=r.value+'%';set('kop',+r.value);draw()}}
   arm(q('#lkReset'),'اضغط مرة ثانية للتأكيد',()=>{
-    set('kh',55);set('kw',100);set('fs',100);set('al','center');set('gx',-1);set('gy',-1);set('rw',[100,100,100,100,100]);rerender()});
+    set('kh',55);set('khl',100);set('kr',-1);set('kbot',0);set('kop',100);set('kbr',false);set('k3d',false);set('kgl','off');set('tbs',100);set('kw',100);set('fs',100);set('al','center');set('gx',-1);set('gy',-1);set('rw',[100,100,100,100,100]);rerender()});
 }};
 PAGES.newtheme={title:'ثيم جديد',
 render(){
