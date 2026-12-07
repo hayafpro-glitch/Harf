@@ -698,6 +698,35 @@ class MainActivity : Activity() {
             return Vault.importEncrypted(this@MainActivity, envelope, pass)
         }
 
+        /** رمز التحقق بخطوتين الحالي لمفتاح عنصر (تتطلب أن تكون الخزنة مفتوحة). يرجع "الرمز|الثواني المتبقية". */
+        @JavascriptInterface
+        fun vaultTotp(secret: String): String {
+            if (!VaultGate.isOpen()) return ""
+            val c = VaultTools.totp(secret)
+            return if (c.isEmpty()) "" else c + "|" + VaultTools.totpLeft()
+        }
+
+        /** حالة الملء التلقائي: 0 غير مدعوم، 1 متوقف، 2 مفعّل لتطبيقنا. */
+        @JavascriptInterface
+        fun autofillState(): Int {
+            if (Build.VERSION.SDK_INT < 26) return 0
+            return try {
+                val am = getSystemService(android.view.autofill.AutofillManager::class.java)
+                if (am == null || !am.isAutofillSupported) 0 else if (am.hasEnabledAutofillServices()) 2 else 1
+            } catch (e: Exception) { 0 }
+        }
+
+        @JavascriptInterface
+        fun autofillEnable() {
+            runOnUiThread {
+                try {
+                    startActivity(Intent(Settings.ACTION_REQUEST_SET_AUTOFILL_SERVICE, Uri.parse("package:$packageName")))
+                } catch (e: Exception) {
+                    try { startActivity(Intent(Settings.ACTION_SETTINGS)) } catch (_: Exception) { }
+                }
+            }
+        }
+
         @JavascriptInterface
         fun loadClips(): String = ClipStore.load(this@MainActivity)
 

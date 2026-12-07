@@ -253,7 +253,23 @@ class HarfIME : InputMethodService() {
             else -> "enter"
         }
         val noPers = ei.imeOptions and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING != 0
-        return JSONObject().put("kind", kind).put("enter", enter).put("noPers", noPers).toString()
+        return JSONObject().put("kind", kind).put("enter", enter).put("noPers", noPers)
+            .put("vm", vaultMatchCount(ei, kind)).toString()
+    }
+
+    /** كم حساباً في الخزنة يناسب التطبيق المفتوح؟ (عدد فقط، لا تُكشف أي بيانات قبل التحقق). */
+    private fun vaultMatchCount(ei: EditorInfo, kind: String): Int {
+        return try {
+            val pkg = ei.packageName ?: return 0
+            if (pkg.isEmpty() || pkg == packageName) return 0
+            val hint = ((ei.hintText ?: "").toString() + " " + (ei.fieldName ?: "")).lowercase()
+            val login = kind == "password" || kind == "email" ||
+                    listOf("user", "email", "mail", "login", "phone", "اسم المستخدم", "البريد", "الجوال").any { hint.contains(it) }
+            if (!login) return 0
+            VaultTools.matching(this, pkg, "").size
+        } catch (e: Exception) {
+            0
+        }
     }
 
     private fun lastGraphemeLength(text: String): Int {
@@ -349,10 +365,18 @@ class HarfIME : InputMethodService() {
             return try {
                 val a = org.json.JSONArray(Vault.load(this@HarfIME))
                 val out = org.json.JSONArray()
+                val pkg = currentInputEditorInfo?.packageName ?: ""
+                val mids = HashSet<String>()
+                if (pkg.isNotEmpty() && pkg != packageName) {
+                    for (m in VaultTools.matching(this@HarfIME, pkg, "")) mids.add(m.optString("id"))
+                }
                 for (k in 0 until a.length()) {
                     val o = a.getJSONObject(k)
                     val row = JSONObject()
                     row.put("id", o.optString("id"))
+                    row.put("m", mids.contains(o.optString("id")))
+                    row.put("ho", o.optString("o").isNotEmpty())
+                    row.put("fv", o.optBoolean("fv", false))
                     row.put("c", o.optString("c"))
                     row.put("t", o.optString("t"))
                     val cat = o.optString("c")
@@ -370,14 +394,14 @@ class HarfIME : InputMethodService() {
         @JavascriptInterface
         fun vaultFill(id: String, field: String): Boolean {
             if (!VaultGate.isOpen()) return false
-            if (field != "u" && field != "p" && field != "w" && field != "n") return false
+            if (field != "u" && field != "p" && field != "w" && field != "n" && field != "o") return false
             val c = ic ?: return false
             return try {
                 val a = org.json.JSONArray(Vault.load(this@HarfIME))
                 var v = ""
                 for (k in 0 until a.length()) {
                     val o = a.getJSONObject(k)
-                    if (o.optString("id") == id) { v = o.optString(field); break }
+                    if (o.optString("id") == id) { v = if (field == "o") VaultTools.totp(o.optString("o")) else o.optString(field); break }
                 }
                 if (v.isEmpty()) return false
                 VaultGate.mark()

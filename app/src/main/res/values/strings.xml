@@ -3,4 +3,5 @@
     <string name="app_name">كيبورد تولقار برو</string>
     <string name="subtype_ar">العربية</string>
     <string name="subtype_en">English</string>
+    <string name="autofill_label">كلمات المرور · تولقار</string>
 </resources>
