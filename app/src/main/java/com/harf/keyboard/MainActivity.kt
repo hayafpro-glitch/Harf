@@ -45,6 +45,7 @@ class MainActivity : Activity() {
     private val REQ_IMAGE = 73
     private val REQ_AUTO = 74
     private val REQ_VAULT = 75
+    @Volatile private var vaultAuthBusy = false
     private val REQ_DRIVE = 76
     private var driveAction = ""
     private var fileCb: ValueCallback<Array<Uri>>? = null
@@ -122,6 +123,7 @@ class MainActivity : Activity() {
             return
         }
         if (requestCode == REQ_VAULT) {
+            vaultAuthBusy = false
             val ok = resultCode == RESULT_OK
             if (ok) VaultGate.mark()
             web.evaluateJavascript("window.app && app.vaultUnlocked($ok)", null)
@@ -278,16 +280,18 @@ class MainActivity : Activity() {
         try {
             val km = getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
             val i: Intent? = if (km.isDeviceSecure) {
-                km.createConfirmDeviceCredentialIntent("خزنة تولقار", "أكّد هويتك لفتح كلمات المرور")
+                km.createConfirmDeviceCredentialIntent("كلمات المرور", "أكّد هويتك ببصمتك أو رمز الهاتف لفتح المحفظة")
             } else null
             if (i == null) {
                 VaultGate.mark()
                 web.evaluateJavascript("window.app && app.vaultUnlocked(true)", null)
                 return
             }
+            vaultAuthBusy = true
             @Suppress("DEPRECATION")
             startActivityForResult(i, REQ_VAULT)
         } catch (e: Exception) {
+            vaultAuthBusy = false
             web.evaluateJavascript("window.app && app.vaultUnlocked(false)", null)
         }
     }
@@ -295,6 +299,8 @@ class MainActivity : Activity() {
     override fun onStop() {
         super.onStop()
         VaultGate.lock()
+        // الخروج من التطبيق يقفل المحفظة فوراً (إلا أثناء شاشة التحقق نفسها)
+        if (!vaultAuthBusy) web.evaluateJavascript("window.app && app.paused && app.paused()", null)
     }
 
     /** هل الوضع الليلي مفعّل في النظام الآن؟ */
@@ -389,6 +395,8 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         web.evaluateJavascript("window.app && app.refresh()", null)
+        // الرجوع للتطبيق وصفحة كلمات المرور مقفلة: يظهر طلب البصمة أو الرمز تلقائياً
+        if (!vaultAuthBusy) web.evaluateJavascript("window.app && app.resumed && app.resumed()", null)
     }
 
     @Deprecated("Deprecated in Java")

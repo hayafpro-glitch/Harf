@@ -177,6 +177,12 @@ input[type=range].hue::-webkit-slider-thumb{-webkit-appearance:none;width:26px;h
 .vtlocked button:active{transform:scale(.95)}
 .vtlocked svg{width:46px;height:46px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .vtlocked p{margin:0;color:var(--muted);font-size:15px;line-height:1.8;max-width:260px}
+.vtcats{display:flex;gap:6px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}.vtcats::-webkit-scrollbar{display:none}
+.vtcats button{flex:none;border:1px solid var(--line);background:var(--key2);color:var(--muted);font:inherit;font-size:13px;padding:7px 13px;border-radius:20px}
+.vtcats button.on{background:var(--accent);color:var(--accentText);border-color:var(--accent);font-weight:700}.vtcats button small{opacity:.75;margin-inline-start:5px;font-size:11.5px}
+.vtf{display:flex;flex-direction:column;gap:5px}.vtl{font-size:12.5px;color:var(--muted);font-weight:600}
+.vtsec{font-size:13px;font-weight:700;color:var(--accent);margin:8px 0 -2px}
+.vtbrand{display:inline-block;font-size:12px;font-weight:700;padding:2px 10px;border-radius:10px;background:var(--key);margin-top:6px}
 .vthero{display:flex;align-items:center;gap:14px;margin:6px 0 4px}
 .vthero .ico{width:52px;height:52px;border-radius:16px}.vthero .ico svg{width:26px;height:26px}
 .vthero b{display:block;font-size:22px}.vthero small{display:block;color:var(--muted);font-size:13.5px;line-height:1.7;margin-top:2px}
@@ -1592,14 +1598,20 @@ function vFill(){
 
 /* ---------- كلمات المرور (خزنة تولقار): حسابات وبطاقات وآيبان وهويات وملاحظات ----------
    مشفّرة في أندرويد (AES-256-GCM بمفتاح Keystore) ولا تُقرأ إلا بعد تأكيد الهوية. */
-const VT_CATS=[['pw','حسابات'],['bank','بطاقات'],['id','هويات'],['note','ملاحظات']];
-const VT_LB={pw:['اسم المستخدم أو البريد','كلمة المرور','الموقع أو التطبيق'],bank:['رقم البطاقة أو الآيبان IBAN','رمز CVV أو PIN','اسم البنك'],id:['رقم الهوية أو الجواز','رقم سري (إن وجد)','الجهة'],note:['','','']};
-const VT_EX={pw:['حساب تويتر','حساب جوجل','نتفلكس','حساب الإنستغرام','بريد العمل','متجر أمازون'],bank:['بطاقة الراجحي','آيبان الراتب','بطاقة مدى','حساب الأهلي','بطاقة فيزا'],id:['الهوية الوطنية','جواز السفر','رخصة القيادة','هوية الإقامة','بطاقة التأمين'],note:['رمز شبكة الواي فاي','رمز خزنة المنزل','ملاحظة سرية','رمز الدخول للمبنى']};
+const VT_CATS=[['pw','حسابات'],['bank','بطاقات'],['iban','آيبان'],['id','هويات'],['addr','عناوين'],['note','ملاحظات']];
+const VT_EX={pw:['حساب تويتر','حساب جوجل','نتفلكس','حساب الإنستغرام','بريد العمل','متجر أمازون'],bank:['بطاقة الماستر'],iban:['آيبان الراتب','آيبان الراجحي','حساب التوفير'],id:['الهوية الوطنية','جواز السفر','رخصة القيادة','هوية الإقامة'],addr:['عنوان المنزل','عنوان العمل','العنوان الوطني'],note:['رمز شبكة الواي فاي','رمز الدخول للمبنى','ملاحظة سرية']};
 const vtEx=it=>{const a=VT_EX[it.c]||VT_EX.pw;let h=0;for(const ch of String(it.id||''))h=(h*31+ch.charCodeAt(0))>>>0;return a[h%a.length]};
 const VT_SL=['ضعيفة جداً','ضعيفة','متوسطة','جيدة','قوية'];
 let vt={items:[],loaded:false,err:false,cat:'all',q:'',flt:'',edit:null,showId:null,after:null,gl:18,gs:true,_cnt:{}};
 const vtOpen=()=>{try{return !!A.vaultOpen()}catch(e){return false}};
-function vtUnlock(cb){if(vtOpen()){cb&&cb();return}vt.after=cb||null;try{A.vaultUnlock()}catch(e){vt.after=null;toast('الخزنة غير متاحة')}}
+function vtUnlock(cb){
+  if(vtOpen()){cb&&cb();return}
+  if(vt.authing&&Date.now()-vt.authAt<60000){if(cb)vt.after=cb;return}
+  vt.after=cb||vt.after||null;vt.authing=true;vt.authAt=Date.now();
+  try{A.vaultUnlock()}catch(e){vt.after=null;vt.authing=false;toast('المحفظة غير متاحة')}
+}
+/* يطلب القفل تلقائياً كلما رجعت لصفحة كلمات المرور وهي مقفلة */
+function vtAutoAsk(){if(subOpen==='vault'&&!vtOpen()&&!vt.authing&&Date.now()-(vt.lastAuth||0)>1500)vtUnlock(null)}
 function vtLoad(){
   vt.items=[];vt.err=false;vt.loaded=false;let j='';try{j=A.vaultLoad()}catch(e){}
   if(!j){vt.err=vtOpen();return}
@@ -1608,10 +1620,11 @@ function vtLoad(){
 function vtSave(){let ok=false;try{ok=!!A.vaultSave(JSON.stringify(vt.items))}catch(e){}if(!ok)toast('تعذّر الحفظ، افتح الخزنة من جديد');return ok}
 function vtRelock(){vtTimerStop();vt.items=[];vt.loaded=false;vt.edit=null;vt.showId=null;if(subOpen==='vault')rerender()}
 function vtGuard(){if(vtOpen())return true;toast('انتهت مدة الفتح');vtRelock();return false}
-function vaultClose(){vtTimerStop();try{A.vaultLock();A.vaultScreen(false)}catch(e){}vt.items=[];vt.loaded=false;vt.err=false;vt.edit=null;vt.showId=null;vt.q='';vt.flt='';vt.after=null}
+function vaultClose(){vtTimerStop();try{A.vaultLock();A.vaultScreen(false)}catch(e){}vt.items=[];vt.loaded=false;vt.err=false;vt.edit=null;vt.showId=null;vt.q='';vt.flt='';vt.after=null;vt.authing=false}
 function vaultUnlocked(ok){
-  const cb=vt.after;vt.after=null;
+  const cb=vt.after;vt.after=null;vt.authing=false;vt.lastAuth=Date.now();
   if(!ok){toast('لم يتم التحقق من هويتك');return}
+  if(subOpen!=='vault'&&!cb){try{A.vaultLock()}catch(e){}return}
   if(subOpen==='vault'){vt.loaded=false;rerender()}
   if(cb)cb();
 }
@@ -1657,16 +1670,17 @@ function vtAudit(){
     weak:pw.filter(x=>vtStrength(x.p)<=1).map(x=>x.id),
     dup:pw.filter(x=>cnt[x.p]>1).map(x=>x.id),
     old:pw.filter(x=>x.ts&&x.ts<yr).map(x=>x.id),
-    fv:vt.items.filter(x=>x.fv).map(x=>x.id)};
+    fv:vt.items.filter(x=>x.fv).map(x=>x.id),
+    exp:vt.items.filter(x=>x.c==='bank'&&vtExpired(x.x)).map(x=>x.id)};
 }
 function vtAuditHtml(){
-  if(!vt.items.length)return '';
+  if(!vt.items.some(x=>x.c==='pw'))return '';
   const a=vtAudit(),bad=new Set(a.weak.concat(a.dup)).size,score=a.n?Math.round(100*(a.n-bad)/a.n):100;
   const chip=(k,l,n)=>`<button type="button" class="chipb${vt.flt===k?' on':''}" data-f="${k}"${n?'':' disabled'}>${l} ${n}</button>`;
   return `<div class="card pad" style="margin-top:12px" id="vtAudit">
    <div style="display:flex;align-items:center;gap:10px"><b style="flex:1">فحص الأمان</b>${a.n?`<span class="stbadge${bad?' off':''}">${score}%</span>`:''}</div>
    <div class="note" style="padding:4px 0 8px">${a.n?(bad?'بعض كلمات مرورك تحتاج تحسيناً. اضغط على التصنيف لعرضها وغيّرها.':'كلمات مرورك قوية وغير مكررة.'):'أضف حساباتك ليفحص لك الضعيف والمكرر.'}</div>
-   <div style="display:flex;gap:8px;flex-wrap:wrap">${chip('fv','★ المفضلة',a.fv.length)}${chip('weak','ضعيفة',a.weak.length)}${chip('dup','مكررة',a.dup.length)}${chip('old','قديمة',a.old.length)}</div></div>`;
+   <div style="display:flex;gap:8px;flex-wrap:wrap">${chip('fv','★ المفضلة',a.fv.length)}${chip('weak','ضعيفة',a.weak.length)}${chip('dup','مكررة',a.dup.length)}${chip('old','قديمة',a.old.length)}${a.exp.length?chip('exp','بطاقات منتهية',a.exp.length):''}</div></div>`;
 }
 /* الملء التلقائي في المواقع والتطبيقات (خدمة Android Autofill) */
 function vtAfHtml(){
@@ -1689,25 +1703,51 @@ function vtTimerStop(){if(vtTimer){clearInterval(vtTimer);vtTimer=0}}
 function vtTimerStart(){vtTimerStop();vtTick();vtTimer=setInterval(vtTick,1000)}
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){if(subOpen==='vault'&&vtOpen()){try{A.vaultLock()}catch(e){}vtRelock()}}
-  else if(subOpen==='vault'&&!vt.edit)rerender();
+  else if(subOpen==='vault'){if(!vt.edit)rerender();setTimeout(vtAutoAsk,300)}
 });
+const VT_NAME=Object.fromEntries(VT_CATS);
+const vtSens=c=>c==='bank'||c==='iban'||c==='id';
+const VT_CP={pw:[['u','نسخ المعرّف'],['p','نسخ السر']],bank:[['u','نسخ الرقم'],['w','نسخ الاسم'],['x','نسخ التاريخ']],iban:[['u','نسخ الآيبان']],id:[['u','نسخ الرقم']],addr:[['u','نسخ العنوان']],note:[['n','نسخ النص']]};
+const VT_OK={pw:'upwon',bank:'uwxn',iban:'uwn',id:'uwxn',addr:'uwn',note:'n'};
+const VT_MADA=['440647','440795','446404','457865','968208','457997','474491','636120','417633','468540','468541','468542','468543','446393','588845','968201','968202','968203','968204','968205','968206','968207','968209','968210','968211','604906','589206','588848'];
+function vtBrand(n){n=String(n||'').replace(/\D/g,'');if(n.length<4)return '';
+  if(n.length>=6&&VT_MADA.includes(n.slice(0,6)))return 'مدى';
+  if(/^4/.test(n))return 'الفيزا';
+  if(/^(5[1-5]|222[1-9]|22[3-9]|2[3-6]|27[01]|2720)/.test(n))return 'الماستر';
+  if(/^3[47]/.test(n))return 'أمريكان إكسبريس';
+  return '';
+}
+function vtLuhn(n){n=String(n||'').replace(/\D/g,'');if(n.length<13||n.length>19)return false;let s=0,d=false;for(let i=n.length-1;i>=0;i--){let k=+n[i];if(d){k*=2;if(k>9)k-=9}s+=k;d=!d}return s%10===0}
+function vtIbanOk(v){v=String(v||'').replace(/\s/g,'').toUpperCase();if(!/^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(v))return false;const r=v.slice(4)+v.slice(0,4);let m=0;for(const ch of r){const x=/\d/.test(ch)?ch:String(ch.charCodeAt(0)-55);for(const dg of x)m=(m*10+(+dg))%97}return m===1}
+function vtExpired(x){const m=/^(0[1-9]|1[0-2])\/(\d{2})$/.exec(x||'');if(!m)return false;return new Date(2000+(+m[2]),+m[1],1).getTime()<=Date.now()}
+function vtMask(it){const v=(it.u||'').replace(/\s/g,'');if(!v)return '';const l=v.slice(-4);return it.c==='bank'?'•••• •••• •••• '+l:'•••• •••• '+l}
+function vtFmt(it){const v=(it.u||'').replace(/\s/g,'');return it.c==='bank'||it.c==='iban'?v.replace(/(.{4})/g,'$1 ').trim():v}
 function vtItemHtml(it){
-  const cat=(VT_CATS.find(x=>x[0]===it.c)||['',''])[1],shown=vt.showId===it.id,isN=it.c==='note',isPw=it.c==='pw';
-  const dots='••••••••',ltr='direction:ltr;text-align:start;unicode-bidi:plaintext';
-  const secret=isN?it.n:it.p,site=isPw?vtSite(it.w):'';
+  const c=it.c,cat=VT_NAME[c]||'',shown=vt.showId===it.id,ltr='direction:ltr;text-align:start;unicode-bidi:plaintext';
+  const isN=c==='note',isPw=c==='pw',sens=vtSens(c);
+  const secret=isN?it.n:isPw?it.p:sens?it.u:'';
+  const site=isPw?vtSite(it.w):'';
   const st=isPw&&it.p?vtStrength(it.p):-1,dup=isPw&&it.p&&(vt._cnt||{})[it.p]>1;
-  const tags=(st>=0&&st<=1?'<span class="vtbad">ضعيفة</span>':'')+(dup?'<span class="vtbad">مكررة</span>':'');
+  const exp=c==='bank'&&vtExpired(it.x),brand=c==='bank'?vtBrand(it.u):'';
+  const tags=(st>=0&&st<=1?'<span class="vtbad">ضعيفة</span>':'')+(dup?'<span class="vtbad">مكررة</span>':'')+(exp?'<span class="vtbad">منتهية</span>':'');
+  const ln=(v,x)=>v?`<div class="note" style="padding:4px 0 0;${x||''}">${esc(v)}</div>`:'';
+  const dots='••••••••';
+  let body='';
+  if(isPw)body=ln(it.u,ltr)+(secret?ln(shown?secret:dots,ltr+';white-space:pre-wrap;word-break:break-word'):'')
+    +(shown&&it.o?`<div class="note vtotp" data-o="${esc(it.id)}" style="padding:6px 0 0;display:flex;align-items:baseline"></div>`:'')+ln(it.w,ltr+';font-size:12px');
+  else if(c==='bank')body=(brand?`<span class="vtbrand">${esc(brand)}</span>`:'')+ln(shown?vtFmt(it):vtMask(it),ltr+';font-size:16px;letter-spacing:.5px')+ln(it.w,ltr)+ln(it.x?'ينتهي '+it.x:'');
+  else if(c==='iban')body=ln(shown?vtFmt(it):vtMask(it),ltr+';font-size:15px')+ln(it.w);
+  else if(c==='id')body=ln(shown?vtFmt(it):vtMask(it),ltr+';font-size:15px')+ln(it.w)+ln(it.x?'ينتهي '+it.x:'');
+  else if(c==='addr')body=ln(it.u)+ln(it.w)+ln(it.n,'white-space:pre-wrap');
+  else body=secret?ln(shown?secret:dots,ltr+';white-space:pre-wrap;word-break:break-word'):'';
+  const cps=(VT_CP[c]||[]).filter(([f])=>it[f]).map(([f,l])=>`<button type="button" class="btn sm ghost" data-a="c" data-f="${f}">${I('copy')}${l}</button>`).join('');
   return `<div class="card pad vt" data-id="${esc(it.id)}">
    <div style="display:flex;align-items:center;gap:8px"><button type="button" class="vtstar${it.fv?' on':''}" data-a="fav" aria-label="المفضلة">${it.fv?'★':'☆'}</button><b style="flex:1;font-size:16px;word-break:break-word">${esc(it.t||'بدون عنوان')}</b>${tags}<small style="color:var(--muted)">${cat}</small></div>
-   ${it.u?`<div class="note" style="padding:6px 0 0;${ltr}">${esc(it.u)}</div>`:''}
-   ${secret?`<div class="note" style="padding:2px 0 0;${ltr};white-space:pre-wrap;word-break:break-word">${shown?esc(secret):dots}</div>`:''}
-   ${shown&&isPw&&it.o?`<div class="note vtotp" data-o="${esc(it.id)}" style="padding:6px 0 0;display:flex;align-items:baseline"></div>`:''}
-   ${it.w&&!isN?`<div class="note" style="padding:2px 0 0;font-size:12px;${ltr}">${esc(it.w)}</div>`:''}
-   ${it.ts?`<div class="note" style="padding:2px 0 0;font-size:11.5px">آخر تعديل: ${esc(new Date(it.ts).toLocaleDateString('ar'))}</div>`:''}
+   ${body}
+   ${it.ts?`<div class="note" style="padding:4px 0 0;font-size:11.5px">آخر تعديل: ${esc(new Date(it.ts).toLocaleDateString('ar'))}</div>`:''}
    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
     ${secret?`<button type="button" class="btn sm ghost" data-a="eye">${shown?'إخفاء':'إظهار'}</button>`:''}
-    ${it.u?`<button type="button" class="btn sm ghost" data-a="cu">${I('copy')}نسخ المعرّف</button>`:''}
-    ${secret?`<button type="button" class="btn sm ghost" data-a="cp">${I('copy')}نسخ ${isN?'النص':'السر'}</button>`:''}
+    ${cps}
     ${isPw&&it.o?`<button type="button" class="btn sm ghost" data-a="co">${I('copy')}نسخ رمز التحقق</button>`:''}
     ${site?`<button type="button" class="btn sm ghost" data-a="site">فتح الموقع</button>`:''}
     <button type="button" class="btn sm ghost" data-a="ed">${I('edit')}تعديل</button>
@@ -1721,17 +1761,36 @@ function vtFiltered(){
     .sort((x,y)=>(y.fv?1:0)-(x.fv?1:0)||(x.t||'').localeCompare(y.t||'','ar'));
 }
 function vtForm(){
-  const e=vt.edit,it=e.item,lb=VT_LB[it.c]||VT_LB.pw,isN=it.c==='note',isPw=it.c==='pw';
+  const e=vt.edit,it=e.item,c=it.c,isPw=c==='pw',isN=c==='note';
+  const F=(lab,h)=>`<div class="vtf"><span class="vtl">${lab}</span>${h}</div>`;
+  const S=t=>`<div class="vtsec">${t}</div>`;
+  const inp=(id,val,ph,o)=>{o=o||{};return `<input type="text" id="${id}" maxlength="${o.max||200}"${o.rtl?'':' dir="ltr"'} placeholder="${ph||''}" value="${esc(val||'')}" autocomplete="off" autocapitalize="off" spellcheck="false"${o.mode?` inputmode="${o.mode}"`:''}>`};
+  const br=c==='bank'?vtBrand(it.u):'';
+  const tph=c==='bank'?'مثلاً: بطاقة '+(br||'الماستر'):'مثلاً: '+vtEx(it);
+  let f='';
+  if(isPw){
+    f=S('بيانات الدخول')+F('اسم المستخدم أو البريد',inp('vfU',it.u,'name@example.com'))
+     +F('كلمة المرور',`<div style="display:flex;gap:8px"><input type="text" id="vfP" class="vsec" maxlength="200" dir="ltr" placeholder="كلمة المرور" value="${esc(it.p||'')}" autocomplete="off" autocapitalize="off" spellcheck="false" style="flex:1;min-width:0"><button type="button" class="btn sm ghost" id="vfEye">عرض</button><button type="button" class="btn sm ghost" id="vfGen">توليد</button></div>`)
+     +`<div id="vfSt"></div><div style="display:flex;gap:12px;align-items:center;font-size:13px;color:var(--muted)">طول الكلمة المولّدة<select id="vfGl" class="vtsel">${[12,16,18,20,24,32].map(n=>`<option value="${n}"${vt.gl===n?' selected':''}>${n}</option>`).join('')}</select><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="vfGs"${vt.gs===false?'':' checked'}>رموز</label></div>`
+     +S('الموقع')+F('الموقع أو التطبيق (اختياري)',inp('vfW',it.w,'example.com'))
+     +S('التحقق بخطوتين')+F('مفتاح 2FA (اختياري)',`<input type="text" id="vfO" class="vsec" maxlength="200" dir="ltr" placeholder="مفتاح التحقق بخطوتين" value="${esc(it.o||'')}" autocomplete="off" autocapitalize="off" spellcheck="false">`);
+  }else if(c==='bank'){
+    f=S('بيانات البطاقة')+F('رقم البطاقة',inp('vfU',vtFmt(it),'0000 0000 0000 0000',{mode:'numeric',max:23}))+`<div id="vfBr" class="note" style="padding:0;min-height:18px">${br?'نوع البطاقة: '+esc(br):''}</div>`
+     +F('الاسم على البطاقة',inp('vfW',it.w,'NAME SURNAME',{max:60}))
+     +F('تاريخ الانتهاء',inp('vfX',it.x,'MM/YY',{mode:'numeric',max:5}))
+     +info('رمز الأمان (CVV) لا يُحفظ أبداً: تكتبه بنفسك عند كل دفع.'+(it.p?' يوجد رمز قديم محفوظ في هذه البطاقة وسيُحذف عند الحفظ.':''),'shield');
+  }else if(c==='iban'){
+    f=S('بيانات الحساب')+F('الآيبان أو رقم الحساب',inp('vfU',it.u,'SA00 0000 0000 0000 0000 0000',{max:40}))+F('اسم البنك (اختياري)',inp('vfW',it.w,'',{rtl:1}));
+  }else if(c==='id'){
+    f=S('بيانات الهوية')+F('رقم الهوية أو الجواز',inp('vfU',it.u,'',{max:40}))+F('الجهة (اختياري)',inp('vfW',it.w,'',{rtl:1}))+F('تاريخ الانتهاء (اختياري)',inp('vfX',it.x,'',{max:20,rtl:1}));
+  }else if(c==='addr'){
+    f=S('العنوان')+F('العنوان (يُكتب بضغطة من الكيبورد)',inp('vfU',it.u,'',{rtl:1}))+F('المدينة أو الدولة (اختياري)',inp('vfW',it.w,'',{rtl:1}));
+  }
+  const notes=`${S(isN?'النص':'ملاحظات')}<textarea id="vfN" maxlength="2000" placeholder="${isN?'النص السري':c==='addr'?'تفاصيل إضافية (اختياري)':'ملاحظات (اختياري)'}">${esc(it.n||'')}</textarea>`;
   return `<h2>${e.isNew?'عنصر جديد':'تعديل العنصر'}</h2><div class="card pad" style="display:flex;flex-direction:column;gap:10px">
-   <div class="seg full" id="vfCat" style="margin:0">${VT_CATS.map(([k,n])=>`<button type="button" data-v="${k}" class="${it.c===k?'on':''}">${n}</button>`).join('')}</div>
-   <input type="text" id="vfT" maxlength="60" placeholder="العنوان (مثال: ${vtEx(it)})" value="${esc(it.t||'')}" autocomplete="off">
-   ${isN?'':`<input type="text" id="vfU" maxlength="200" dir="ltr" placeholder="${lb[0]}" value="${esc(it.u||'')}" autocomplete="off" autocapitalize="off" spellcheck="false">
-   <div style="display:flex;gap:8px"><input type="text" id="vfP" class="vsec" maxlength="200" dir="ltr" placeholder="${lb[1]}" value="${esc(it.p||'')}" autocomplete="off" autocapitalize="off" spellcheck="false" style="flex:1;min-width:0"><button type="button" class="btn sm ghost" id="vfEye">عرض</button>${isPw?`<button type="button" class="btn sm ghost" id="vfGen">توليد</button>`:''}</div>
-   ${isPw?`<div id="vfSt"></div>
-   <div style="display:flex;gap:12px;align-items:center;font-size:13px;color:var(--muted)">طول الكلمة المولّدة<select id="vfGl" class="vtsel">${[12,16,18,20,24,32].map(n=>`<option value="${n}"${vt.gl===n?' selected':''}>${n}</option>`).join('')}</select><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="vfGs"${vt.gs===false?'':' checked'}>رموز</label></div>`:''}
-   <input type="text" id="vfW" maxlength="200" dir="ltr" placeholder="${lb[2]} (اختياري)" value="${esc(it.w||'')}" autocomplete="off" autocapitalize="off" spellcheck="false">
-   ${isPw?`<input type="text" id="vfO" class="vsec" maxlength="200" dir="ltr" placeholder="مفتاح التحقق بخطوتين 2FA (اختياري)" value="${esc(it.o||'')}" autocomplete="off" autocapitalize="off" spellcheck="false">`:''}`}
-   <textarea id="vfN" maxlength="2000" placeholder="${isN?'النص السري':'ملاحظات (اختياري)'}">${esc(it.n||'')}</textarea>
+   <div class="vtcats" id="vfCat">${VT_CATS.map(([k,n])=>`<button type="button" data-v="${k}" class="${c===k?'on':''}">${n}</button>`).join('')}</div>
+   ${F('العنوان',`<input type="text" id="vfT" maxlength="60" placeholder="${tph}" value="${esc(it.t||'')}" autocomplete="off">`)}
+   ${f}${notes}
    <label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" id="vfF"${it.fv?' checked':''}>إضافة إلى المفضلة</label>
    <div style="display:flex;gap:8px"><button type="button" class="btn" id="vfSave">${I('check')}حفظ</button><button type="button" class="btn ghost" id="vfCancel">إلغاء</button></div>
    ${e.isNew?'':`<button type="button" class="btn danger" id="vfDel">${I('trash')}حذف العنصر</button>`}
@@ -1739,32 +1798,32 @@ function vtForm(){
 }
 function vaultHtml(){
   let sec=true;try{sec=!!A.vaultSecure()}catch(e){}
-  const hero=`<div class="vthero"><span class="ico">${I('lock')}</span><div><b>كلمات المرور</b><small>حساباتك وبطاقاتك والآيبان وملاحظاتك… تكتبها ببصمة</small></div></div>`;
   const warn=sec?'':info('جهازك بلا قفل شاشة فلا يمكن التحقق من هويتك. فعّل قفل الشاشة من إعدادات الجهاز لحماية الخزنة.','info');
-  const head=hero+vtAfHtml()+warn;
   if(!vtOpen())return warn+`<div class="vtlocked"><button type="button" id="vtUnlock" aria-label="فتح المحفظة"><svg viewBox="0 0 24 24"><path d="M3.5 7.5A2.5 2.5 0 0 1 6 5h11.5A1.5 1.5 0 0 1 19 6.5V8"/><path d="M3.5 7.5v9.5A2.5 2.5 0 0 0 6 19.5h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2H6a2.5 2.5 0 0 1-2.5-2"/><path d="M16 14h4v-3h-4a1.5 1.5 0 0 0 0 3z"/></svg></button><p>افتح المحفظة ببصمتك أو رمز الهاتف الحالي</p></div>`;
+  const hero=`<div class="vthero"><span class="ico">${I('lock')}</span><div><b>كلمات المرور</b><small>حساباتك وبطاقاتك والآيبان والهويات والعناوين… تكتبها ببصمة</small></div></div>`;
+  const head=hero+vtAfHtml()+warn;
   if(!vt.loaded&&!vt.err)vtLoad();
   if(vt.err)return head+`<div class="card pad" style="margin-top:14px"><div class="note" style="padding-top:0">تعذّرت قراءة الخزنة على هذا الجهاز. قد يكون مفتاح التشفير تغيّر. يمكنك استعادة نسخة احتياطية مشفّرة من «النسخ الاحتياطي» وستُنشأ خزنة جديدة.</div></div>`;
   if(vt.edit)return head+vtForm();
-  const items=vtFiltered();
+  const items=vtFiltered(),cnt=k=>vt.items.filter(x=>k==='all'||x.c===k).length;
   return head+`
-   <div class="seg full" id="vtCats"><button type="button" data-v="all" class="${vt.cat==='all'?'on':''}">الكل</button>${VT_CATS.map(([k,n])=>`<button type="button" data-v="${k}" class="${vt.cat===k?'on':''}">${n}</button>`).join('')}</div>
-   <input type="text" id="vtQ" placeholder="بحث في الخزنة" value="${esc(vt.q)}" autocomplete="off" style="margin-top:10px">
-   <button type="button" class="btn" id="vtAdd" style="margin-top:12px">${I('plus')}إضافة عنصر</button>
+   <div class="vtcats" id="vtCats" style="margin-top:12px">${[['all','الكل']].concat(VT_CATS).map(([k,n])=>`<button type="button" data-v="${k}" class="${vt.cat===k?'on':''}">${n}<small>${cnt(k)}</small></button>`).join('')}</div>
+   <input type="text" id="vtQ" placeholder="بحث في المحفظة" value="${esc(vt.q)}" autocomplete="off" style="margin-top:10px">
+   <button type="button" class="btn" id="vtAdd" style="margin-top:12px">${I('plus')}إضافة ${vt.cat==='all'?'عنصر':VT_NAME[vt.cat]}</button>
    ${vtAuditHtml()}
    <h2><span id="vtCnt">${items.length}</span> عنصر</h2>
    <div id="vtList">${vtListHtml(items)}</div>
-   <button type="button" class="btn ghost" id="vtLock" style="margin-top:6px">${I('lock')}قفل الخزنة الآن</button>
-   <div class="note">يقترح لك الكيبورد حساب التطبيق المفتوح تلقائياً، وتجد الخزنة أيضاً من زر القفل في تبويب الحافظة (أو زر «خزنة» من «ترتيب الأشرطة»). كلمة السر المنسوخة من هنا لا تدخل سجل الحافظة وتُمسح بعد ٣٠ ثانية. لنسخ الخزنة احتياطياً استخدم «النسخ الاحتياطي».</div>`;
+   <button type="button" class="btn ghost" id="vtLock" style="margin-top:6px">${I('lock')}قفل المحفظة الآن</button>
+   <div class="note">يقترح لك الكيبورد حساب التطبيق المفتوح تلقائياً، وتجد المحفظة أيضاً من زر القفل في تبويب الحافظة (أو زر «خزنة» من «ترتيب الأشرطة»). ما تنسخه من هنا لا يدخل سجل الحافظة وتُمسح بعد ٣٠ ثانية. لنسخها احتياطياً استخدم «النسخ الاحتياطي».</div>`;
 }
 function vtListHtml(items){
   vtAudit();
-  return items.length?items.map(vtItemHtml).join(''):`<div class="empty">${vt.items.length?'لا توجد نتائج':'الخزنة فارغة. اضغط «إضافة عنصر».'}</div>`;
+  return items.length?items.map(vtItemHtml).join(''):`<div class="empty">${vt.items.length?'لا توجد نتائج':'لا شيء محفوظ بعد. أضف حساباتك وبطاقاتك والآيبان والهوية والعنوان لتكتبها بضغطة من الكيبورد.'}</div>`;
 }
 function vtCollect(){
   const e=vt.edit;if(!e)return;const it=e.item,g=id=>{const x=$('#'+id);return x?x.value:null};
-  const t=g('vfT'),u=g('vfU'),p=g('vfP'),w=g('vfW'),n=g('vfN'),o=g('vfO'),fv=$('#vfF'),gl=g('vfGl'),gs=$('#vfGs');
-  if(t!==null)it.t=t.trim();if(u!==null)it.u=u.trim();if(p!==null)it.p=p;if(w!==null)it.w=w.trim();if(n!==null)it.n=n;
+  const t=g('vfT'),u=g('vfU'),p=g('vfP'),w=g('vfW'),x=g('vfX'),n=g('vfN'),o=g('vfO'),fv=$('#vfF'),gl=g('vfGl'),gs=$('#vfGs');
+  if(t!==null)it.t=t.trim();if(u!==null)it.u=u.trim();if(p!==null)it.p=p;if(w!==null)it.w=w.trim();if(x!==null)it.x=x.trim();if(n!==null)it.n=n;
   if(o!==null)it.o=o.trim();if(fv)it.fv=fv.checked;
   if(gl!==null)vt.gl=+gl||18;if(gs)vt.gs=gs.checked;
 }
@@ -1782,15 +1841,33 @@ function vaultBind(B){
     if(eye)eye.onclick=()=>{const h=pf.dataset.h==='1';pf.dataset.h=h?'0':'1';pf.style.webkitTextSecurity=h?'none':'disc';eye.textContent=h?'إخفاء':'عرض'};
     if(gen)gen.onclick=()=>{vtCollect();pf.value=vtGen(vt.gl||18,vt.gs);pf.dataset.h='0';pf.style.webkitTextSecurity='none';if(eye)eye.textContent='إخفاء';meter()};
     const ov=$('#vfO');if(ov)ov.style.webkitTextSecurity='disc';
+    const cur=vt.edit.item.c;
+    if(cur==='bank'){
+      const nu=$('#vfU'),brEl=$('#vfBr'),tt=$('#vfT');
+      nu.oninput=()=>{const d=nu.value.replace(/\D/g,'').slice(0,19);nu.value=d.replace(/(.{4})/g,'$1 ').trim();const b=vtBrand(d);brEl.textContent=b?'نوع البطاقة: '+b:'';tt.placeholder='مثلاً: بطاقة '+(b||'الماستر')};
+      const xe=$('#vfX');xe.oninput=()=>{const d=xe.value.replace(/\D/g,'').slice(0,4);xe.value=d.length>2?d.slice(0,2)+'/'+d.slice(2):d};
+    }
     $('#vfCancel').onclick=()=>{vt.edit=null;rerender()};
     $('#vfSave').onclick=()=>{
-      if(!vtGuard())return;vtCollect();const it=vt.edit.item;
+      if(!vtGuard())return;vtCollect();const it=vt.edit.item,c=it.c;
+      if(c==='bank'){
+        const d=(it.u||'').replace(/\D/g,'');
+        if(d&&!vtLuhn(d)){toast('رقم البطاقة غير صحيح.');return}
+        it.u=d;
+        if(it.x&&!/^(0[1-9]|1[0-2])\/\d{2}$/.test(it.x)){toast('تاريخ الانتهاء بصيغة 08/28');return}
+        if(!it.t&&d)it.t='بطاقة '+(vtBrand(d)||'بنكية');
+      }
+      if(c==='iban'){
+        const v=(it.u||'').replace(/\s/g,'').toUpperCase();
+        if(/^[A-Z]{2}\d{2}/.test(v)){if(!vtIbanOk(v)){toast('الآيبان غير صحيح.');return}it.u=v}
+      }
       if(!it.t){toast('اكتب عنواناً للعنصر');return}
-      if(it.c==='note'){it.u='';it.p='';it.w='';it.o=''}
-      if(it.c!=='pw')it.o='';
-      if(it.o){let r='';try{r=A.vaultTotp(it.o)||''}catch(e){}if(!r){toast('مفتاح التحقق بخطوتين غير صالح');return}}
-      const clean={id:it.id,c:it.c,t:it.t.slice(0,60),u:(it.u||'').slice(0,200),p:(it.p||'').slice(0,200),w:(it.w||'').slice(0,200),n:(it.n||'').slice(0,2000),ts:Date.now()};
-      if(it.o)clean.o=it.o.slice(0,200);
+      if(c!=='note'&&!it.u&&!it.p&&!it.n){toast('أضف بيانات العنصر قبل الحفظ');return}
+      if(c==='pw'&&it.o){let r='';try{r=A.vaultTotp(it.o)||''}catch(e){}if(!r){toast('مفتاح التحقق بخطوتين غير صالح');return}}
+      const ok=VT_OK[c]||'n',clean={id:it.id,c:c,t:it.t.slice(0,60),ts:Date.now()};
+      const L={u:200,p:200,w:200,x:20,n:2000,o:200};
+      for(const f of ok)if(it[f])clean[f]=String(it[f]).slice(0,L[f]);
+      for(const f of 'upwxn')if(clean[f]===undefined)clean[f]='';
       if(it.fv)clean.fv=true;
       const i=vt.items.findIndex(x=>x.id===clean.id);const prev=vt.items.slice();
       if(i>=0)vt.items[i]=clean;else vt.items.push(clean);
@@ -1804,17 +1881,16 @@ function vaultBind(B){
   }
   $('#vtCats').querySelectorAll('button').forEach(b=>b.onclick=()=>{vt.cat=b.dataset.v;rerender()});
   const au=$('#vtAudit');if(au)au.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{vt.flt=vt.flt===b.dataset.f?'':b.dataset.f;rerender()});
-  $('#vtAdd').onclick=()=>{vt.edit={isNew:true,item:{id:vtId(),c:'pw',t:'',u:'',p:'',w:'',n:'',o:''}};rerender();$('#subBody').scrollTop=0};
-  $('#vtLock').onclick=()=>{vaultClose();toast('تم قفل الخزنة');rerender()};
+  $('#vtAdd').onclick=()=>{vt.edit={isNew:true,item:{id:vtId(),c:vt.cat==='all'?'pw':vt.cat,t:'',u:'',p:'',w:'',x:'',n:'',o:''}};rerender();$('#subBody').scrollTop=0};
+  $('#vtLock').onclick=()=>{vaultClose();toast('تم قفل المحفظة');rerender()};
   const bindList=()=>{
     $('#vtList').querySelectorAll('.vt').forEach(card=>{
       const it=vt.items.find(x=>x.id===card.dataset.id);if(!it)return;
       card.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{
-        if(!vtGuard())return;const a=b.dataset.a,secret=it.c==='note'?it.n:it.p;
+        if(!vtGuard())return;const a=b.dataset.a;
         if(a==='eye'){vt.showId=vt.showId===it.id?null:it.id;$('#vtList').innerHTML=vtListHtml(vtFiltered());bindList()}
         else if(a==='fav'){const old=!!it.fv;if(old)delete it.fv;else it.fv=true;if(!vtSave()){if(old)it.fv=true;else delete it.fv;return}$('#vtList').innerHTML=vtListHtml(vtFiltered());bindList();const au2=$('#vtAudit');if(au2)au2.outerHTML=vtAuditHtml();const a3=$('#vtAudit');if(a3)a3.querySelectorAll('[data-f]').forEach(x=>x.onclick=()=>{vt.flt=vt.flt===x.dataset.f?'':x.dataset.f;rerender()})}
-        else if(a==='cu'){try{A.copy(it.u)}catch(e){}toast('تم نسخ المعرّف')}
-        else if(a==='cp'){let ok=false;try{ok=!!(A.copySecret?A.copySecret(secret):A.copy(secret))}catch(e){}toast(ok?'تم النسخ، تُمسح بعد ٣٠ ثانية':'تعذّر النسخ')}
+        else if(a==='c'){const f=b.dataset.f,v=it[f]||'',sec=(it.c==='pw'&&f==='p')||(it.c==='note'&&f==='n')||(vtSens(it.c)&&f==='u');let ok=false;try{ok=!!(sec&&A.copySecret?A.copySecret(v):A.copy(v))}catch(e){}toast(!ok?'تعذّر النسخ':sec?'تم النسخ، يُمسح بعد ٣٠ ثانية':'تم النسخ')}
         else if(a==='co'){let r='';try{r=A.vaultTotp(it.o)||''}catch(e){}if(!r){toast('مفتاح التحقق غير صالح');return}let ok=false;const c=r.split('|')[0];try{ok=!!(A.copySecret?A.copySecret(c):A.copy(c))}catch(e){}toast(ok?'تم نسخ الرمز، يُمسح بعد ٣٠ ثانية':'تعذّر النسخ')}
         else if(a==='site'){const u=vtSite(it.w);if(u){try{A.openUrl(u)}catch(e){}}else toast('لا يوجد رابط موقع')}
         else if(a==='ed'){vt.edit={isNew:false,item:{...it}};rerender();$('#subBody').scrollTop=0}
@@ -2234,7 +2310,7 @@ bind(B){
   syncAll();btns();
  }};
 
-window.app={refresh,exported,imported,autoDone,driveDone,vaultUnlocked,sysTheme:n=>{SYS_NIGHT=!!n;if(appMode()==='auto')applyTheme()},open:id=>{if(PAGES[id])openPage(id)},back:()=>{if(closePage())return true;if(tab!=='home'){go('home');return true}return false}};
+window.app={paused:()=>{if(subOpen==='vault'){try{A.vaultLock()}catch(e){}vtRelock()}},resumed:()=>{setTimeout(vtAutoAsk,250)},refresh,exported,imported,autoDone,driveDone,vaultUnlocked,sysTheme:n=>{SYS_NIGHT=!!n;if(appMode()==='auto')applyTheme()},open:id=>{if(PAGES[id])openPage(id)},back:()=>{if(closePage())return true;if(tab!=='home'){go('home');return true}return false}};
 applyTheme();renderCustom();renderThemes();renderMore();refresh();
 })();
 </script>

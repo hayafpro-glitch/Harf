@@ -382,7 +382,9 @@ class HarfIME : InputMethodService() {
                     val cat = o.optString("c")
                     val u = o.optString("u")
                     // أرقام البطاقات والهويات تُعرض مخفية إلا آخر أربعة أرقام
-                    row.put("u", if ((cat == "bank" || cat == "id") && u.length > 4) "•••• " + u.takeLast(4) else u)
+                    row.put("u", if ((cat == "bank" || cat == "id" || cat == "iban") && u.length > 4) "•••• " + u.takeLast(4) else u)
+                    row.put("hx", o.optString("x").isNotEmpty())
+                    row.put("hw", cat == "bank" && o.optString("w").isNotEmpty())
                     row.put("hp", o.optString("p").isNotEmpty())
                     out.put(row)
                 }
@@ -394,7 +396,7 @@ class HarfIME : InputMethodService() {
         @JavascriptInterface
         fun vaultFill(id: String, field: String): Boolean {
             if (!VaultGate.isOpen()) return false
-            if (field != "u" && field != "p" && field != "w" && field != "n" && field != "o") return false
+            if (field != "u" && field != "p" && field != "w" && field != "n" && field != "o" && field != "x") return false
             val c = ic ?: return false
             return try {
                 val a = org.json.JSONArray(Vault.load(this@HarfIME))

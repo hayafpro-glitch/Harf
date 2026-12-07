@@ -2242,7 +2242,7 @@ function renderClip(){
 
 /* ---------- خزنة تولقار (كلمات المرور والبطاقات والهويات) ----------
    الأسرار لا تدخل هذه الصفحة: تُكتب مباشرة في الحقل من الكود الأصلي بعد تأكيد الهوية. */
-const VT_CATS=[['all','الكل'],['pw','حسابات'],['bank','بطاقات'],['id','هويات'],['note','ملاحظات']];
+const VT_CATS=[['all','الكل'],['pw','حسابات'],['bank','بطاقات'],['iban','آيبان'],['id','هويات'],['addr','عناوين'],['note','ملاحظات']];
 let vtCat=store.get('harf.vtcat','all'),vtItems=[];
 function vtOpen(){try{return !!(A.vaultOpen&&A.vaultOpen())}catch(e){return false}}
 function vtLoad(){try{const a=JSON.parse((A.vaultItems&&A.vaultItems())||'[]');vtItems=Array.isArray(a)?a:[]}catch(e){vtItems=[]}}
@@ -2302,6 +2302,10 @@ function renderVault(){
       vtTap(body,()=>vtFill(it,it.c==='note'?'n':'u'));row.appendChild(body);
       if(it.ho){const o=document.createElement('button');o.type='button';o.className='cl-m';o.title='كتابة رمز التحقق';o.setAttribute('aria-label','كتابة رمز التحقق');o.innerHTML=kic('clock');
         vtTap(o,()=>vtFill(it,'o'));row.appendChild(o)}
+      if(it.hw){const w=document.createElement('button');w.type='button';w.className='cl-m';w.title='كتابة الاسم على البطاقة';w.setAttribute('aria-label','كتابة الاسم على البطاقة');w.innerHTML=kic('edit');
+        vtTap(w,()=>vtFill(it,'w'));row.appendChild(w)}
+      if(it.c==='bank'&&it.hx){const x=document.createElement('button');x.type='button';x.className='cl-m';x.title='كتابة تاريخ الانتهاء';x.setAttribute('aria-label','كتابة تاريخ الانتهاء');x.innerHTML=kic('calendar');
+        vtTap(x,()=>vtFill(it,'x'));row.appendChild(x)}
       if(it.hp){const m=document.createElement('button');m.type='button';m.className='cl-m';m.title='كتابة كلمة السر';m.setAttribute('aria-label','كتابة كلمة السر');m.innerHTML=kic('key');
         vtTap(m,()=>vtFill(it,'p'));row.appendChild(m)}
       grid.appendChild(row);
