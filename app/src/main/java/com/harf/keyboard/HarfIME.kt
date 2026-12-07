@@ -322,6 +322,72 @@ class HarfIME : InputMethodService() {
             true
         } catch (e: Exception) { false }
 
+        // ---- خزنة تولقار: الأسرار لا تدخل صفحة الكيبورد أبداً، تُكتب مباشرة في الحقل من هنا ----
+        @JavascriptInterface
+        fun vaultOpen(): Boolean = VaultGate.isOpen()
+
+        @JavascriptInterface
+        fun vaultAsk() {
+            main.post {
+                try {
+                    VaultGate.listener = { ok -> js("harf.vaultResult($ok)") }
+                    val i = Intent(this@HarfIME, VaultUnlockActivity::class.java)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    startActivity(i)
+                } catch (e: Exception) { }
+            }
+        }
+
+        @JavascriptInterface
+        fun vaultLock() { VaultGate.lock() }
+
+        /** قائمة العناصر بدون كلمات السر: id، الفئة، العنوان، المعرّف الظاهر، وهل لها سر. */
+        @JavascriptInterface
+        fun vaultItems(): String {
+            if (!VaultGate.isOpen()) return "[]"
+            VaultGate.mark()
+            return try {
+                val a = org.json.JSONArray(Vault.load(this@HarfIME))
+                val out = org.json.JSONArray()
+                for (k in 0 until a.length()) {
+                    val o = a.getJSONObject(k)
+                    val row = JSONObject()
+                    row.put("id", o.optString("id"))
+                    row.put("c", o.optString("c"))
+                    row.put("t", o.optString("t"))
+                    val cat = o.optString("c")
+                    val u = o.optString("u")
+                    // أرقام البطاقات والهويات تُعرض مخفية إلا آخر أربعة أرقام
+                    row.put("u", if ((cat == "bank" || cat == "id") && u.length > 4) "•••• " + u.takeLast(4) else u)
+                    row.put("hp", o.optString("p").isNotEmpty())
+                    out.put(row)
+                }
+                out.toString()
+            } catch (e: Exception) { "[]" }
+        }
+
+        /** يكتب حقلاً من عنصر في الخزنة (u أو p أو w أو n) داخل الحقل المفتوح. */
+        @JavascriptInterface
+        fun vaultFill(id: String, field: String): Boolean {
+            if (!VaultGate.isOpen()) return false
+            if (field != "u" && field != "p" && field != "w" && field != "n") return false
+            val c = ic ?: return false
+            return try {
+                val a = org.json.JSONArray(Vault.load(this@HarfIME))
+                var v = ""
+                for (k in 0 until a.length()) {
+                    val o = a.getJSONObject(k)
+                    if (o.optString("id") == id) { v = o.optString(field); break }
+                }
+                if (v.isEmpty()) return false
+                VaultGate.mark()
+                bkReset()
+                if (hasComposing) { c.finishComposingText(); hasComposing = false }
+                c.commitText(v, 1)
+                true
+            } catch (e: Exception) { false }
+        }
+
         @JavascriptInterface
         fun loadClips(): String = ClipStore.load(this@HarfIME)
 

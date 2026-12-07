@@ -63,9 +63,9 @@ h2{font-size:13px;color:var(--muted);margin:22px 8px 8px;font-weight:500}
 .btn.ghost{background:var(--key2);color:var(--text)}
 .btn.danger{background:var(--key2);color:var(--danger)}.btn.danger.arm{background:var(--danger);color:#fff}
 .btn svg{width:20px;height:20px}
-textarea,input[type=text]{width:100%;background:var(--key2);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:11px 12px;font:inherit;font-size:15px;outline:none}
+textarea,input[type=text],input[type=password]{width:100%;background:var(--key2);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:11px 12px;font:inherit;font-size:15px;outline:none}
 textarea{min-height:96px;resize:none}
-input[type=text]:focus,textarea:focus{border-color:var(--accent)}
+input[type=text]:focus,input[type=password]:focus,textarea:focus{border-color:var(--accent)}
 .tips{margin:0;padding:0;list-style:none;font-size:13.5px;color:var(--muted);line-height:1.9}
 .tips li{padding:4px 0;display:flex;gap:10px}.tips li::before{content:'•';color:var(--accent)}
 .themes{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:12px 0 14px}
@@ -417,7 +417,15 @@ const A=window.Android||{
   loadClips:()=>'',saveClips:()=>{},
   autoBackupPick:()=>{A.saveSettings(JSON.stringify({autoBackup:true,autoBackupUri:'preview',autoBackupAt:Date.now(),autoBackupErr:''}));setTimeout(()=>window.app.autoDone(true),100)},
   autoBackupNow:()=>{A.saveSettings(JSON.stringify({autoBackupAt:Date.now(),autoBackupErr:''}));setTimeout(()=>window.app.autoDone(true),100)},
-  autoBackupOff:()=>A.saveSettings(JSON.stringify({autoBackup:false,autoBackupUri:'',autoBackupAt:0,autoBackupErr:''}))
+  autoBackupOff:()=>A.saveSettings(JSON.stringify({autoBackup:false,autoBackupUri:'',autoBackupAt:0,autoBackupErr:''})),
+  /* معاينة المتصفح فقط: الخزنة هنا غير مشفّرة. في التطبيق الحقيقي تُشفَّر في أندرويد */
+  vaultOpen:()=>!!window.__vo,vaultSecure:()=>true,vaultScreen:()=>{},vaultLock:()=>{window.__vo=false},
+  vaultUnlock:()=>{window.__vo=true;setTimeout(()=>window.app.vaultUnlocked(true),60)},
+  vaultLoad:()=>window.__vo?(localStorage.getItem('harf.vault')||'[]'):'',
+  vaultSave:j=>{if(!window.__vo)return false;localStorage.setItem('harf.vault',j);return true},
+  vaultExport:p=>window.__vo?JSON.stringify({v:1,preview:1,ct:btoa(unescape(encodeURIComponent(localStorage.getItem('harf.vault')||'[]')))}):'',
+  vaultImport:(e,p)=>{try{const o=JSON.parse(e),t=decodeURIComponent(escape(atob(o.ct)));localStorage.setItem('harf.vault',t);return JSON.parse(t).length}catch(x){return -1}},
+  copySecret:t=>{try{navigator.clipboard.writeText(t)}catch(e){}return true}
 };
 
 /* ---------- الإعدادات المشتركة مع الكيبورد ---------- */
@@ -466,15 +474,15 @@ function fixSound(o){['soundStyle','soundStyleLetters','soundStyleSpace','soundS
 const D={lang:'ar',digits:'western',sound:true,soundStyle:'classic',soundStyleLetters:'inherit',soundStyleSpace:'inherit',soundStyleDelete:'inherit',soundStyleEnter:'inherit',soundStyleToolbar:'inherit',soundVolume:65,soundLetters:true,soundSpace:true,soundDelete:true,soundEnter:true,soundToolbar:true,vibrate:false,vibrateAdaptive:true,vibrateGestures:true,vibrateLetters:true,vibrateSpace:true,vibrateDelete:true,vibrateEnter:true,vibrateToolbar:true,vibrateStyle:'medium',vibrateIntensity:70,vibrateCustomMs:12,preview:true,theme:'tolqar',kh:55,gx:-1,gy:-1,rw:[100,100,100,100,100],dblSpace:true,numRow:true,kw:100,fs:100,al:'center',tbMode:'auto',fx:'pop',anim:true,
   phrases:[],phraseGroups:null,shortcuts:[],userWords:[],trChip:true,trFloat:false,trTo:'auto',trTarget:'auto',trSide:'right',trY:30,trSize:1,trHide:8,
   learn:true,incognito:false,sgShow:true,sgAuto:true,sgStay:true,sgWords:true,sgNext:true,sgEmoji:true,autoFix:true,appGlass:true,arabizi:false,autoCap:true,kashEnter:true,kafSwap:true,scOn:true,scSpace:true,
-  swipe:true,swipeTrail:true,swipeSens:1,spaceCursor:true,voiceKey:true,voiceLang:'auto',voiceSpace:true,appLang:'ar',customThemes:[],stat_words:0,stat_clips:0};
+  swipe:true,swipeTrail:true,swipeSens:1,spaceCursor:true,voiceKey:true,voiceLang:'auto',voiceSpace:true,appLang:'ar',customThemes:[],stat_words:0,stat_clips:0,clipOn:true,clMax:200,clTtl:0,clOrder:'new'};
 const D_DEF=JSON.parse(JSON.stringify(D));
 function reloadD(){try{Object.assign(D,JSON.parse(A.loadSettings()||'{}'))}catch(e){}fixSound(D)}
 reloadD();
 function set(k,v){D[k]=v;try{A.saveSettings(JSON.stringify({[k]:v}))}catch(e){}if(k==='theme'||k==='appTheme')applyTheme()}
 const SCHEMA={
- bool:['sound','soundLetters','soundSpace','soundDelete','soundEnter','soundToolbar','vibrate','vibrateAdaptive','vibrateGestures','vibrateLetters','vibrateSpace','vibrateDelete','vibrateEnter','vibrateToolbar','preview','dblSpace','numRow','anim','trChip','trFloat','learn','incognito','sgShow','sgStay','sgAuto','sgWords','sgNext','sgEmoji','autoFix','appGlass','arabizi','autoCap','kashEnter','kafSwap','scOn','scSpace','swipe','swipeTrail','spaceCursor','voiceKey','voiceSpace'],
- num:{soundVolume:[0,100],vibrateIntensity:[1,100],vibrateCustomMs:[1,60],kh:[34,72],gx:[-1,16],gy:[-1,20],kw:[50,100],fs:[80,150],swipeSens:[.5,2],trSize:[.7,1.5],trY:[0,100],trHide:[3,20]},
- en:{soundStyle:SOUND_STYLES,soundStyleLetters:['inherit',...SOUND_STYLES],soundStyleSpace:['inherit',...SOUND_STYLES],soundStyleDelete:['inherit',...SOUND_STYLES],soundStyleEnter:['inherit',...SOUND_STYLES],soundStyleToolbar:['inherit',...SOUND_STYLES],vibrateStyle:['light','medium','strong','custom'],lang:['ar','en'],digits:['western','arabic'],theme:THEMES.map(t=>t.id),al:['center','left','right'],tbMode:['auto','show','hide'],fx:['none','pop','ripple','glow'],trTo:['auto',...LANGS.map(x=>x[0])],trSide:['right','left','center'],voiceLang:VLANGS.map(x=>x[0]),trTarget:['auto','ar','en'],appLang:['ar']}
+ bool:['sound','soundLetters','soundSpace','soundDelete','soundEnter','soundToolbar','vibrate','vibrateAdaptive','vibrateGestures','vibrateLetters','vibrateSpace','vibrateDelete','vibrateEnter','vibrateToolbar','preview','dblSpace','numRow','anim','trChip','trFloat','learn','incognito','sgShow','sgStay','sgAuto','sgWords','sgNext','sgEmoji','autoFix','appGlass','arabizi','autoCap','kashEnter','kafSwap','scOn','scSpace','swipe','swipeTrail','spaceCursor','voiceKey','voiceSpace','clipOn'],
+ num:{clMax:[20,200],clTtl:[0,90],soundVolume:[0,100],vibrateIntensity:[1,100],vibrateCustomMs:[1,60],kh:[34,72],gx:[-1,16],gy:[-1,20],kw:[50,100],fs:[80,150],swipeSens:[.5,2],trSize:[.7,1.5],trY:[0,100],trHide:[3,20]},
+ en:{clOrder:['new','old'],soundStyle:SOUND_STYLES,soundStyleLetters:['inherit',...SOUND_STYLES],soundStyleSpace:['inherit',...SOUND_STYLES],soundStyleDelete:['inherit',...SOUND_STYLES],soundStyleEnter:['inherit',...SOUND_STYLES],soundStyleToolbar:['inherit',...SOUND_STYLES],vibrateStyle:['light','medium','strong','custom'],lang:['ar','en'],digits:['western','arabic'],theme:THEMES.map(t=>t.id),al:['center','left','right'],tbMode:['auto','show','hide'],fx:['none','pop','ripple','glow'],trTo:['auto',...LANGS.map(x=>x[0])],trSide:['right','left','center'],voiceLang:VLANGS.map(x=>x[0]),trTarget:['auto','ar','en'],appLang:['ar']}
 };
 function sanitize(o){
   const r={};if(!o||typeof o!=='object')return r;o=fixSound(Object.assign({},o));
@@ -511,6 +519,8 @@ function sanitize(o){
 
 /* ---------- أيقونات ---------- */
 const IC={
+ lock:'<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3M12 15v2"/>',
+ clip:'<rect x="5" y="4.5" width="14" height="17" rx="2.5"/><rect x="9" y="2.5" width="6" height="4" rx="1.3"/><path d="M9 12h6M9 16h4"/>',
  tbar:'<rect x="3" y="4" width="18" height="6.5" rx="2"/><rect x="3" y="13.5" width="18" height="6.5" rx="2"/><path d="M7 7.25h.01M11 7.25h.01M7 16.75h.01M11 16.75h.01"/>',
  type:'<path d="M3 19 8.5 5 14 19M5.2 14.5h6.6"/><path d="M16.5 19v-5.5a2.5 2.5 0 0 1 5 0V19M16.5 17h5"/>',
  swipe:'<path d="M4 18c3-9 6 3 9-6s4-6 7-6"/><circle cx="4" cy="18" r="1.8"/>',
@@ -798,6 +808,7 @@ function renderCustom(){
 
 /* ---------- المزيد ---------- */
 const NEWS=[
+ ['الخزنة والنسخ الاحتياطي','خزنة كلمات مرور مشفّرة تُفتح ببصمتك وتُكتب مباشرة في أي حقل من الكيبورد، وصفحة إعدادات للحافظة (ترتيب، حد أقصى، حذف تلقائي)، ونسخ احتياطي يشمل الخزنة بكلمة سر خاصة.'],
  ['الإصدار 1.0','أول إصدار عام: كيبورد عربي وإنجليزي سريع يحترم خصوصيتك، بلا إعلانات ولا حسابات ولا تتبّع.'],
  ['الكتابة','اقتراحات ذكية وتصحيح، قاموس شخصي واختصارات، كتابة بالسحب، إملاء صوتي، وحاسبة وأرقام مدمجة.'],
  ['الحافظة والعبارات','سجل حافظة محلي بتبويبات مع تثبيت، وعبارات سريعة جاهزة قابلة للتعديل، مع مكتبة أذكار وآيات وردود للأعمال.'],
@@ -809,7 +820,7 @@ const newsHtml=n=>`<div class="card"><div class="tl" style="padding:10px 18px 2p
 const MORE=[
  ['التطبيق',[['whatsnew','bolt','ما الجديد','أهم الإضافات في آخر تحديث','جديد تحديث إصدار تغييرات اضافات']]],
  ['الكتابة',[['soundpro','sound','صوت كيبورد تولقار برو','أنماط صوتية لكل مفتاح، واهتزاز ذكي مستقل','صوت نقر لوحة مفاتيح نغمة صوت الحروف المسافة حذف انتر اهتزاز لمس شدة haptic'] ,['phrases','chat','العبارات السريعة','تصنيفات، إضافة، تعديل وترتيب','عبارات سريعة أذكار تحيات ردود قوالب رسائل'],['typing','type','الكتابة والاقتراحات','التنبؤ، التصحيح، قاموسي','اقتراحات تنبؤ تصحيح قاموس كلمات رموز تعبيرية'],['swipe','swipe','الكتابة بالسحب','السحب، الحساسية، الأثر','سحب تمرير gesture حساسية'],['voice','mic','الإدخال الصوتي','الميكروفون ولغة الصوت','صوت إملاء ميكروفون'],['shortcuts','bolt','الاختصارات','اختصارات وعبارات متكررة','اختصار عبارات نص لصق']]],
- ['البيانات والخصوصية',[['privacy','shield','الخصوصية والأمان','التعلّم، وضع الخصوصية، مسح البيانات','خصوصية أمان حماية'],['backup','cloud','النسخ الاحتياطي','نسخ يومي تلقائي، تصدير واستيراد وإعادة تعيين','نسخ احتياطي استيراد درايف قوقل مزامنة استعادة إعادة تعيين تصدير'],['lang','globe','لغة التطبيق','العربية، والإنجليزية قريباً','لغة']]],
+ ['البيانات والخصوصية',[['privacy','shield','الخصوصية والأمان','التعلّم، وضع الخصوصية، مسح البيانات','خصوصية أمان حماية'],['vault','lock','كلمات المرور','خزنة مشفّرة ببصمتك: حسابات، بطاقات، هويات وملاحظات سرية','كلمات المرور خزنة باسورد حسابات بطاقات بنك ايبان هوية بصمة سر مفاتيح'],['clipboard','clip','الحافظة','سجل النسخ، الترتيب، الحد الأقصى والحذف التلقائي','حافظة نسخ سجل لصق ترتيب حذف تلقائي'],['backup','cloud','النسخ الاحتياطي','نسخ يومي تلقائي، تصدير واستيراد وإعادة تعيين','نسخ احتياطي استيراد درايف قوقل مزامنة استعادة إعادة تعيين تصدير'],['lang','globe','لغة التطبيق','العربية، والإنجليزية قريباً','لغة']]],
  ['الدعم',[['help','help','المساعدة والدعم','الأسئلة الشائعة وحل المشكلات','مساعدة دعم مشكلة فحص'],['share','share','شارك التطبيق','أرسل كيبورد تولقار برو لأصدقائك','مشاركة رابط'],['about','user','حول التطبيق','الإصدار، التواصل، التراخيص','حول تطبيق مطور إصدار تراخيص']]]
 ];
 function renderMore(f){
@@ -843,7 +854,7 @@ function openPage(id){
   $('#sub').classList.add('show');$('#subBody').scrollTop=0;
   const B=$('#subBody');bindGeneric(B);accordion(B);P.bind&&P.bind(B);
 }
-function closePage(){if(!subOpen)return false;const was=subOpen;subOpen=null;if($('#trHero'))renderCustom();$('#sub').classList.remove('show');$('#subBody').classList.remove('nt');return true}
+function closePage(){if(!subOpen)return false;const was=subOpen;subOpen=null;if(was==='vault')vaultClose();if($('#trHero'))renderCustom();$('#sub').classList.remove('show');$('#subBody').classList.remove('nt');return true}
 $('#subBack').onclick=closePage;
 const rerender=()=>{const y=$('#subBody').scrollTop;const id=subOpen;if(!id)return;const B=$('#subBody');B.innerHTML='<div>'+PAGES[id].render()+'</div>';bindGeneric(B);accordion(B);PAGES[id].bind&&PAGES[id].bind(B);B.scrollTop=y};
 
@@ -854,9 +865,10 @@ function diag(){
 }
 function diagText(){const x=diag();return `كيبورد تولقار برو ${st.version||''}\nأندرويد ${x.d.android||'?'} (SDK ${x.d.sdk||'?'}) — ${x.d.brand||''} ${x.d.model||''}\nمفعّل: ${st.enabled?'نعم':'لا'} | أساسي: ${st.selected?'نعم':'لا'} | التعرف على الصوت: ${x.v?'متوفر':'غير متوفر'}`}
 
-const TBS={hide:"إغلاق",selectall:"تحديد",copy:"نسخ",cut:"قص",paste:"لصق",delword:"حذف كلمة",theme:"المظهر",settings:"إعدادات",clip:"حافظة",emoji:"رموز",phrases:"عبارات",harakat:"تشكيل",translate:"ترجمة",langAr:"عربي",langEn:"English",calc:"حاسبة",pad:"مؤشر"};
+const TBS={hide:"إغلاق",selectall:"تحديد",copy:"نسخ",cut:"قص",paste:"لصق",delword:"حذف كلمة",theme:"المظهر",settings:"إعدادات",clip:"حافظة",vault:"خزنة",emoji:"رموز",phrases:"عبارات",harakat:"تشكيل",translate:"ترجمة",langAr:"عربي",langEn:"English",calc:"حاسبة",pad:"مؤشر"};
 const TBX={harakat:"عَ",langAr:"ع"};
 const TBP={
+ vault:'<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3M12 15v2"/>',
  hide:'<rect x="2.5" y="4" width="19" height="11.5" rx="2.5"/><path d="M6.5 8h.01M10 8h.01M14 8h.01M17.5 8h.01M8 11.5h8"/><path d="m9 19 3 2.5L15 19"/>',
  selectall:'<rect x="3.5" y="3.5" width="17" height="17" rx="3.5" stroke-dasharray="3.2 3"/><path d="M8 9h8M8 12h8M8 15h5"/>',
  copy:'<rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5.5 15H5a2.5 2.5 0 0 1-2.5-2.5V5A2.5 2.5 0 0 1 5 2.5h7.5A2.5 2.5 0 0 1 15 5v.5"/>',
@@ -932,7 +944,7 @@ function tbeBind(B){
   window._tbeOff=()=>{document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',end);document.removeEventListener('pointercancel',end);window._tbeOff=null};
 }
 
-let pendingImport=null,pendingClips=null;
+let pendingImport=null,pendingClips=null,pendingVault=null;
 const PAGES={
 
 tbar:{title:'ترتيب الأشرطة',render:()=>`
@@ -1325,7 +1337,7 @@ privacy:{title:'الخصوصية والأمان',live:()=>{},render:()=>`
   <li><i></i><div>حقول كلمات المرور<small>لا اقتراحات، لا تعلّم، لا حافظة، لا ترجمة، لا إملاء صوتي، ولا كتابة بالسحب.</small></div></li>
   <li><i></i><div>التطبيقات التي تطلب «بدون تعلّم» (مثل التصفح الخفي)<small>تُحترم، فلا يُحفظ شيء مما تكتبه فيها.</small></div></li>
   <li><i></i><div>النصوص المنسوخة المعلَّمة حساسة (أندرويد 13+)<small>لا تُحفظ في سجل الحافظة ولا يظهر لها زر الترجمة.</small></div></li>
-  <li><i></i><div>سجل الحافظة<small>يُحفظ على جهازك فقط (حتى ٢٠٠ عنصر غير مثبّت)، وتستطيع مسحه في أي وقت من هنا.</small></div></li></ul></div>
+  <li><i></i><div>سجل الحافظة<small>يُحفظ على جهازك فقط (حتى ٢٠٠ عنصر غير مثبّت، والحد قابل للتغيير من صفحة «الحافظة»)، وتستطيع مسحه في أي وقت من هنا.</small></div></li></ul></div>
  <h2>بياناتك على هذا الجهاز</h2>
  <div class="card pad">
   <div class="cnt"><div><b id="cW">0</b><span>كلمة متعلَّمة</span></div><div><b id="cC">0</b><span>في الحافظة</span></div><div><b id="cS">0</b><span>اختصار وكلمة</span></div></div>
@@ -1359,7 +1371,7 @@ backup:{title:'النسخ الاحتياطي',render:()=>{
  ${info('احفظ نسخة إعداداتك في أي مكان تختاره، ومنه Google Drive من نافذة الحفظ. لا حساب داخل التطبيق ولا نرسل شيئاً إلى أي خادم: النظام هو من يحفظ الملف في المكان الذي تختاره.','mail')}
  <h2>نسخ يومي تلقائي</h2>
  <div class="card pad">
-  <div class="note" style="padding-top:0">تُحدَّث نسخة واحدة في الملف الذي تختاره مرة كل يوم تقريباً، وتتم أثناء استخدامك للكيبورد. اختر Google Drive من نافذة الحفظ لتصل النسخة إلى حسابك، أو أي مجلد على جهازك.</div>
+  <div class="note" style="padding-top:0">تُحدَّث نسخة واحدة في الملف الذي تختاره مرة كل يوم تقريباً، وتتم أثناء استخدامك للكيبورد. اختر Google Drive من نافذة الحفظ لتصل النسخة إلى حسابك، أو أي مجلد على جهازك. النسخة اليومية لا تتضمّن الخزنة؛ خذ نسخة الخزنة يدوياً من القسم التالي.</div>
   <div class="note" style="padding-top:0" id="abStat">${stat}</div>
   <div style="display:flex;flex-direction:column;gap:10px">
    ${on?`<button class="btn" id="abNow">${I('up')}نسخ الآن</button><button class="btn ghost" id="abOff">إيقاف النسخ التلقائي</button>`:`<button class="btn" id="abOn">${I('up')}تفعيل النسخ اليومي</button>`}
@@ -1372,14 +1384,19 @@ backup:{title:'النسخ الاحتياطي',render:()=>{
   <li><i></i><div>الاختصارات: ${(D.shortcuts||[]).length}</div></li>
   <li><i></i><div>القاموس الشخصي: ${(D.userWords||[]).length}</div></li>
   <li><i></i><div>العبارات السريعة: ${phCount()}</div></li></ul>
-  <div class="note" style="padding-bottom:0">لا تتضمّن النسخة الكلمات المتعلَّمة، وسجل الحافظة اختياري أدناه.</div>
+  <div class="note" style="padding-bottom:0">لا تتضمّن النسخة الكلمات المتعلَّمة. سجل الحافظة والخزنة اختياريان أدناه.</div>
   <label class="row"><div>تضمين سجل الحافظة<small>يحتوي ما نسخته من نصوص، فاحفظ الملف في مكان آمن</small></div><input type="checkbox" id="bkClips"></label>
+  <label class="row"><div>تضمين كلمات المرور (الخزنة)<small>تُشفَّر بكلمة سر تختارها أنت، ولا تُستعاد بدونها. تحتاج بصمتك أو رمز القفل</small></div><input type="checkbox" id="bkVault"></label>
+  <div id="bkPassBox" style="display:none;padding:10px 0 0"><input type="password" id="bkPass" maxlength="64" placeholder="كلمة سر النسخة (٦ أحرف على الأقل)" autocomplete="new-password"><div class="note" style="padding:8px 0 0">احفظ هذه الكلمة في مكان آمن: إن نسيتها لا يمكن استعادة كلمات المرور من هذه النسخة.</div></div>
   <button class="btn" id="bkOut" style="margin-top:10px">${I('up')}حفظ نسخة احتياطية</button>
  </div>
  <h2>استعادة</h2>
  <div class="card pad">
   <div class="note" style="padding-top:0">اختر ملف نسخة احتياطية من هذا الجهاز أو من Google Drive. ستُستبدل الإعدادات الحالية.</div>
-  <button class="btn ghost" id="bkIn">${I('down')}استعادة من ملف</button>
+  <div style="display:flex;flex-direction:column;gap:10px">
+   <button class="btn ghost" id="bkDrive">${I('cloud')}استعادة من Google Drive</button>
+   <button class="btn ghost" id="bkIn">${I('down')}استعادة من ملف</button>
+  </div>
   <div id="bkPrev"></div>
  </div>
  <h2>إعادة التعيين</h2>
@@ -1395,9 +1412,18 @@ bind:()=>{
   const o={app:'tolqar-keyboard',format:1,exportedAt:n.toISOString(),appVersion:st.version||'',data:sanitize(D)};
   const cb=$('#bkClips');
   if(cb&&cb.checked){try{const c=A.loadClips();if(c&&c.length<3000000){JSON.parse(c);o.clips=c}}catch(e){}}
-  A.exportBackup(JSON.stringify(o,null,1),name);
+  const vb=$('#bkVault'),send=()=>A.exportBackup(JSON.stringify(o,null,1),name);
+  if(vb&&vb.checked){
+   const pw=$('#bkPass').value||'';
+   if(pw.length<6){toast('كلمة سر النسخة ٦ أحرف على الأقل');return}
+   vtUnlock(()=>{let env='';try{env=A.vaultExport(pw)}catch(e){}
+    if(!env){toast('تعذّر تصدير الخزنة');return}
+    o.vault=env;o.format=2;send()});
+  }else send();
  };
+ const bv=$('#bkVault');if(bv)bv.onchange=()=>{$('#bkPassBox').style.display=bv.checked?'block':'none'};
  $('#bkIn').onclick=()=>A.importBackup();
+ $('#bkDrive').onclick=()=>A.importBackup();
  const bOn=$('#abOn'),bNow=$('#abNow'),bOff=$('#abOff');
  if(bOn)bOn.onclick=()=>A.autoBackupPick();
  if(bNow)bNow.onclick=()=>{toast('جارٍ النسخ…');A.autoBackupNow()};
@@ -1408,6 +1434,27 @@ bind:()=>{
   Object.assign(D,def);try{A.saveSettings(JSON.stringify(def))}catch(e){}
   applyTheme();renderCustom();renderThemes();toast('تمت إعادة الإعدادات للافتراضي');rerender();
  });
+ }},
+
+vault:{title:'كلمات المرور',render:()=>vaultHtml(),bind:B=>vaultBind(B)},
+
+clipboard:{title:'الحافظة',render:()=>`
+ ${info('سجل الحافظة يبقى على جهازك فقط. النصوص المعلَّمة حساسة وحقول كلمات المرور ووضع الخصوصية لا تُسجَّل أبداً.','clip')}
+ <h2>السجل</h2><div class="card">
+  ${toggle('clipOn','تسجيل ما أنسخه','يحفظ النصوص المنسوخة في تبويب «الحافظة» داخل الكيبورد. أوقفه إن لم ترد سجلاً')}
+  ${seg('clOrder','ترتيب العناصر',[['new','الأحدث أولاً'],['old','الأقدم أولاً']])}
+  <div class="row"><div>الحد الأقصى للعناصر<small>العناصر المثبّتة لا تُحسب ولا تُحذف</small></div><span style="display:flex;align-items:center;gap:8px"><input type="range" data-k="clMax" min="20" max="200" step="10" value="${D.clMax}"><b id="v-clMax">${D.clMax}</b></span></div>
+  <div class="row"><div>حذف القديم تلقائياً<small>يحذف غير المثبّت بعد هذه المدة. الصفر يعني بلا حذف</small></div><span style="display:flex;align-items:center;gap:8px"><input type="range" data-k="clTtl" min="0" max="90" step="1" data-unit=" يوم" value="${D.clTtl}"><b id="v-clTtl">${D.clTtl} يوم</b></span></div>
+ </div>
+ <h2>بياناتك</h2><div class="card pad">
+  <div class="cnt"><div><b id="cC2">${D.stat_clips||0}</b><span>في الحافظة</span></div></div>
+  <button type="button" class="btn danger" id="clC2">${I('trash')}مسح سجل الحافظة</button>
+  <div class="note" style="padding-bottom:0">يُنفَّذ المسح عند فتح الكيبورد في المرة التالية. اضغط الزر مرتين للتأكيد.</div>
+ </div>
+ <h2>مرتبط</h2><div class="card flat"><button type="button" class="li" data-p="vault">${ICO('lock')}<span class="t"><b>كلمات المرور</b><small>الخزنة المشفّرة تُكتب مباشرة في الحقول بدون حافظة</small></span><svg class="ch" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button></div>`,
+ bind:B=>{
+  arm($('#clC2'),'اضغط مرة أخرى للتأكيد',()=>{set('clearClipAt',Date.now());set('stat_clips',0);$('#cC2').textContent=0;toast('سيُمسح عند فتح الكيبورد')});
+  B.querySelectorAll('.li[data-p]').forEach(b=>b.onclick=()=>openPage(b.dataset.p));
  }},
 
 whatsnew:{title:'ما الجديد',render:()=>`
@@ -1486,6 +1533,133 @@ function vFill(){
   e.innerHTML=ok?'متوفرة '+II('check'):'غير متوفرة '+II('x');e.className=ok?'ok':'bad';
 }
 
+/* ---------- خزنة تولقار: كلمات المرور والبطاقات والهويات والملاحظات ----------
+   مشفّرة في أندرويد (AES-256-GCM بمفتاح Keystore) ولا تُقرأ إلا بعد تأكيد الهوية. */
+const VT_CATS=[['pw','حسابات'],['bank','بنوك'],['id','هويات'],['note','ملاحظات']];
+const VT_LB={pw:['اسم المستخدم أو البريد','كلمة المرور','الموقع أو التطبيق'],bank:['رقم البطاقة أو IBAN','رمز CVV أو PIN','اسم البنك'],id:['رقم الهوية أو الجواز','رقم سري (إن وجد)','الجهة'],note:['','','']};
+let vt={items:[],loaded:false,err:false,cat:'all',q:'',edit:null,showId:null,after:null};
+const vtOpen=()=>{try{return !!A.vaultOpen()}catch(e){return false}};
+function vtUnlock(cb){if(vtOpen()){cb&&cb();return}vt.after=cb||null;try{A.vaultUnlock()}catch(e){vt.after=null;toast('الخزنة غير متاحة')}}
+function vtLoad(){
+  vt.items=[];vt.err=false;vt.loaded=false;let j='';try{j=A.vaultLoad()}catch(e){}
+  if(!j){vt.err=vtOpen();return}
+  try{const a=JSON.parse(j);vt.items=Array.isArray(a)?a.filter(x=>x&&typeof x.id==='string'):[];vt.loaded=true}catch(e){vt.err=true}
+}
+function vtSave(){let ok=false;try{ok=!!A.vaultSave(JSON.stringify(vt.items))}catch(e){}if(!ok)toast('تعذّر الحفظ، افتح الخزنة من جديد');return ok}
+function vtRelock(){vt.items=[];vt.loaded=false;vt.edit=null;vt.showId=null;if(subOpen==='vault')rerender()}
+function vtGuard(){if(vtOpen())return true;toast('انتهت مدة الفتح');vtRelock();return false}
+function vaultClose(){try{A.vaultLock();A.vaultScreen(false)}catch(e){}vt.items=[];vt.loaded=false;vt.err=false;vt.edit=null;vt.showId=null;vt.q='';vt.after=null}
+function vaultUnlocked(ok){
+  const cb=vt.after;vt.after=null;
+  if(!ok){toast('لم يتم التحقق من هويتك');return}
+  if(subOpen==='vault'){vt.loaded=false;rerender()}
+  if(cb)cb();
+}
+const vtId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+function vtGen(n){const c='abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789!@#$%^&*-_',a=new Uint32Array(n);crypto.getRandomValues(a);return Array.from(a,v=>c[v%c.length]).join('')}
+function vtItemHtml(it){
+  const cat=(VT_CATS.find(x=>x[0]===it.c)||['',''])[1],shown=vt.showId===it.id,isN=it.c==='note';
+  const dots='••••••••',ltr='direction:ltr;text-align:start;unicode-bidi:plaintext';
+  const secret=isN?it.n:it.p;
+  return `<div class="card pad vt" data-id="${esc(it.id)}">
+   <div style="display:flex;align-items:center;gap:8px"><b style="flex:1;font-size:16px;word-break:break-word">${esc(it.t||'بدون عنوان')}</b><small style="color:var(--muted)">${cat}</small></div>
+   ${it.u?`<div class="note" style="padding:6px 0 0;${ltr}">${esc(it.u)}</div>`:''}
+   ${secret?`<div class="note" style="padding:2px 0 0;${ltr};white-space:pre-wrap;word-break:break-word">${shown?esc(secret):dots}</div>`:''}
+   ${it.w&&!isN?`<div class="note" style="padding:2px 0 0;font-size:12px;${ltr}">${esc(it.w)}</div>`:''}
+   <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+    ${secret?`<button type="button" class="btn sm ghost" data-a="eye">${shown?'إخفاء':'إظهار'}</button>`:''}
+    ${it.u?`<button type="button" class="btn sm ghost" data-a="cu">${I('copy')}نسخ المعرّف</button>`:''}
+    ${secret?`<button type="button" class="btn sm ghost" data-a="cp">${I('copy')}نسخ ${isN?'النص':'السر'}</button>`:''}
+    <button type="button" class="btn sm ghost" data-a="ed">${I('edit')}تعديل</button>
+   </div></div>`;
+}
+function vtFiltered(){
+  const f=(vt.q||'').trim().toLowerCase();
+  return vt.items.filter(x=>(vt.cat==='all'||x.c===vt.cat)&&(!f||((x.t||'')+' '+(x.u||'')+' '+(x.w||'')).toLowerCase().includes(f)))
+    .sort((a,b)=>(a.t||'').localeCompare(b.t||'','ar'));
+}
+function vtForm(){
+  const e=vt.edit,it=e.item,lb=VT_LB[it.c]||VT_LB.pw,isN=it.c==='note';
+  return `<h2>${e.isNew?'عنصر جديد':'تعديل العنصر'}</h2><div class="card pad" style="display:flex;flex-direction:column;gap:10px">
+   <div class="seg full" id="vfCat" style="margin:0">${VT_CATS.map(([k,n])=>`<button type="button" data-v="${k}" class="${it.c===k?'on':''}">${n}</button>`).join('')}</div>
+   <input type="text" id="vfT" maxlength="60" placeholder="العنوان (مثال: حساب تويتر)" value="${esc(it.t||'')}" autocomplete="off">
+   ${isN?'':`<input type="text" id="vfU" maxlength="200" dir="ltr" placeholder="${lb[0]}" value="${esc(it.u||'')}" autocomplete="off" autocapitalize="off" spellcheck="false">
+   <div style="display:flex;gap:8px"><input type="text" id="vfP" class="vsec" maxlength="200" dir="ltr" placeholder="${lb[1]}" value="${esc(it.p||'')}" autocomplete="off" autocapitalize="off" spellcheck="false" style="flex:1;min-width:0"><button type="button" class="btn sm ghost" id="vfEye">عرض</button>${it.c==='pw'?`<button type="button" class="btn sm ghost" id="vfGen">توليد</button>`:''}</div>
+   <input type="text" id="vfW" maxlength="200" dir="ltr" placeholder="${lb[2]} (اختياري)" value="${esc(it.w||'')}" autocomplete="off" autocapitalize="off" spellcheck="false">`}
+   <textarea id="vfN" maxlength="2000" placeholder="${isN?'النص السري':'ملاحظات (اختياري)'}">${esc(it.n||'')}</textarea>
+   <div style="display:flex;gap:8px"><button type="button" class="btn" id="vfSave">${I('check')}حفظ</button><button type="button" class="btn ghost" id="vfCancel">إلغاء</button></div>
+   ${e.isNew?'':`<button type="button" class="btn danger" id="vfDel">${I('trash')}حذف العنصر</button>`}
+  </div>`;
+}
+function vaultHtml(){
+  let sec=true;try{sec=!!A.vaultSecure()}catch(e){}
+  const head=info('تحفظ خزنة تولقار كلمات مرورك وبطاقاتك وهوياتك مشفّرة (AES‑256) بمفتاح داخل جهازك لا يغادره، بلا حسابات ولا خوادم. تُفتح ببصمتك أو رمز قفل الجهاز وتُغلق تلقائياً بعد دقيقتين.','shield')
+    +(sec?'':info('جهازك بلا قفل شاشة فلا يمكن التحقق من هويتك. فعّل قفل الشاشة من إعدادات الجهاز لحماية الخزنة.','info'));
+  if(!vtOpen())return head+`<div class="card pad" style="margin-top:14px;text-align:center"><div class="note" style="padding-top:0">الخزنة مقفلة</div><button type="button" class="btn" id="vtUnlock">${I('lock')}فتح الخزنة</button></div>`;
+  if(!vt.loaded&&!vt.err)vtLoad();
+  if(vt.err)return head+`<div class="card pad" style="margin-top:14px"><div class="note" style="padding-top:0">تعذّرت قراءة الخزنة على هذا الجهاز. قد يكون مفتاح التشفير تغيّر. يمكنك استعادة نسخة احتياطية مشفّرة من «النسخ الاحتياطي» وستُنشأ خزنة جديدة.</div></div>`;
+  if(vt.edit)return head+vtForm();
+  const items=vtFiltered();
+  return head+`
+   <div class="seg full" id="vtCats"><button type="button" data-v="all" class="${vt.cat==='all'?'on':''}">الكل</button>${VT_CATS.map(([k,n])=>`<button type="button" data-v="${k}" class="${vt.cat===k?'on':''}">${n}</button>`).join('')}</div>
+   <input type="text" id="vtQ" placeholder="بحث في الخزنة" value="${esc(vt.q)}" autocomplete="off" style="margin-top:10px">
+   <button type="button" class="btn" id="vtAdd" style="margin-top:12px">${I('plus')}إضافة عنصر</button>
+   <h2><span id="vtCnt">${items.length}</span> عنصر</h2>
+   <div id="vtList">${vtListHtml(items)}</div>
+   <button type="button" class="btn ghost" id="vtLock" style="margin-top:6px">${I('lock')}قفل الخزنة الآن</button>
+   <div class="note">تظهر الخزنة في الكيبورد من زر القفل في تبويب الحافظة (أو أضف زر «خزنة» من «ترتيب الأشرطة»). كلمة السر المنسوخة من هنا لا تدخل سجل الحافظة وتُمسح بعد ٣٠ ثانية. لنسخ الخزنة احتياطياً استخدم «النسخ الاحتياطي».</div>`;
+}
+const vtListHtml=items=>items.length?items.map(vtItemHtml).join(''):`<div class="empty">${vt.items.length?'لا توجد نتائج':'الخزنة فارغة. اضغط «إضافة عنصر».'}</div>`;
+function vtCollect(){
+  const e=vt.edit;if(!e)return;const it=e.item,g=id=>{const x=$('#'+id);return x?x.value:null};
+  const t=g('vfT'),u=g('vfU'),p=g('vfP'),w=g('vfW'),n=g('vfN');
+  if(t!==null)it.t=t.trim();if(u!==null)it.u=u.trim();if(p!==null)it.p=p;if(w!==null)it.w=w.trim();if(n!==null)it.n=n;
+}
+function vaultBind(B){
+  try{A.vaultScreen(true)}catch(e){}
+  const un=$('#vtUnlock');if(un)un.onclick=()=>vtUnlock(null);
+  if(!vtOpen()||vt.err)return;
+  if(vt.edit){
+    $('#vfCat').querySelectorAll('button').forEach(b=>b.onclick=()=>{vtCollect();vt.edit.item.c=b.dataset.v;rerender()});
+    const eye=$('#vfEye'),gen=$('#vfGen'),pf=$('#vfP');
+    if(pf){pf.style.webkitTextSecurity='disc';pf.dataset.h='1'}
+    if(eye)eye.onclick=()=>{const h=pf.dataset.h==='1';pf.dataset.h=h?'0':'1';pf.style.webkitTextSecurity=h?'none':'disc';eye.textContent=h?'إخفاء':'عرض'};
+    if(gen)gen.onclick=()=>{pf.value=vtGen(18);pf.dataset.h='0';pf.style.webkitTextSecurity='none';if(eye)eye.textContent='إخفاء'};
+    $('#vfCancel').onclick=()=>{vt.edit=null;rerender()};
+    $('#vfSave').onclick=()=>{
+      if(!vtGuard())return;vtCollect();const it=vt.edit.item;
+      if(!it.t){toast('اكتب عنواناً للعنصر');return}
+      if(it.c==='note'){it.u='';it.p='';it.w=''}
+      const clean={id:it.id,c:it.c,t:it.t.slice(0,60),u:(it.u||'').slice(0,200),p:(it.p||'').slice(0,200),w:(it.w||'').slice(0,200),n:(it.n||'').slice(0,2000),ts:Date.now()};
+      const i=vt.items.findIndex(x=>x.id===clean.id);const prev=vt.items.slice();
+      if(i>=0)vt.items[i]=clean;else vt.items.push(clean);
+      if(!vtSave()){vt.items=prev;return}
+      vt.edit=null;toast('تم الحفظ');rerender();
+    };
+    const del=$('#vfDel');if(del)arm(del,'اضغط مرة أخرى للتأكيد',()=>{
+      if(!vtGuard())return;const prev=vt.items.slice();vt.items=vt.items.filter(x=>x.id!==vt.edit.item.id);
+      if(!vtSave()){vt.items=prev;return}vt.edit=null;toast('تم الحذف');rerender()});
+    return;
+  }
+  $('#vtCats').querySelectorAll('button').forEach(b=>b.onclick=()=>{vt.cat=b.dataset.v;rerender()});
+  $('#vtAdd').onclick=()=>{vt.edit={isNew:true,item:{id:vtId(),c:'pw',t:'',u:'',p:'',w:'',n:''}};rerender();$('#subBody').scrollTop=0};
+  $('#vtLock').onclick=()=>{vaultClose();toast('تم قفل الخزنة');rerender()};
+  const bindList=()=>{
+    $('#vtList').querySelectorAll('.vt').forEach(card=>{
+      const it=vt.items.find(x=>x.id===card.dataset.id);if(!it)return;
+      card.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{
+        if(!vtGuard())return;const a=b.dataset.a,secret=it.c==='note'?it.n:it.p;
+        if(a==='eye'){vt.showId=vt.showId===it.id?null:it.id;$('#vtList').innerHTML=vtListHtml(vtFiltered());bindList()}
+        else if(a==='cu'){try{A.copy(it.u)}catch(e){}toast('تم نسخ المعرّف')}
+        else if(a==='cp'){let ok=false;try{ok=!!(A.copySecret?A.copySecret(secret):A.copy(secret))}catch(e){}toast(ok?'تم النسخ، تُمسح بعد ٣٠ ثانية':'تعذّر النسخ')}
+        else if(a==='ed'){vt.edit={isNew:false,item:{...it}};rerender();$('#subBody').scrollTop=0}
+      });
+    });
+  };
+  bindList();
+  $('#vtQ').oninput=e=>{vt.q=e.target.value;const l=vtFiltered();$('#vtList').innerHTML=vtListHtml(l);$('#vtCnt').textContent=l.length;bindList()};
+}
+
 /* ---------- نتائج الحفظ والاستيراد (تُستدعى من أندرويد) ---------- */
 function exported(ok){toast(ok?'تم حفظ النسخة الاحتياطية':'لم يتم الحفظ')}
 function autoDone(ok){
@@ -1500,13 +1674,23 @@ function imported(text){
   if(!obj||(obj.app!=='tolqar-keyboard'&&obj.app!=='hayaf-pro')||!obj.data){box.innerHTML='';toast('ملف غير صالح: ليس نسخة من كيبورد تولقار برو');return}
   const d=sanitize(obj.data),n=Object.keys(d).length;
   if(!n){box.innerHTML='';toast('الملف لا يحتوي إعدادات صالحة');return}
-  pendingImport=d;pendingClips=null;
+  pendingImport=d;pendingClips=null;pendingVault=null;
   if(typeof obj.clips==='string'&&obj.clips.length<3000000){try{JSON.parse(obj.clips);pendingClips=obj.clips}catch(e){}}
-  box.innerHTML=`<div class="info" style="margin-top:14px">${I('info')}<div>ملف صالح: ${n} عنصراً، منها ${(d.shortcuts||[]).length} اختصار و${(d.userWords||[]).length} كلمة في القاموس${pendingClips?'، مع سجل الحافظة':''}. سيحل محل إعداداتك الحالية.</div></div><button class="btn danger" id="bkApply" style="margin-top:10px">${I('down')}تطبيق الاستيراد</button>`;
+  if(typeof obj.vault==='string'&&obj.vault.length<5000000){try{const v=JSON.parse(obj.vault);if(v&&v.ct)pendingVault=obj.vault}catch(e){}}
+  box.innerHTML=`<div class="info" style="margin-top:14px">${I('info')}<div>ملف صالح: ${n} عنصراً، منها ${(d.shortcuts||[]).length} اختصار و${(d.userWords||[]).length} كلمة في القاموس${pendingClips?'، مع سجل الحافظة':''}${pendingVault?'، ومعه الخزنة (مشفّرة)':''}. ستحل الإعدادات محل إعداداتك الحالية، وتُدمج الخزنة مع الموجود.</div></div>${pendingVault?'<input type="password" id="bkvPass" maxlength="64" placeholder="كلمة سر الخزنة في هذه النسخة" autocomplete="off" style="margin-top:10px">':''}<button class="btn danger" id="bkApply" style="margin-top:10px">${I('down')}تطبيق الاستيراد</button>`;
   arm($('#bkApply'),'اضغط مرة أخرى للتأكيد',()=>{
-    Object.assign(D,pendingImport);try{A.saveSettings(JSON.stringify(pendingImport))}catch(e){}
-    if(pendingClips){try{A.saveClips(pendingClips)}catch(e){}}
-    pendingImport=null;pendingClips=null;applyTheme();renderCustom();renderThemes();box.innerHTML='';toast('تم استيراد التفضيلات');rerender();
+    const apply=extra=>{
+      Object.assign(D,pendingImport);try{A.saveSettings(JSON.stringify(pendingImport))}catch(e){}
+      if(pendingClips){try{A.saveClips(pendingClips)}catch(e){}}
+      pendingImport=null;pendingClips=null;pendingVault=null;applyTheme();renderCustom();renderThemes();box.innerHTML='';toast(extra||'تم استيراد التفضيلات');rerender();
+    };
+    if(!pendingVault){apply();return}
+    const pw=($('#bkvPass')||{}).value||'';
+    if(!pw){toast('أدخل كلمة سر الخزنة لاستعادتها');return}
+    const env=pendingVault;
+    vtUnlock(()=>{let r=-1;try{r=A.vaultImport(env,pw)}catch(e){}
+      if(r<0){toast(r===-1?'كلمة سر الخزنة خاطئة أو الملف تالف':'تعذّرت استعادة الخزنة');return}
+      apply('تمت الاستعادة، ومعها '+r+' عنصراً من الخزنة')});
   });
 }
 
@@ -1871,7 +2055,7 @@ bind(B){
   syncAll();btns();
  }};
 
-window.app={refresh,exported,imported,autoDone,sysTheme:n=>{SYS_NIGHT=!!n;if(appMode()==='auto')applyTheme()},open:id=>{if(PAGES[id])openPage(id)},back:()=>{if(closePage())return true;if(tab!=='home'){go('home');return true}return false}};
+window.app={refresh,exported,imported,autoDone,vaultUnlocked,sysTheme:n=>{SYS_NIGHT=!!n;if(appMode()==='auto')applyTheme()},open:id=>{if(PAGES[id])openPage(id)},back:()=>{if(closePage())return true;if(tab!=='home'){go('home');return true}return false}};
 applyTheme();renderCustom();renderThemes();renderMore();refresh();
 })();
 </script>

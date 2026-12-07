@@ -41,6 +41,14 @@
             android:taskAffinity=""
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
+        <activity
+            android:name=".VaultUnlockActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:process=":ime"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
         <service
             android:name=".HarfIME"
             android:process=":ime"

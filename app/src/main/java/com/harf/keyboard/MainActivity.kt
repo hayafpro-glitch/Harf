@@ -2,6 +2,7 @@ package com.harf.keyboard
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.app.KeyguardManager
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -37,6 +38,7 @@ class MainActivity : Activity() {
     private val REQ_IMPORT = 72
     private val REQ_IMAGE = 73
     private val REQ_AUTO = 74
+    private val REQ_VAULT = 75
     private var fileCb: ValueCallback<Array<Uri>>? = null
     private var pendingPage: String? = null
     private var pageLoaded = false
@@ -111,6 +113,12 @@ class MainActivity : Activity() {
             cb?.onReceiveValue(res)
             return
         }
+        if (requestCode == REQ_VAULT) {
+            val ok = resultCode == RESULT_OK
+            if (ok) VaultGate.mark()
+            web.evaluateJavascript("window.app && app.vaultUnlocked($ok)", null)
+            return
+        }
         val uri = data?.data
         if (requestCode == REQ_EXPORT) {
             var ok = false
@@ -132,7 +140,7 @@ class MainActivity : Activity() {
                         val n = ins.read(b)
                         if (n < 0) break
                         buf.write(b, 0, n)
-                        if (buf.size() > 1_000_000) throw Exception("big")
+                        if (buf.size() > 6_000_000) throw Exception("big")
                     }
                 }
                 web.evaluateJavascript("window.app && app.imported(${jsq(buf.toString("UTF-8"))})", null)
@@ -161,6 +169,30 @@ class MainActivity : Activity() {
                 web.evaluateJavascript("window.app && app.autoDone(null)", null)
             }
         }
+    }
+
+    /** يطلب تأكيد الهوية (بصمة/وجه/رمز القفل) قبل فتح الخزنة. */
+    private fun startVaultAuth() {
+        try {
+            val km = getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
+            val i: Intent? = if (km.isDeviceSecure) {
+                km.createConfirmDeviceCredentialIntent("خزنة تولقار", "أكّد هويتك لفتح كلمات المرور")
+            } else null
+            if (i == null) {
+                VaultGate.mark()
+                web.evaluateJavascript("window.app && app.vaultUnlocked(true)", null)
+                return
+            }
+            @Suppress("DEPRECATION")
+            startActivityForResult(i, REQ_VAULT)
+        } catch (e: Exception) {
+            web.evaluateJavascript("window.app && app.vaultUnlocked(false)", null)
+        }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        VaultGate.lock()
     }
 
     /** هل الوضع الليلي مفعّل في النظام الآن؟ */
@@ -388,6 +420,29 @@ class MainActivity : Activity() {
             true
         } catch (e: Exception) { false }
 
+        /** ينسخ سراً: يُعلَّم حساساً فلا يدخل سجل الحافظة، ويُمسح بعد ٣٠ ثانية إن لم يتغيّر. */
+        @JavascriptInterface
+        fun copySecret(text: String): Boolean = try {
+            val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+            val clip = ClipData.newPlainText("tolqar", text)
+            if (Build.VERSION.SDK_INT >= 26) {
+                val b = android.os.PersistableBundle()
+                b.putBoolean("android.content.extra.IS_SENSITIVE", true)
+                clip.description.extras = b
+            }
+            cm.setPrimaryClip(clip)
+            mainHandler.postDelayed({
+                try {
+                    val now = cm.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.text?.toString()
+                    if (now == text) {
+                        if (Build.VERSION.SDK_INT >= 28) cm.clearPrimaryClip()
+                        else cm.setPrimaryClip(ClipData.newPlainText("", ""))
+                    }
+                } catch (e: Exception) { }
+            }, 30_000L)
+            true
+        } catch (e: Exception) { false }
+
         @JavascriptInterface
         fun deviceInfo(): String = JSONObject()
             .put("android", Build.VERSION.RELEASE ?: "")
@@ -468,6 +523,61 @@ class MainActivity : Activity() {
             cfg.put(AutoBackup.K_AT, 0L)
             cfg.put(AutoBackup.K_ERR, "")
             Prefs.merge(this@MainActivity, cfg.toString())
+        }
+
+        // ---- خزنة تولقار ----
+        @JavascriptInterface
+        fun vaultOpen(): Boolean = VaultGate.isOpen()
+
+        @JavascriptInterface
+        fun vaultSecure(): Boolean = try {
+            (getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager).isDeviceSecure
+        } catch (e: Exception) { true }
+
+        @JavascriptInterface
+        fun vaultUnlock() { runOnUiThread { startVaultAuth() } }
+
+        @JavascriptInterface
+        fun vaultLock() { VaultGate.lock() }
+
+        /** يمنع لقطة الشاشة أثناء عرض الخزنة. */
+        @JavascriptInterface
+        fun vaultScreen(on: Boolean) {
+            runOnUiThread {
+                try {
+                    if (on) window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+                    else window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+                } catch (e: Exception) { }
+            }
+        }
+
+        @JavascriptInterface
+        fun vaultLoad(): String {
+            if (!VaultGate.isOpen()) return ""
+            VaultGate.mark()
+            return Vault.load(this@MainActivity)
+        }
+
+        @JavascriptInterface
+        fun vaultSave(json: String): Boolean {
+            if (!VaultGate.isOpen()) return false
+            VaultGate.mark()
+            return Vault.save(this@MainActivity, json)
+        }
+
+        /** نسخة احتياطية مشفّرة بكلمة سر. تتطلب أن تكون الخزنة مفتوحة. */
+        @JavascriptInterface
+        fun vaultExport(pass: String): String {
+            if (!VaultGate.isOpen()) return ""
+            VaultGate.mark()
+            return Vault.exportEncrypted(this@MainActivity, pass)
+        }
+
+        @JavascriptInterface
+        fun vaultImport(envelope: String, pass: String): Int {
+            if (!VaultGate.isOpen()) return -3
+            VaultGate.mark()
+            return Vault.importEncrypted(this@MainActivity, envelope, pass)
         }
 
         @JavascriptInterface
