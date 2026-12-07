@@ -26,7 +26,7 @@ object AutoBackup {
     private fun isOwnKey(k: String): Boolean =
         k == K_ON || k == K_URI || k == K_AT || k == K_ERR || k == K_TRY
 
-    private fun envelope(ctx: Context, cur: JSONObject): String {
+    fun envelope(ctx: Context, cur: JSONObject, auto: Boolean = true): String {
         val data = JSONObject()
         val keys = cur.keys()
         while (keys.hasNext()) {
@@ -44,7 +44,7 @@ object AutoBackup {
         out.put("format", 1)
         out.put("exportedAt", fmt.format(Date()))
         out.put("appVersion", ver)
-        out.put("auto", true)
+        out.put("auto", auto)
         out.put("data", data)
         return out.toString(1)
     }

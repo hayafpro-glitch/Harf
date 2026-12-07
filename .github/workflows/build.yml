@@ -52,6 +52,36 @@ jobs:
           test -s app/hayaf.jks
           keytool -list -keystore app/hayaf.jks -storepass "$HAYAF_STORE_PASSWORD" 2>&1 | grep -E "Keystore type|hayaf|incorrect|Invalid" || true
 
+      # Google Drive sign-in needs the SHA-1 of the signing key registered in Google Cloud.
+      # The fingerprints are public information (not secrets): they are printed in the log,
+      # shown on the run's Summary page, and saved in the artifact as SIGNING_FINGERPRINT.txt.
+      - name: Show signing fingerprint (SHA-1 / SHA-256)
+        run: |
+          set -uo pipefail
+          out="$(keytool -list -v -keystore app/hayaf.jks -alias hayaf -storepass "$HAYAF_STORE_PASSWORD" 2>&1 || true)"
+          sha1="$(printf '%s\n' "$out" | grep -m1 -E '^[[:space:]]*SHA1:' | sed -E 's/^[[:space:]]*SHA1:[[:space:]]*//')"
+          sha256="$(printf '%s\n' "$out" | grep -m1 -E '^[[:space:]]*SHA256:' | sed -E 's/^[[:space:]]*SHA256:[[:space:]]*//')"
+          if [ -z "$sha1" ]; then
+            echo "Could not read the fingerprint. keytool said:"; printf '%s\n' "$out" | head -n 8
+            echo "Check HAYAF_STORE_PASSWORD and that the key alias is hayaf."
+          else
+            mkdir -p app/build/fingerprint
+            {
+              echo "Package name: com.harf.keyboard"
+              echo "SHA-1:   $sha1"
+              echo "SHA-256: $sha256"
+            } | tee app/build/fingerprint/SIGNING_FINGERPRINT.txt
+            {
+              echo "### Signing fingerprint for Google Cloud"
+              echo ""
+              echo "Package name: \`com.harf.keyboard\`"
+              echo ""
+              echo "SHA-1: \`$sha1\`"
+              echo ""
+              echo "SHA-256: \`$sha256\`"
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       - name: Build signed release APK and AAB
         run: ./gradlew assembleRelease bundleRelease --no-daemon
 
@@ -61,3 +91,4 @@ jobs:
           path: |
             app/build/outputs/apk/release/*.apk
             app/build/outputs/bundle/release/*.aab
+            app/build/fingerprint/SIGNING_FINGERPRINT.txt

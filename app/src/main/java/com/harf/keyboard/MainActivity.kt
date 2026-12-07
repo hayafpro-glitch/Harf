@@ -25,8 +25,14 @@ import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import com.google.android.gms.auth.api.identity.AuthorizationRequest
+import com.google.android.gms.auth.api.identity.AuthorizationResult
+import com.google.android.gms.auth.api.identity.Identity
+import com.google.android.gms.common.api.ApiException
+import com.google.android.gms.common.api.Scope
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
+import java.io.IOException
 
 /** تطبيق حرف: الرئيسية، الإعدادات، المطور (الواجهة في assets/app.html). */
 class MainActivity : Activity() {
@@ -39,6 +45,8 @@ class MainActivity : Activity() {
     private val REQ_IMAGE = 73
     private val REQ_AUTO = 74
     private val REQ_VAULT = 75
+    private val REQ_DRIVE = 76
+    private var driveAction = ""
     private var fileCb: ValueCallback<Array<Uri>>? = null
     private var pendingPage: String? = null
     private var pageLoaded = false
@@ -119,6 +127,16 @@ class MainActivity : Activity() {
             web.evaluateJavascript("window.app && app.vaultUnlocked($ok)", null)
             return
         }
+        if (requestCode == REQ_DRIVE) {
+            val action = driveAction
+            if (resultCode != RESULT_OK) { driveReport(action, false, "cancel"); return }
+            if (data == null) { driveReport(action, false, "err"); return }
+            try {
+                val r = Identity.getAuthorizationClient(this).getAuthorizationResultFromIntent(data)
+                driveGotToken(action, r)
+            } catch (e: Exception) { driveFail(action, e) }
+            return
+        }
         val uri = data?.data
         if (requestCode == REQ_EXPORT) {
             var ok = false
@@ -169,6 +187,90 @@ class MainActivity : Activity() {
                 web.evaluateJavascript("window.app && app.autoDone(null)", null)
             }
         }
+    }
+
+    // ---- Google Drive ----
+    private fun driveReport(action: String, ok: Boolean, msg: String) {
+        runOnUiThread {
+            web.evaluateJavascript("window.app && app.driveDone(${jsq(action)}, $ok, ${jsq(msg)})", null)
+        }
+    }
+
+    private fun driveFail(action: String, e: Throwable?) {
+        val code = when {
+            e is ApiException && (e.statusCode == 16 || e.statusCode == 12501) -> "cancel"
+            e is ApiException && (e.statusCode == 10 || e.statusCode == 12500) -> "config"
+            e is ApiException && e.statusCode == 7 -> "net"
+            e is DriveBackup.DriveException && (e.code == 401) -> "auth"
+            e is DriveBackup.DriveException && e.code == 403 -> "api"
+            e is IOException && e !is DriveBackup.DriveException -> "net"
+            else -> "err"
+        }
+        driveReport(action, false, code)
+    }
+
+    /** يطلب إذن Drive (appDataFolder فقط). إن كان ممنوحاً مسبقاً يرجع الرمز مباشرة بلا شاشة. */
+    private fun driveAuth(action: String) {
+        driveAction = action
+        try {
+            val req = AuthorizationRequest.builder()
+                .setRequestedScopes(listOf(Scope(DriveBackup.SCOPE)))
+                .build()
+            Identity.getAuthorizationClient(this).authorize(req)
+                .addOnSuccessListener { r ->
+                    if (r.hasResolution()) {
+                        try {
+                            val sender = r.pendingIntent?.intentSender
+                            if (sender == null) { driveReport(action, false, "err"); return@addOnSuccessListener }
+                            @Suppress("DEPRECATION")
+                            startIntentSenderForResult(sender, REQ_DRIVE, null, 0, 0, 0)
+                        } catch (e: Exception) { driveFail(action, e) }
+                    } else {
+                        driveGotToken(action, r)
+                    }
+                }
+                .addOnFailureListener { e -> driveFail(action, e) }
+        } catch (e: Exception) {
+            driveFail(action, e)
+        }
+    }
+
+    private fun driveGotToken(action: String, r: AuthorizationResult) {
+        val token = r.accessToken
+        if (token.isNullOrEmpty()) { driveReport(action, false, "err"); return }
+        val email = try { r.toGoogleSignInAccount()?.email } catch (e: Exception) { null }
+        val app = applicationContext
+        Thread {
+            try {
+                when (action) {
+                    "login" -> {
+                        DriveBackup.link(app, email)
+                        DriveBackup.setAt(app, DriveBackup.latestAt(token))
+                        driveReport(action, true, "")
+                    }
+                    "backup" -> {
+                        val cur = JSONObject(Prefs.load(app))
+                        val at = DriveBackup.upload(token, AutoBackup.envelope(app, cur, false))
+                        DriveBackup.setAt(app, at)
+                        driveReport(action, true, "")
+                    }
+                    "restore" -> {
+                        val text = DriveBackup.download(token)
+                        if (text == null) {
+                            driveReport(action, false, "none")
+                        } else {
+                            runOnUiThread {
+                                web.evaluateJavascript("window.app && app.imported(${jsq(text)})", null)
+                            }
+                            driveReport(action, true, "")
+                        }
+                    }
+                    else -> { }
+                }
+            } catch (e: Exception) {
+                driveFail(action, e)
+            }
+        }.start()
     }
 
     /** يطلب تأكيد الهوية (بصمة/وجه/رمز القفل) قبل فتح الخزنة. */
@@ -524,6 +626,22 @@ class MainActivity : Activity() {
             cfg.put(AutoBackup.K_ERR, "")
             Prefs.merge(this@MainActivity, cfg.toString())
         }
+
+        // ---- Google Drive ----
+        @JavascriptInterface
+        fun driveState(): String = DriveBackup.state(this@MainActivity)
+
+        @JavascriptInterface
+        fun driveLogin() { runOnUiThread { driveAuth("login") } }
+
+        @JavascriptInterface
+        fun driveBackup() { runOnUiThread { driveAuth("backup") } }
+
+        @JavascriptInterface
+        fun driveRestore() { runOnUiThread { driveAuth("restore") } }
+
+        @JavascriptInterface
+        fun driveLogout() { DriveBackup.unlink(this@MainActivity) }
 
         // ---- خزنة تولقار ----
         @JavascriptInterface

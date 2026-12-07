@@ -16,8 +16,8 @@ android {
         minSdk = 24
         targetSdk = 34
         // Must stay higher than every previously installed build (last: 71) so Android accepts it as an update.
-        versionCode = 104
-        versionName = "1.0.33"
+        versionCode = 106
+        versionName = "1.0.35"
     }
 
     // Keep the original signing identity so this build can update the installed app.
@@ -46,6 +46,11 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
+}
+
+dependencies {
+    // Google Identity (Authorization API) for the optional Google Drive backup. Nothing else uses it.
+    implementation("com.google.android.gms:play-services-auth:21.2.0")
 }
 
 // A release build must never be produced with the wrong (debug) key: it could not update the installed app.

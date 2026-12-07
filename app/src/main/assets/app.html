@@ -418,6 +418,11 @@ const A=window.Android||{
   autoBackupPick:()=>{A.saveSettings(JSON.stringify({autoBackup:true,autoBackupUri:'preview',autoBackupAt:Date.now(),autoBackupErr:''}));setTimeout(()=>window.app.autoDone(true),100)},
   autoBackupNow:()=>{A.saveSettings(JSON.stringify({autoBackupAt:Date.now(),autoBackupErr:''}));setTimeout(()=>window.app.autoDone(true),100)},
   autoBackupOff:()=>A.saveSettings(JSON.stringify({autoBackup:false,autoBackupUri:'',autoBackupAt:0,autoBackupErr:''})),
+  driveState:()=>JSON.stringify(window.__gd||{on:false,email:'',at:0}),
+  driveLogin:()=>{window.__gd={on:true,email:'preview@gmail.com',at:0};setTimeout(()=>window.app.driveDone('login',true,''),150)},
+  driveBackup:()=>{window.__gd.at=Date.now();setTimeout(()=>window.app.driveDone('backup',true,''),150)},
+  driveRestore:()=>setTimeout(()=>window.app.driveDone('restore',false,'none'),150),
+  driveLogout:()=>{window.__gd={on:false,email:'',at:0}},
   /* معاينة المتصفح فقط: الخزنة هنا غير مشفّرة. في التطبيق الحقيقي تُشفَّر في أندرويد */
   vaultOpen:()=>!!window.__vo,vaultSecure:()=>true,vaultScreen:()=>{},vaultLock:()=>{window.__vo=false},
   vaultUnlock:()=>{window.__vo=true;setTimeout(()=>window.app.vaultUnlocked(true),60)},
@@ -787,27 +792,44 @@ function phGetG(){
   return g;
 }
 const phCount=()=>phGetG().reduce((n,g)=>n+g.p.length,0);
+/* بيانات «المميزات»: مرتّبة حسب مسار الاستخدام. الحقل الأخير كلمات بحث تُستعمل في بحث «المزيد». */
+const stOn=on=>`<span class="stbadge ${on?'':'off'}">${on?'مفعّل':'متوقف'}</span>`;
+const FEATURES=[
+ ['المظهر والتصميم','هوية الكيبورد البصرية: ثيمات، أبعاد المفاتيح، وتوزيع الشريطين.',[
+  ['look','sliders','تخصيص الكيبورد',()=>'الثيم: '+((findTheme(D.theme)||THEMES[0]).name)+' · الأبعاد والخط',null,'ثيم لون خلفية خط ارتفاع أبعاد مظهر تصميم'],
+  ['tbar','tbar','ترتيب الأشرطة','رتّب أزرار الشريطين بالسحب وأخفِ ما لا تحتاجه',null,'شريط أدوات ترتيب أزرار اقتراحات']]],
+ ['محرّك الكتابة','الطبقة الأساسية للكتابة: تنبؤ وتصحيح ومعالجة محلية دون إنترنت.',[
+  ['typing','type','الكتابة والاقتراحات','توقّع الكلمة التالية، تصحيح تلقائي، قاموس شخصي',()=>stOn(D.sgShow!==false),'اقتراحات تنبؤ تصحيح قاموس كلمات رموز تعبيرية'],
+  ['swipe','swipe','الكتابة بالسحب','اسحب عبر الحروف، أثر السحب، ومؤشر بالمسافة',()=>stOn(D.swipe!==false),'سحب تمرير gesture حساسية'],
+  ['voice','mic','الإدخال الصوتي','إملاء بمفتاح مخصص ولغة قابلة للاختيار',()=>stOn(D.voiceKey!==false),'صوت إملاء ميكروفون'],
+  ['langtype','globe','اللغات والكتابة','الأرقام، تكبير الحرف، وشريط الأدوات',null,'لغات عربي انجليزي أرقام تكبير حرف']]],
+ ['الإنتاجية والاختصارات','اختصر الوقت: توسيع نصوص، عبارات جاهزة، وترجمة فورية.',[
+  ['shortcuts','bolt','الاختصارات','حوّل اختصاراً قصيراً إلى نص أو رابط أو رقم كامل',()=>stOn(D.scOn!==false),'اختصار عبارات نص لصق'],
+  ['phrases','chat','العبارات السريعة','أذكار، تحيات، ردود أعمال… أضف وعدّل ورتّب',()=>`<span class="stbadge">${phCount()} عبارة</span>`,'عبارات سريعة أذكار تحيات ردود قوالب رسائل'],
+  ['copytr','tr','انسخ وترجم','ترجمة فورية لأي نص تنسخه مع كشف تلقائي للغة',()=>stOn(D.trFloat||D.trChip),'ترجمة ترجم نسخ زر عائم']]],
+ ['البيانات داخل الكيبورد','سجل الحافظة وخزنة الأسرار، تعملان من داخل لوحة المفاتيح وتبقيان على جهازك.',[
+  ['clipboard','clip','الحافظة','سجل النسخ بتبويبات وتثبيت وحذف تلقائي',()=>stOn(D.clipOn!==false),'حافظة نسخ سجل لصق ترتيب حذف تلقائي'],
+  ['vault','lock','خزنة كلمات المرور','تشفير AES‑256‑GCM بمفتاح Android Keystore، تُفتح ببصمتك',null,'كلمات المرور خزنة باسورد حسابات بطاقات بنك ايبان هوية بصمة سر مفاتيح']]],
+ ['الصوت واللمس','ردّ فعل الكتابة: أنماط صوتية لكل مفتاح واهتزاز ذكي.',[
+  ['soundpro','sound','صوت كيبورد تولقار برو','تسعة أنماط صوتية لكل مفتاح، واهتزاز ذكي مستقل',()=>stOn(D.sound||D.vibrate),'صوت نقر لوحة مفاتيح نغمة صوت الحروف المسافة حذف انتر اهتزاز لمس شدة haptic']]]
+];
+const featVal=v=>typeof v==='function'?v():v;
 function renderCustom(){
+  let n=0;FEATURES.forEach(g=>n+=g[2].length);
   $('#customBody').innerHTML=
-  `<h2>الشكل والتصميم</h2>
-   <div class="card flat">
-   <button class="li" id="lookHero">${ICO('sliders')}<span class="t"><b>تخصيص الكيبورد</b><small>الثيم: ${esc((findTheme(D.theme)||THEMES[0]).name)} · الأبعاد والخط</small></span><svg class="ch" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
-   <button class="li" id="tbHero">${ICO('tbar')}<span class="t"><b>ترتيب الأشرطة</b><small>رتّب أزرار الشريطين بالسحب وأخفِ ما لا تحتاجه</small></span><svg class="ch" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button></div>
-   <h2>اللغات والكتابة</h2>
-   <div class="card flat"><button class="li" id="ltHero">${ICO('type')}<span class="t"><b>اللغات والكتابة</b><small>الأرقام، تكبير الحرف، وشريط الأدوات</small></span><svg class="ch" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button><button class="li" id="trHero">${ICO('tr')}<span class="t"><b>انسخ وترجم</b><small>ترجمة فورية لأي نص تنسخه</small></span><span class="stbadge ${(D.trFloat||D.trChip)?'':'off'}">${(D.trFloat||D.trChip)?'مفعّل':'متوقف'}</span><svg class="ch" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button><button class="li" id="phHero">${ICO('chat')}<span class="t"><b>العبارات السريعة</b><small>أذكار، تحيات، أعمال… أضف وعدّل ورتّب</small></span><span class="stbadge">${phCount()} عبارة</span><svg class="ch" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button></div>
-   <h2>الصوت والاهتزاز</h2>
-   <div class="card flat"><button class="li" id="soundHero">${ICO('sound')}<span class="t"><b>صوت كيبورد تولقار برو</b><small>أنماط صوتية لكل مفتاح واهتزاز ذكي</small></span><span class="stbadge ${D.sound||D.vibrate?'':'off'}">${D.sound||D.vibrate?'مفعّل':'متوقف'}</span><svg class="ch" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button></div>`;
+  info('كل ما يعمل داخل لوحة المفاتيح في '+n+' ميزة، مرتّبة بحسب مسار الاستخدام: المظهر، ثم الكتابة، ثم الإنتاجية، ثم البيانات، ثم الصوت. المعالجة كلها على جهازك.','bolt')+
+  FEATURES.map(([g,d,items])=>`<h2>${g}</h2><div class="note" style="padding-top:0">${d}</div><div class="card flat">${items.map(([id,ic,t,s,b])=>{
+    const bd=b?featVal(b):'';
+    const hid=id==='look'?' id="lookHero"':id==='copytr'?' id="trHero"':id==='tbar'?' id="tbHero"':'';
+    return `<button class="li"${hid} data-p="${id}">${ICO(ic)}<span class="t"><b>${t}</b><small>${esc(featVal(s))}</small></span>${bd}<svg class="ch" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>`}).join('')}</div>`).join('');
   const B=$('#customBody');bindGeneric(B);
-  $('#trHero').onclick=()=>openPage('copytr');
-  $('#soundHero')?.addEventListener('click',()=>openPage('soundpro'));
-  $('#ltHero').onclick=()=>openPage('langtype');
-  $('#phHero').onclick=()=>openPage('phrases');
-  $('#lookHero').onclick=()=>openPage('look');
-  $('#tbHero').onclick=()=>openPage('tbar');
+  B.querySelectorAll('.li[data-p]').forEach(b=>b.onclick=()=>openPage(b.dataset.p));
 }
 
 /* ---------- المزيد ---------- */
 const NEWS=[
+ ['«المميزات» أعيد تنظيمها','كل ما يعمل داخل الكيبورد صار في «المميزات» بتسلسل واضح: المظهر، محرّك الكتابة، الإنتاجية والاختصارات، البيانات داخل الكيبورد، ثم الصوت واللمس، مع حالة التفعيل لكل ميزة. وبقي «المزيد» للتطبيق والخصوصية والنسخ الاحتياطي والدعم، والبحث فيه يصل لكل الميزات.'],
+ ['النسخ الاحتياطي إلى Google Drive','دخول بحساب Google ونسخة احتياطية واسترجاع من مجلد خاص بالتطبيق، دون أي خادم وسيط.'],
  ['الخزنة والنسخ الاحتياطي','خزنة كلمات مرور مشفّرة تُفتح ببصمتك وتُكتب مباشرة في أي حقل من الكيبورد، وصفحة إعدادات للحافظة (ترتيب، حد أقصى، حذف تلقائي)، ونسخ احتياطي يشمل الخزنة بكلمة سر خاصة.'],
  ['الإصدار 1.0','أول إصدار عام: كيبورد عربي وإنجليزي سريع يحترم خصوصيتك، بلا إعلانات ولا حسابات ولا تتبّع.'],
  ['الكتابة','اقتراحات ذكية وتصحيح، قاموس شخصي واختصارات، كتابة بالسحب، إملاء صوتي، وحاسبة وأرقام مدمجة.'],
@@ -819,16 +841,18 @@ const NEWS=[
 const newsHtml=n=>`<div class="card"><div class="tl" style="padding:10px 18px 2px">${NEWS.slice(0,n||NEWS.length).map(([t,d])=>`<div class="it"><b>${esc(t)}</b><small>${esc(d)}</small></div>`).join('')}</div></div>`;
 const MORE=[
  ['التطبيق',[['whatsnew','bolt','ما الجديد','أهم الإضافات في آخر تحديث','جديد تحديث إصدار تغييرات اضافات']]],
- ['الكتابة',[['soundpro','sound','صوت كيبورد تولقار برو','أنماط صوتية لكل مفتاح، واهتزاز ذكي مستقل','صوت نقر لوحة مفاتيح نغمة صوت الحروف المسافة حذف انتر اهتزاز لمس شدة haptic'] ,['phrases','chat','العبارات السريعة','تصنيفات، إضافة، تعديل وترتيب','عبارات سريعة أذكار تحيات ردود قوالب رسائل'],['typing','type','الكتابة والاقتراحات','التنبؤ، التصحيح، قاموسي','اقتراحات تنبؤ تصحيح قاموس كلمات رموز تعبيرية'],['swipe','swipe','الكتابة بالسحب','السحب، الحساسية، الأثر','سحب تمرير gesture حساسية'],['voice','mic','الإدخال الصوتي','الميكروفون ولغة الصوت','صوت إملاء ميكروفون'],['shortcuts','bolt','الاختصارات','اختصارات وعبارات متكررة','اختصار عبارات نص لصق']]],
- ['البيانات والخصوصية',[['privacy','shield','الخصوصية والأمان','التعلّم، وضع الخصوصية، مسح البيانات','خصوصية أمان حماية'],['vault','lock','كلمات المرور','خزنة مشفّرة ببصمتك: حسابات، بطاقات، هويات وملاحظات سرية','كلمات المرور خزنة باسورد حسابات بطاقات بنك ايبان هوية بصمة سر مفاتيح'],['clipboard','clip','الحافظة','سجل النسخ، الترتيب، الحد الأقصى والحذف التلقائي','حافظة نسخ سجل لصق ترتيب حذف تلقائي'],['backup','cloud','النسخ الاحتياطي','نسخ يومي تلقائي، تصدير واستيراد وإعادة تعيين','نسخ احتياطي استيراد درايف قوقل مزامنة استعادة إعادة تعيين تصدير'],['lang','globe','لغة التطبيق','العربية، والإنجليزية قريباً','لغة']]],
+ ['البيانات والخصوصية',[['privacy','shield','الخصوصية والأمان','التعلّم، وضع الخصوصية، مسح البيانات','خصوصية أمان حماية'],['backup','cloud','النسخ الاحتياطي والمزامنة','حساب Google Drive، نسخ تلقائي، تصدير واستيراد وإعادة تعيين','نسخ احتياطي استيراد درايف قوقل مزامنة استعادة إعادة تعيين تصدير'],['lang','globe','لغة التطبيق','العربية، والإنجليزية قريباً','لغة']]],
  ['الدعم',[['help','help','المساعدة والدعم','الأسئلة الشائعة وحل المشكلات','مساعدة دعم مشكلة فحص'],['share','share','شارك التطبيق','أرسل كيبورد تولقار برو لأصدقائك','مشاركة رابط'],['about','user','حول التطبيق','الإصدار، التواصل، التراخيص','حول تطبيق مطور إصدار تراخيص']]]
 ];
 function renderMore(f){
   f=(f||'').trim().toLowerCase();let out='';
-  MORE.forEach(([g,items])=>{
+  const groups=MORE.map(([g,items])=>[g,items]);
+  /* عند البحث تُضاف عناصر «المميزات» حتى لا يضيع شيء انتقل إليها */
+  if(f){const fi=[];FEATURES.forEach(([g,d,items])=>items.forEach(([id,ic,t,s,b,k])=>fi.push([id,ic,t,featVal(s),k])));groups.unshift(['المميزات',fi])}
+  groups.forEach(([g,items])=>{
     const m=items.filter(([id,ic,t,s,k])=>!f||(t+' '+s+' '+k).toLowerCase().includes(f));
     if(!m.length)return;
-    out+=`<h2>${g}</h2><div class="card flat">${m.map(([id,ic,t,s])=>`<button class="li" data-p="${id}">${ICO(ic)}<span class="t"><b>${t}</b><small>${s}</small></span><svg class="ch" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>`).join('')}</div>`;
+    out+=`<h2>${g}</h2><div class="card flat">${m.map(([id,ic,t,s])=>`<button class="li" data-p="${id}">${ICO(ic)}<span class="t"><b>${t}</b><small>${esc(s)}</small></span><svg class="ch" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>`).join('')}</div>`;
   });
   $('#moreBody').innerHTML=out||'<div class="empty">لا توجد نتائج</div>';
   $('#moreBody').querySelectorAll('.li').forEach(b=>b.onclick=()=>openPage(b.dataset.p));
@@ -1350,7 +1374,7 @@ privacy:{title:'الخصوصية والأمان',live:()=>{},render:()=>`
  </div>
  <h2>سياسة الخصوصية</h2>
  <div class="card">
-  <div class="acc"><button>ما الذي نجمعه؟${I('chev')}</button><div class="ab"><p>لا شيء. لا حسابات ولا تحليلات ولا إعلانات ولا تتبّع، ولا يرسل كيبورد تولقار برو نصوصك إلى خوادمنا.</p></div></div>
+  <div class="acc"><button>ما الذي نجمعه؟${I('chev')}</button><div class="ab"><p>لا شيء. لا حسابات ولا تحليلات ولا إعلانات ولا تتبّع، ولا يرسل كيبورد تولقار برو نصوصك إلى خوادمنا. ربط Google Drive اختياري، ويحفظ نسخة إعداداتك في حسابك أنت من جهازك مباشرة إلى Google.</p></div></div>
   <div class="acc"><button>ما الذي يُخزَّن على جهازك؟${I('chev')}</button><div class="ab"><p>إعداداتك، اختصاراتك، قاموسك الشخصي، عباراتك، الكلمات المتعلَّمة، وسجل الحافظة المؤقت. كلها محلية، وتستطيع مسحها من هذه الصفحة أو بحذف التطبيق.</p></div></div>
   <div class="acc"><button>الخدمات الخارجية${I('chev')}</button><div class="ab"><p><b>الترجمة:</b> عند ضغطك «ترجمه» يُرسَل النص الذي تترجمه فقط إلى خدمة ترجمة عبر الإنترنت (واجهة Google Translate العامة، وMyMemory كبديل)، وتسري عليها سياسة خصوصية مزوّدها.</p><p><b>الإملاء الصوتي:</b> تعالجه خدمة التعرف على الكلام في نظامك، وليس كيبورد تولقار برو.</p></div></div>
   <div class="acc"><button>الأذونات${I('chev')}</button><div class="ab"><p>الإنترنت (للترجمة فقط) والاهتزاز (لاستجابة المفاتيح). ويمكنك اختيارياً منح إذن «الظهور فوق التطبيقات» لزر الترجمة العائم فقط. لا يطلب التطبيق إذن الميكروفون ولا الموقع ولا جهات الاتصال.</p></div></div>
@@ -1366,9 +1390,21 @@ backup:{title:'النسخ الاحتياطي',render:()=>{
  reloadD();
  const on=!!D.autoBackup&&!!D.autoBackupUri,at=+D.autoBackupAt||0,err=D.autoBackupErr||'';
  const fmtAt=ms=>new Date(ms).toLocaleString('ar-u-nu-latn',{dateStyle:'medium',timeStyle:'short'});
+ let dv={on:false};try{dv=JSON.parse(A.driveState())||dv}catch(e){}
  const stat=on?(err?'<span style="color:var(--danger)">تعذّرت آخر محاولة. اضغط «نسخ الآن» أو أعد الاختيار من مكان آخر.</span>':(at?'آخر نسخة تلقائية: '+fmtAt(at):'بانتظار أول نسخة…')):'غير مفعّل';
  return `
- ${info('احفظ نسخة إعداداتك في أي مكان تختاره، ومنه Google Drive من نافذة الحفظ. لا حساب داخل التطبيق ولا نرسل شيئاً إلى أي خادم: النظام هو من يحفظ الملف في المكان الذي تختاره.','mail')}
+ ${info('اربط حساب Google لحفظ نسخة إعداداتك في Drive واسترجاعها على أي هاتف. الربط اختياري: يتصل الجهاز بـ Google مباشرة ولا يمر شيء بخوادمنا، وتُحفظ النسخة في مجلد خاص بالتطبيق لا يراه غيره. وتبقى خيارات الحفظ في ملف أدناه.','mail')}
+ <h2>حساب جوجل</h2>
+ <div class="card pad">
+  ${dv.on?`<div class="note" style="padding-top:0">متصل بحساب: <b dir="ltr">${esc(dv.email||'Google Drive')}</b></div><button class="btn ghost" id="gdOut">تسجيل الخروج</button>`:`<div class="note" style="padding-top:0">يرجى اختيار السماح باستخدام Google Drive عند ظهور نافذة الإذن.</div><button class="btn" id="gdIn">${I('cloud')}دخول</button>`}
+ </div>
+ ${dv.on?`<h2>المزامنة</h2>
+ <div class="card pad">
+  <div class="note" style="padding-top:0">انسخ إعداداتك وقاموسك المستخدم والمفضلة إلى Google Drive. عند استبدال هاتف جديد أو حذف الكيبورد وتثبيته من جديد، يمكنك استرجاع النسخة الاحتياطية إلى ذاكرة الهاتف.</div>
+  <button class="btn" id="gdBk">${I('up')}نسخة احتياطية</button>
+  <div class="note" id="gdAt">أحدث نسخة احتياطية: ${dv.at?fmtAt(dv.at):'لا يوجد'}</div>
+  <button class="btn ghost" id="gdRs">${I('down')}إسترجاع</button>
+ </div>`:''}
  <h2>نسخ يومي تلقائي</h2>
  <div class="card pad">
   <div class="note" style="padding-top:0">تُحدَّث نسخة واحدة في الملف الذي تختاره مرة كل يوم تقريباً، وتتم أثناء استخدامك للكيبورد. اختر Google Drive من نافذة الحفظ لتصل النسخة إلى حسابك، أو أي مجلد على جهازك. النسخة اليومية لا تتضمّن الخزنة؛ خذ نسخة الخزنة يدوياً من القسم التالي.</div>
@@ -1392,9 +1428,8 @@ backup:{title:'النسخ الاحتياطي',render:()=>{
  </div>
  <h2>استعادة</h2>
  <div class="card pad">
-  <div class="note" style="padding-top:0">اختر ملف نسخة احتياطية من هذا الجهاز أو من Google Drive. ستُستبدل الإعدادات الحالية.</div>
+  <div class="note" style="padding-top:0">اختر ملف نسخة احتياطية محفوظ على هذا الجهاز أو في مكان آخر. ستُستبدل الإعدادات الحالية. (للاسترجاع من Drive استعمل زر «إسترجاع» في قسم المزامنة أعلاه.)</div>
   <div style="display:flex;flex-direction:column;gap:10px">
-   <button class="btn ghost" id="bkDrive">${I('cloud')}استعادة من Google Drive</button>
    <button class="btn ghost" id="bkIn">${I('down')}استعادة من ملف</button>
   </div>
   <div id="bkPrev"></div>
@@ -1404,7 +1439,7 @@ backup:{title:'النسخ الاحتياطي',render:()=>{
   <div class="note" style="padding-top:0">يرجع كل الإعدادات والمظهر كما كانت أول مرة. تبقى ثيماتك المخصصة واختصاراتك وقاموسك الشخصي وعباراتك.</div>
   <button class="btn danger" id="bkReset">إرجاع كل الإعدادات للافتراضي</button>
  </div>
- <div class="note">النسخة تُحفظ فقط في المكان الذي تختاره ولا تُرسل إلى أي جهة من التطبيق.</div>`},
+ <div class="note">النسخة تُحفظ فقط في المكان الذي تختاره: ملف على جهازك، أو حساب Google Drive إن ربطته. لا تمر بخوادمنا.</div>`},
 bind:()=>{
  $('#bkOut').onclick=()=>{
   const n=new Date(),p=x=>String(x).padStart(2,'0');
@@ -1423,7 +1458,11 @@ bind:()=>{
  };
  const bv=$('#bkVault');if(bv)bv.onchange=()=>{$('#bkPassBox').style.display=bv.checked?'block':'none'};
  $('#bkIn').onclick=()=>A.importBackup();
- $('#bkDrive').onclick=()=>A.importBackup();
+ const gdIn=$('#gdIn'),gdOut=$('#gdOut'),gdBk=$('#gdBk'),gdRs=$('#gdRs');
+ if(gdIn)gdIn.onclick=()=>{toast('جارٍ فتح حساب جوجل…');A.driveLogin()};
+ if(gdBk)gdBk.onclick=()=>{toast('جارٍ النسخ إلى Drive…');A.driveBackup()};
+ if(gdRs)gdRs.onclick=()=>{toast('جارٍ البحث عن النسخة…');A.driveRestore()};
+ if(gdOut)arm(gdOut,'اضغط مرة أخرى للتأكيد',()=>{A.driveLogout();toast('تم تسجيل الخروج. نسختك تبقى في Drive');rerender()});
  const bOn=$('#abOn'),bNow=$('#abNow'),bOff=$('#abOff');
  if(bOn)bOn.onclick=()=>A.autoBackupPick();
  if(bNow)bNow.onclick=()=>{toast('جارٍ النسخ…');A.autoBackupNow()};
@@ -1661,6 +1700,17 @@ function vaultBind(B){
 }
 
 /* ---------- نتائج الحفظ والاستيراد (تُستدعى من أندرويد) ---------- */
+function driveDone(action,ok,msg){
+  if(ok){
+    if(action==='login')toast('تم ربط حساب جوجل');
+    else if(action==='backup')toast('تم رفع النسخة الاحتياطية إلى Drive');
+    else if(action==='restore')toast('تم العثور على نسخة. راجع التفاصيل أدناه');
+    if(action!=='restore'&&subOpen==='backup')rerender();
+    return;
+  }
+  const M={cancel:'تم إلغاء العملية',config:'إعداد الربط غير مكتمل: أضف بصمة SHA-1 لمفتاح التوقيع في Google Cloud (راجع DRIVE_SETUP.md)',net:'لا يوجد اتصال بالإنترنت',auth:'انتهت صلاحية الإذن، سجّل الدخول من جديد',api:'فعّل Google Drive API في مشروع Google Cloud (راجع DRIVE_SETUP.md)',none:'لا توجد نسخة احتياطية في Drive لهذا الحساب',err:'تعذّر الاتصال بخدمة Google، حاول مرة أخرى'};
+  toast(M[msg]||M.err);
+}
 function exported(ok){toast(ok?'تم حفظ النسخة الاحتياطية':'لم يتم الحفظ')}
 function autoDone(ok){
   if(ok===null){toast('لم يتم اختيار ملف');return}
@@ -1678,6 +1728,7 @@ function imported(text){
   if(typeof obj.clips==='string'&&obj.clips.length<3000000){try{JSON.parse(obj.clips);pendingClips=obj.clips}catch(e){}}
   if(typeof obj.vault==='string'&&obj.vault.length<5000000){try{const v=JSON.parse(obj.vault);if(v&&v.ct)pendingVault=obj.vault}catch(e){}}
   box.innerHTML=`<div class="info" style="margin-top:14px">${I('info')}<div>ملف صالح: ${n} عنصراً، منها ${(d.shortcuts||[]).length} اختصار و${(d.userWords||[]).length} كلمة في القاموس${pendingClips?'، مع سجل الحافظة':''}${pendingVault?'، ومعه الخزنة (مشفّرة)':''}. ستحل الإعدادات محل إعداداتك الحالية، وتُدمج الخزنة مع الموجود.</div></div>${pendingVault?'<input type="password" id="bkvPass" maxlength="64" placeholder="كلمة سر الخزنة في هذه النسخة" autocomplete="off" style="margin-top:10px">':''}<button class="btn danger" id="bkApply" style="margin-top:10px">${I('down')}تطبيق الاستيراد</button>`;
+ try{box.scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}
   arm($('#bkApply'),'اضغط مرة أخرى للتأكيد',()=>{
     const apply=extra=>{
       Object.assign(D,pendingImport);try{A.saveSettings(JSON.stringify(pendingImport))}catch(e){}
@@ -2055,7 +2106,7 @@ bind(B){
   syncAll();btns();
  }};
 
-window.app={refresh,exported,imported,autoDone,vaultUnlocked,sysTheme:n=>{SYS_NIGHT=!!n;if(appMode()==='auto')applyTheme()},open:id=>{if(PAGES[id])openPage(id)},back:()=>{if(closePage())return true;if(tab!=='home'){go('home');return true}return false}};
+window.app={refresh,exported,imported,autoDone,driveDone,vaultUnlocked,sysTheme:n=>{SYS_NIGHT=!!n;if(appMode()==='auto')applyTheme()},open:id=>{if(PAGES[id])openPage(id)},back:()=>{if(closePage())return true;if(tab!=='home'){go('home');return true}return false}};
 applyTheme();renderCustom();renderThemes();renderMore();refresh();
 })();
 </script>
