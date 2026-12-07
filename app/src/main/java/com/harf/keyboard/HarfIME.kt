@@ -286,6 +286,20 @@ class HarfIME : InputMethodService() {
 
     // ---------------------------------------------------------------- JS bridge
 
+    /** نوع البطاقة من أول أرقامها: mc / visa / mada / amex أو فارغ. */
+    private fun brandKey(n: String): String {
+        val d = n.filter { it.isDigit() }
+        if (d.length < 4) return ""
+        val mada = setOf("440647","440795","446404","457865","968208","457997","474491","636120","417633","468540","468541","468542","468543","446393","588845","968201","968202","968203","968204","968205","968206","968207","968209","968210","968211","604906","589206","588848")
+        if (d.length >= 6 && d.substring(0, 6) in mada) return "mada"
+        if (d.startsWith("4")) return "visa"
+        val p2 = d.substring(0, 2).toInt()
+        val p4 = d.substring(0, 4).toInt()
+        if (p2 in 51..55 || p4 in 2221..2720) return "mc"
+        if (d.startsWith("34") || d.startsWith("37")) return "amex"
+        return ""
+    }
+
     inner class Bridge {
         private val ic get() = currentInputConnection
 
@@ -384,6 +398,7 @@ class HarfIME : InputMethodService() {
                     // أرقام البطاقات والهويات تُعرض مخفية إلا آخر أربعة أرقام
                     row.put("u", if ((cat == "bank" || cat == "id" || cat == "iban") && u.length > 4) "•••• " + u.takeLast(4) else u)
                     row.put("hx", o.optString("x").isNotEmpty())
+                    row.put("bk", if (cat == "bank") brandKey(u) else "")
                     row.put("hw", cat == "bank" && o.optString("w").isNotEmpty())
                     row.put("hp", o.optString("p").isNotEmpty())
                     out.put(row)

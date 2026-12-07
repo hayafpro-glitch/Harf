@@ -331,6 +331,7 @@ input[type=range]{accent-color:var(--accent);width:140px}
 .cl-i{min-width:0;position:relative;display:flex;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--line)}
 .cl-b{flex:1;min-width:0;height:40px;border:0;background:transparent;color:var(--keyText);padding:0 10px;font:inherit;display:flex;flex-direction:row;align-items:center;gap:8px;border-radius:8px;text-align:start}
 .cl-b.press{background:var(--key2)}
+.vtlg{display:inline-flex;vertical-align:middle;background:#1c1c1f;border-radius:5px;padding:2px 6px;margin-inline-end:6px}.vtlg svg{height:13px;width:auto;display:block}
 .cl-t{flex:0 0 auto;max-width:34%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:600;color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);padding:2px 8px;border-radius:8px}
 .cl-v{flex:1;min-width:0;font-size:15px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;unicode-bidi:plaintext;text-align:start}
 .cl-ts{flex:0 0 auto;font-size:11px;color:var(--muted);white-space:nowrap}
@@ -2242,6 +2243,10 @@ function renderClip(){
 
 /* ---------- خزنة تولقار (كلمات المرور والبطاقات والهويات) ----------
    الأسرار لا تدخل هذه الصفحة: تُكتب مباشرة في الحقل من الكود الأصلي بعد تأكيد الهوية. */
+const VT_LG={mc:'<svg viewBox="0 0 48 30"><circle cx="18" cy="15" r="13" fill="#eb001b"/><circle cx="30" cy="15" r="13" fill="#f79e1b"/><path d="M24 3.5A13 13 0 0 1 24 26.5A13 13 0 0 1 24 3.5z" fill="#ff5f00"/></svg>',
+ visa:'<svg viewBox="0 0 60 24"><text x="30" y="19" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-style="italic" font-size="22" fill="#fff">VISA</text></svg>',
+ mada:'<svg viewBox="0 0 64 26"><text x="32" y="16" text-anchor="middle" font-family="Arial,sans-serif" font-weight="800" font-size="17" fill="#fff">mada</text><rect x="12" y="20" width="20" height="3" rx="1.5" fill="#259bd6"/><rect x="32" y="20" width="20" height="3" rx="1.5" fill="#84b740"/></svg>',
+ amex:'<svg viewBox="0 0 60 24"><rect x="1" y="2" width="58" height="20" rx="4" fill="#fff"/><text x="30" y="17" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="13" fill="#016fd0">AMEX</text></svg>'};
 const VT_CATS=[['all','الكل'],['pw','حسابات'],['bank','بطاقات'],['iban','آيبان'],['id','هويات'],['addr','عناوين'],['note','ملاحظات']];
 let vtCat=store.get('harf.vtcat','all'),vtItems=[];
 function vtOpen(){try{return !!(A.vaultOpen&&A.vaultOpen())}catch(e){return false}}
@@ -2298,7 +2303,7 @@ function renderVault(){
     list.forEach(it=>{
       const row=document.createElement('div');row.className='cl-i'+(it.m?' pin':'');
       const body=document.createElement('button');body.type='button';body.className='cl-b';
-      body.innerHTML='<span class="cl-t">'+(it.m?'✓ ':it.fv?'★ ':'')+esc(it.t||'بدون عنوان')+'</span><span class="cl-v">'+esc(it.u||'')+'</span>';
+      body.innerHTML='<span class="cl-t">'+(it.m?'✓ ':it.fv?'★ ':'')+(it.bk&&VT_LG[it.bk]?'<span class="vtlg">'+VT_LG[it.bk]+'</span>':'')+esc(it.t||'بدون عنوان')+'</span><span class="cl-v">'+esc(it.u||'')+'</span>';
       vtTap(body,()=>vtFill(it,it.c==='note'?'n':'u'));row.appendChild(body);
       if(it.ho){const o=document.createElement('button');o.type='button';o.className='cl-m';o.title='كتابة رمز التحقق';o.setAttribute('aria-label','كتابة رمز التحقق');o.innerHTML=kic('clock');
         vtTap(o,()=>vtFill(it,'o'));row.appendChild(o)}

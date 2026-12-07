@@ -183,6 +183,34 @@ input[type=range].hue::-webkit-slider-thumb{-webkit-appearance:none;width:26px;h
 .vtf{display:flex;flex-direction:column;gap:5px}.vtl{font-size:12.5px;color:var(--muted);font-weight:600}
 .vtsec{font-size:13px;font-weight:700;color:var(--accent);margin:8px 0 -2px}
 .vtbrand{display:inline-block;font-size:12px;font-weight:700;padding:2px 10px;border-radius:10px;background:var(--key);margin-top:6px}
+.vcard3d{perspective:1000px;width:100%;max-width:370px;aspect-ratio:1.586;margin:6px auto 0;touch-action:pan-y}
+.vctilt{width:100%;height:100%;transition:transform .18s ease-out;transform-style:preserve-3d}
+.vcin{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .65s cubic-bezier(.2,.8,.2,1)}
+.vcard3d.flip .vcin{transform:rotateY(180deg)}
+.vcf{position:absolute;inset:0;border-radius:18px;padding:14px 16px;color:#fff;direction:ltr;text-align:left;display:flex;flex-direction:column;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;box-shadow:0 14px 30px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.12);background:linear-gradient(135deg,#34373f,#14161a)}
+.vcf::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.2),transparent 42%,rgba(255,255,255,.05))}
+.vcard3d[data-k=visa] .vcf{background:linear-gradient(135deg,#2349c0,#0d1c5a)}
+.vcard3d[data-k=mc] .vcf{background:linear-gradient(135deg,#3a3e49,#0e1015 55%,#7a2323)}
+.vcard3d[data-k=mada] .vcf{background:linear-gradient(135deg,#14946f,#053f30)}
+.vcard3d[data-k=amex] .vcf{background:linear-gradient(135deg,#3a8fba,#143e57)}
+.vcback{transform:rotateY(180deg)}
+.vctop{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:700;opacity:.95}
+.vct{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;unicode-bidi:plaintext}
+.vcnfc svg{width:22px;height:22px;display:block;opacity:.85}
+.vcchip{width:40px;height:30px;border-radius:7px;margin-top:10px;background:linear-gradient(135deg,#f0d98a,#b98f35);box-shadow:inset 0 0 0 1px rgba(0,0,0,.25),inset 0 0 0 5px rgba(255,255,255,.12)}
+.vcn{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:clamp(15px,5vw,20px);letter-spacing:2px;margin-top:auto;text-shadow:0 1px 2px rgba(0,0,0,.45);direction:ltr;unicode-bidi:plaintext;background:none;border:0;color:inherit;text-align:left;padding:3px 4px;margin-inline-start:-4px;border-radius:7px}
+.vcbot{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:6px}
+.vcinfo{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+.vcinfo small{font-size:8.5px;letter-spacing:1px;opacity:.7}
+.vcex,.vcnm{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;letter-spacing:1px;background:none;border:0;color:inherit;padding:2px 4px;margin-inline-start:-4px;border-radius:6px;text-align:left;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vcnm{font-size:12.5px;opacity:.95}
+.vcb{cursor:pointer;-webkit-tap-highlight-color:transparent;position:relative;z-index:2}.vcb:active,.vcflash{background:rgba(255,255,255,.3)!important}
+.vclogo svg{height:30px;width:auto;display:block}
+.vcstripe{height:38px;background:#0a0a0a;margin:8px -16px 0;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.vcbn{font-size:12px;line-height:1.8;margin-top:16px;opacity:.9;direction:rtl;text-align:right}
+.vcnote{font-size:12px;line-height:1.7;margin-top:8px;opacity:.9;direction:rtl;text-align:right;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.vtc{margin-top:14px}.vcbar{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+.vcbadge{display:inline-flex;vertical-align:middle;background:#1c1c1f;border-radius:6px;padding:3px 8px}.vcbadge svg{height:16px;width:auto;display:block}
 .vthero{display:flex;align-items:center;gap:14px;margin:6px 0 4px}
 .vthero .ico{width:52px;height:52px;border-radius:16px}.vthero .ico svg{width:26px;height:26px}
 .vthero b{display:block;font-size:22px}.vthero small{display:block;color:var(--muted);font-size:13.5px;line-height:1.7;margin-top:2px}
@@ -1710,12 +1738,52 @@ const vtSens=c=>c==='bank'||c==='iban'||c==='id';
 const VT_CP={pw:[['u','نسخ المعرّف'],['p','نسخ السر']],bank:[['u','نسخ الرقم'],['w','نسخ الاسم'],['x','نسخ التاريخ']],iban:[['u','نسخ الآيبان']],id:[['u','نسخ الرقم']],addr:[['u','نسخ العنوان']],note:[['n','نسخ النص']]};
 const VT_OK={pw:'upwon',bank:'uwxn',iban:'uwn',id:'uwxn',addr:'uwn',note:'n'};
 const VT_MADA=['440647','440795','446404','457865','968208','457997','474491','636120','417633','468540','468541','468542','468543','446393','588845','968201','968202','968203','968204','968205','968206','968207','968209','968210','968211','604906','589206','588848'];
-function vtBrand(n){n=String(n||'').replace(/\D/g,'');if(n.length<4)return '';
-  if(n.length>=6&&VT_MADA.includes(n.slice(0,6)))return 'مدى';
-  if(/^4/.test(n))return 'الفيزا';
-  if(/^(5[1-5]|222[1-9]|22[3-9]|2[3-6]|27[01]|2720)/.test(n))return 'الماستر';
-  if(/^3[47]/.test(n))return 'أمريكان إكسبريس';
+const VT_BN={mc:'الماستر',visa:'الفيزا',mada:'مدى',amex:'أمريكان إكسبريس'};
+function vtBrandKey(n){n=String(n||'').replace(/\D/g,'');if(n.length<4)return '';
+  if(n.length>=6&&VT_MADA.includes(n.slice(0,6)))return 'mada';
+  if(/^4/.test(n))return 'visa';
+  if(/^(5[1-5]|222[1-9]|22[3-9]|2[3-6]|27[01]|2720)/.test(n))return 'mc';
+  if(/^3[47]/.test(n))return 'amex';
   return '';
+}
+function vtBrand(n){return VT_BN[vtBrandKey(n)]||''}
+/* شعارات بسيطة مرسومة داخل التطبيق (بلا صور ولا إنترنت) */
+function vtLogo(k){
+  const T='font-family="Arial,Helvetica,sans-serif"';
+  if(k==='mc')return '<svg viewBox="0 0 48 30" aria-label="Mastercard"><circle cx="18" cy="15" r="13" fill="#eb001b"/><circle cx="30" cy="15" r="13" fill="#f79e1b"/><path d="M24 3.5A13 13 0 0 1 24 26.5A13 13 0 0 1 24 3.5z" fill="#ff5f00"/></svg>';
+  if(k==='visa')return `<svg viewBox="0 0 60 24" aria-label="Visa"><text x="30" y="19" text-anchor="middle" ${T} font-weight="900" font-style="italic" font-size="22" fill="#fff">VISA</text></svg>`;
+  if(k==='mada')return `<svg viewBox="0 0 64 26" aria-label="mada"><text x="32" y="16" text-anchor="middle" ${T} font-weight="800" font-size="17" fill="#fff">mada</text><rect x="12" y="20" width="20" height="3" rx="1.5" fill="#259bd6"/><rect x="32" y="20" width="20" height="3" rx="1.5" fill="#84b740"/></svg>`;
+  if(k==='amex')return `<svg viewBox="0 0 60 24" aria-label="American Express"><rect x="1" y="2" width="58" height="20" rx="4" fill="#fff"/><text x="30" y="17" text-anchor="middle" ${T} font-weight="900" font-size="13" fill="#016fd0">AMEX</text></svg>`;
+  return '';
+}
+const VT_NFC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 8a6 6 0 0 1 0 8M12 5.5a10 10 0 0 1 0 13M16 3a14 14 0 0 1 0 18"/></svg>';
+/* بطاقة مجسّمة بشكل البطاقة الحقيقية: الضغط على الرقم أو الاسم أو التاريخ ينسخه */
+function vtCardHtml(it,mode){
+  const live=mode==='live',d=(it.u||'').replace(/\D/g,''),k=vtBrandKey(d),shown=!live&&vt.showId===it.id;
+  let num;
+  if(live){const p=(d+'••••••••••••••••').slice(0,Math.max(16,d.length));num=p.replace(/(.{4})/g,'$1 ').trim()}
+  else num=shown?vtFmt(it):vtMask(it);
+  const nm=it.w?esc(it.w.toUpperCase()):(live?'NAME SURNAME':''),ex=it.x?esc(it.x):(live?'MM/YY':'');
+  const numEl=live?`<span class="vcn" id="vpU">${num}</span>`:`<button type="button" class="vcn vcb" data-a="c" data-f="u" aria-label="نسخ رقم البطاقة">${num}</button>`;
+  const nmEl=live?`<span class="vcnm" id="vpW">${nm}</span>`:(it.w?`<button type="button" class="vcnm vcb" data-a="c" data-f="w" aria-label="نسخ الاسم">${nm}</button>`:'');
+  const exEl=live?`<span class="vcex" id="vpX">${ex}</span>`:(it.x?`<button type="button" class="vcex vcb" data-a="c" data-f="x" aria-label="نسخ تاريخ الانتهاء">${ex}</button>`:'');
+  return `<div class="vcard3d" data-k="${k}"${live?' id="vpCard"':''}><div class="vctilt"><div class="vcin">
+   <div class="vcf vcfront">
+    <div class="vctop"><span class="vct"${live?' id="vpT"':''}>${esc(it.t||'')}</span><span class="vcnfc">${VT_NFC}</span></div>
+    <div class="vcchip"></div>
+    ${numEl}
+    <div class="vcbot"><div class="vcinfo">${(live||it.x)?`<small>VALID THRU</small>`:''}${exEl}${nmEl}</div><span class="vclogo"${live?' id="vpL"':''}>${vtLogo(k)}</span></div>
+   </div>
+   <div class="vcf vcback"><div class="vcstripe"></div><div class="vcbn">رمز الأمان CVV لا يُحفظ أبداً، تكتبه بنفسك عند كل دفع.</div>${!live&&it.n?`<div class="vcnote">${esc(it.n)}</div>`:''}</div>
+  </div></div></div>`;
+}
+function vtBankItem(it){
+  const exp=vtExpired(it.x);
+  return `<div class="vt vtc" data-id="${esc(it.id)}">${vtCardHtml(it,'item')}
+   <div class="vcbar"><button type="button" class="vtstar${it.fv?' on':''}" data-a="fav" aria-label="المفضلة">${it.fv?'★':'☆'}</button>${exp?'<span class="vtbad">منتهية</span>':''}<span style="flex:1"></span>
+    <button type="button" class="btn sm ghost" data-a="eye">${vt.showId===it.id?'إخفاء':'إظهار'}</button>
+    <button type="button" class="btn sm ghost" data-a="flip">قلب</button>
+    <button type="button" class="btn sm ghost" data-a="ed">${I('edit')}تعديل</button></div></div>`;
 }
 function vtLuhn(n){n=String(n||'').replace(/\D/g,'');if(n.length<13||n.length>19)return false;let s=0,d=false;for(let i=n.length-1;i>=0;i--){let k=+n[i];if(d){k*=2;if(k>9)k-=9}s+=k;d=!d}return s%10===0}
 function vtIbanOk(v){v=String(v||'').replace(/\s/g,'').toUpperCase();if(!/^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(v))return false;const r=v.slice(4)+v.slice(0,4);let m=0;for(const ch of r){const x=/\d/.test(ch)?ch:String(ch.charCodeAt(0)-55);for(const dg of x)m=(m*10+(+dg))%97}return m===1}
@@ -1723,6 +1791,7 @@ function vtExpired(x){const m=/^(0[1-9]|1[0-2])\/(\d{2})$/.exec(x||'');if(!m)ret
 function vtMask(it){const v=(it.u||'').replace(/\s/g,'');if(!v)return '';const l=v.slice(-4);return it.c==='bank'?'•••• •••• •••• '+l:'•••• •••• '+l}
 function vtFmt(it){const v=(it.u||'').replace(/\s/g,'');return it.c==='bank'||it.c==='iban'?v.replace(/(.{4})/g,'$1 ').trim():v}
 function vtItemHtml(it){
+  if(it.c==='bank')return vtBankItem(it);
   const c=it.c,cat=VT_NAME[c]||'',shown=vt.showId===it.id,ltr='direction:ltr;text-align:start;unicode-bidi:plaintext';
   const isN=c==='note',isPw=c==='pw',sens=vtSens(c);
   const secret=isN?it.n:isPw?it.p:sens?it.u:'';
@@ -1775,7 +1844,7 @@ function vtForm(){
      +S('الموقع')+F('الموقع أو التطبيق (اختياري)',inp('vfW',it.w,'example.com'))
      +S('التحقق بخطوتين')+F('مفتاح 2FA (اختياري)',`<input type="text" id="vfO" class="vsec" maxlength="200" dir="ltr" placeholder="مفتاح التحقق بخطوتين" value="${esc(it.o||'')}" autocomplete="off" autocapitalize="off" spellcheck="false">`);
   }else if(c==='bank'){
-    f=S('بيانات البطاقة')+F('رقم البطاقة',inp('vfU',vtFmt(it),'0000 0000 0000 0000',{mode:'numeric',max:23}))+`<div id="vfBr" class="note" style="padding:0;min-height:18px">${br?'نوع البطاقة: '+esc(br):''}</div>`
+    f=vtCardHtml(it,'live')+S('بيانات البطاقة')+F('رقم البطاقة',inp('vfU',vtFmt(it),'0000 0000 0000 0000',{mode:'numeric',max:23}))+`<div id="vfBr" class="note" style="padding:0;min-height:22px">${br?`<span class="vcbadge">${vtLogo(vtBrandKey(it.u))}</span> نوع البطاقة: ${esc(br)}`:''}</div>`
      +F('الاسم على البطاقة',inp('vfW',it.w,'NAME SURNAME',{max:60}))
      +F('تاريخ الانتهاء',inp('vfX',it.x,'MM/YY',{mode:'numeric',max:5}))
      +info('رمز الأمان (CVV) لا يُحفظ أبداً: تكتبه بنفسك عند كل دفع.'+(it.p?' يوجد رمز قديم محفوظ في هذه البطاقة وسيُحذف عند الحفظ.':''),'shield');
@@ -1818,7 +1887,8 @@ function vaultHtml(){
 }
 function vtListHtml(items){
   vtAudit();
-  return items.length?items.map(vtItemHtml).join(''):`<div class="empty">${vt.items.length?'لا توجد نتائج':'لا شيء محفوظ بعد. أضف حساباتك وبطاقاتك والآيبان والهوية والعنوان لتكتبها بضغطة من الكيبورد.'}</div>`;
+  const hint=items.some(x=>x.c==='bank')?'<div class="note" style="padding:2px 0 0;text-align:center">اضغط على رقم البطاقة أو الاسم أو التاريخ لنسخه</div>':'';
+  return items.length?hint+items.map(vtItemHtml).join(''):`<div class="empty">${vt.items.length?'لا توجد نتائج':'لا شيء محفوظ بعد. أضف حساباتك وبطاقاتك والآيبان والهوية والعنوان لتكتبها بضغطة من الكيبورد.'}</div>`;
 }
 function vtCollect(){
   const e=vt.edit;if(!e)return;const it=e.item,g=id=>{const x=$('#'+id);return x?x.value:null};
@@ -1844,8 +1914,14 @@ function vaultBind(B){
     const cur=vt.edit.item.c;
     if(cur==='bank'){
       const nu=$('#vfU'),brEl=$('#vfBr'),tt=$('#vfT');
-      nu.oninput=()=>{const d=nu.value.replace(/\D/g,'').slice(0,19);nu.value=d.replace(/(.{4})/g,'$1 ').trim();const b=vtBrand(d);brEl.textContent=b?'نوع البطاقة: '+b:'';tt.placeholder='مثلاً: بطاقة '+(b||'الماستر')};
-      const xe=$('#vfX');xe.oninput=()=>{const d=xe.value.replace(/\D/g,'').slice(0,4);xe.value=d.length>2?d.slice(0,2)+'/'+d.slice(2):d};
+      const pc=$('#vpCard'),pn=$('#vpU'),pw=$('#vpW'),px=$('#vpX'),pt=$('#vpT'),pl=$('#vpL'),xe=$('#vfX'),we=$('#vfW');
+      nu.oninput=()=>{const d=nu.value.replace(/\D/g,'').slice(0,19);nu.value=d.replace(/(.{4})/g,'$1 ').trim();
+        const p=(d+'••••••••••••••••').slice(0,Math.max(16,d.length));pn.textContent=p.replace(/(.{4})/g,'$1 ').trim();
+        const k=vtBrandKey(d),b=VT_BN[k]||'';pc.dataset.k=k;pl.innerHTML=vtLogo(k);
+        brEl.innerHTML=k?`<span class="vcbadge">${vtLogo(k)}</span> نوع البطاقة: ${b}`:'';tt.placeholder='مثلاً: بطاقة '+(b||'الماستر')};
+      xe.oninput=()=>{const d=xe.value.replace(/\D/g,'').slice(0,4);xe.value=d.length>2?d.slice(0,2)+'/'+d.slice(2):d;px.textContent=xe.value||'MM/YY'};
+      we.oninput=()=>{pw.textContent=(we.value.trim()||'NAME SURNAME').toUpperCase()};
+      tt.oninput=()=>{pt.textContent=tt.value};
     }
     $('#vfCancel').onclick=()=>{vt.edit=null;rerender()};
     $('#vfSave').onclick=()=>{
@@ -1890,13 +1966,18 @@ function vaultBind(B){
         if(!vtGuard())return;const a=b.dataset.a;
         if(a==='eye'){vt.showId=vt.showId===it.id?null:it.id;$('#vtList').innerHTML=vtListHtml(vtFiltered());bindList()}
         else if(a==='fav'){const old=!!it.fv;if(old)delete it.fv;else it.fv=true;if(!vtSave()){if(old)it.fv=true;else delete it.fv;return}$('#vtList').innerHTML=vtListHtml(vtFiltered());bindList();const au2=$('#vtAudit');if(au2)au2.outerHTML=vtAuditHtml();const a3=$('#vtAudit');if(a3)a3.querySelectorAll('[data-f]').forEach(x=>x.onclick=()=>{vt.flt=vt.flt===x.dataset.f?'':x.dataset.f;rerender()})}
-        else if(a==='c'){const f=b.dataset.f,v=it[f]||'',sec=(it.c==='pw'&&f==='p')||(it.c==='note'&&f==='n')||(vtSens(it.c)&&f==='u');let ok=false;try{ok=!!(sec&&A.copySecret?A.copySecret(v):A.copy(v))}catch(e){}toast(!ok?'تعذّر النسخ':sec?'تم النسخ، يُمسح بعد ٣٠ ثانية':'تم النسخ')}
+        else if(a==='flip'){const cd=card.querySelector('.vcard3d');if(cd)cd.classList.toggle('flip')}
+        else if(a==='c'){const f=b.dataset.f,v=it[f]||'',sec=(it.c==='pw'&&f==='p')||(it.c==='note'&&f==='n')||(vtSens(it.c)&&f==='u');let ok=false;try{ok=!!(sec&&A.copySecret?A.copySecret(v):A.copy(v))}catch(e){}b.classList.add('vcflash');setTimeout(()=>b.classList.remove('vcflash'),380);toast(!ok?'تعذّر النسخ':sec?'تم النسخ، يُمسح بعد ٣٠ ثانية':'تم النسخ')}
         else if(a==='co'){let r='';try{r=A.vaultTotp(it.o)||''}catch(e){}if(!r){toast('مفتاح التحقق غير صالح');return}let ok=false;const c=r.split('|')[0];try{ok=!!(A.copySecret?A.copySecret(c):A.copy(c))}catch(e){}toast(ok?'تم نسخ الرمز، يُمسح بعد ٣٠ ثانية':'تعذّر النسخ')}
         else if(a==='site'){const u=vtSite(it.w);if(u){try{A.openUrl(u)}catch(e){}}else toast('لا يوجد رابط موقع')}
         else if(a==='ed'){vt.edit={isNew:false,item:{...it}};rerender();$('#subBody').scrollTop=0}
       });
     });
     vtTick();
+    $('#vtList').querySelectorAll('.vcard3d').forEach(c=>{const t=c.querySelector('.vctilt');
+      const mv=e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;t.style.transform=`rotateY(${(x*14).toFixed(1)}deg) rotateX(${(-y*14).toFixed(1)}deg)`};
+      const rs=()=>{t.style.transform=''};
+      c.addEventListener('pointermove',mv);c.addEventListener('pointerleave',rs);c.addEventListener('pointerup',rs);c.addEventListener('pointercancel',rs)});
   };
   bindList();
   vtTimerStart();
