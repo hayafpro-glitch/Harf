@@ -16,8 +16,8 @@ android {
         minSdk = 24
         targetSdk = 34
         // Must stay higher than every previously installed build (last: 71) so Android accepts it as an update.
-        versionCode = 101
-        versionName = "1.0.30"
+        versionCode = 102
+        versionName = "1.0.31"
     }
 
     // Keep the original signing identity so this build can update the installed app.

@@ -319,15 +319,15 @@ nav{position:fixed;bottom:0;left:0;right:0;height:70px;background:var(--panel);b
 nav button{flex:1;border:0;background:transparent;color:var(--muted);font:inherit;font-size:12.5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 nav button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 nav button.on{color:var(--accent);font-weight:600}
-/* الشكل الزجاجي للتطبيق: أسطح شفافة وحواف مضيئة وتوهج ناعم من اللون الأساسي. التمويه على الشريط السفلي فقط للحفاظ على السلاسة */
-html.glass body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(75% 42% at 100% -4%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 70%),radial-gradient(70% 38% at -6% 104%,color-mix(in srgb,var(--accent) 13%,transparent),transparent 70%),radial-gradient(60% 30% at 0% 0%,rgba(190,198,215,.08),transparent 70%)}
-html.glass .card{background:linear-gradient(150deg,rgba(255,255,255,.075),rgba(255,255,255,.025));border-color:rgba(255,255,255,.09);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 10px 28px rgba(0,0,0,.28)}
-html.glass[data-mode="light"] .card{background:linear-gradient(150deg,rgba(255,255,255,.92),rgba(255,255,255,.64));border-color:rgba(0,0,0,.06);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 6px 20px rgba(20,24,32,.08)}
-html.glass nav{background:color-mix(in srgb,var(--panel) 66%,transparent);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);border-top-color:rgba(255,255,255,.08)}
+/* الشكل الزجاجي للتطبيق: هادئ وناعم. أسطح شبه شفافة بحواف دقيقة، وتوهج خفيف من اللون الأساسي. التمويه على الشريط السفلي فقط للحفاظ على السلاسة */
+html.glass body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(80% 40% at 100% -6%,color-mix(in srgb,var(--accent) 11%,transparent),transparent 72%),radial-gradient(70% 34% at -8% 106%,color-mix(in srgb,var(--accent) 6%,transparent),transparent 72%),radial-gradient(60% 26% at 0% 0%,rgba(190,198,215,.05),transparent 72%)}
+html.glass .card{background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--accent) 30%,transparent) 50%,transparent) top/100% 1px no-repeat,linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,.016));border-color:rgba(255,255,255,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 14px 32px -16px rgba(0,0,0,.7)}
+html.glass[data-mode="light"] .card{background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--accent) 28%,transparent) 50%,transparent) top/100% 1px no-repeat,linear-gradient(160deg,rgba(255,255,255,.94),rgba(255,255,255,.7));border-color:rgba(0,0,0,.06);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 10px 26px -14px rgba(20,24,32,.18)}
+html.glass nav{background:color-mix(in srgb,var(--panel) 72%,transparent);-webkit-backdrop-filter:blur(20px) saturate(150%);backdrop-filter:blur(20px) saturate(150%);border-top-color:rgba(255,255,255,.06)}
 html.glass[data-mode="light"] nav{border-top-color:rgba(0,0,0,.07)}
-html.glass .btn:not(.ghost):not(.danger){background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 82%,#fff),var(--accent));box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 18px color-mix(in srgb,var(--accent) 30%,transparent)}
-html.glass .btn.ghost,html.glass .btn.danger:not(.arm){background:rgba(255,255,255,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
-html.glass[data-mode="light"] .btn.ghost,html.glass[data-mode="light"] .btn.danger:not(.arm){background:rgba(0,0,0,.05);box-shadow:none}
+html.glass .btn:not(.ghost):not(.danger):not(.off){background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 90%,#fff),var(--accent));box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 5px 16px -4px color-mix(in srgb,var(--accent) 38%,transparent)}
+html.glass .btn.ghost,html.glass .btn.off,html.glass .btn.danger:not(.arm){background:rgba(255,255,255,.055);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+html.glass[data-mode="light"] .btn.ghost,html.glass[data-mode="light"] .btn.off,html.glass[data-mode="light"] .btn.danger:not(.arm){background:rgba(0,0,0,.045);box-shadow:inset 0 0 0 1px rgba(0,0,0,.05)}
 
 .toast{position:fixed;top:14px;left:50%;transform:translate(-50%,-10px);background:var(--panel);border:1px solid var(--line);padding:9px 18px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:60;max-width:90%;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
@@ -437,10 +437,10 @@ const THEMES=[
  {id:'ice',name:'جليد',tags:'ابيض ازرق فاتح',sec:'grad',kb:'linear-gradient(160deg,#e8f4ff,#bcdcf5 60%,#8fbfe8)',key:'rgba(255,255,255,.82)',kt:'#0b2540',ac:'#1b7fe0',at:'#ffffff',star:0},
  {id:'royal',name:'ذهب ملكي',tags:'اسود ذهبي فخم',sec:'grad',kb:'linear-gradient(135deg,#0a0a0a,#2a2008 50%,#6b5214)',key:'rgba(255,255,255,.14)',kt:'#fff4d6',ac:'#f5c542',at:'#1f1500',star:1},
  {id:'tqglass',name:'تولقار زجاجي',tags:'اسود زجاجي برتقالي فضي احترافي شفاف تولقار',sec:'tq',kb:'radial-gradient(90% 70% at 94% 114%,rgba(247,147,30,.45),transparent 60%),linear-gradient(180deg,#0e0e12,#050506)',key:'rgba(255,255,255,.12)',kt:'#f6f6f8',ac:'#f7931e',at:'#1a0f00',star:1,bs:{kb:'#09090c',key:'#34353b',key2:'#24252a',kt:'#f6f6f8',ac:'#f7931e',rd:10,gr:0,bgr:1,br:1,gl:0,ko:58}},
- {id:'glassice',name:'زجاج جليدي',tags:'ازرق سماوي زجاجي شفاف جليد',sec:'glass',kb:'radial-gradient(90% 70% at 94% 114%,rgba(92,200,255,.45),transparent 60%),linear-gradient(180deg,#0b1829,#040a14)',key:'rgba(255,255,255,.12)',kt:'#f6f6f8',ac:'#5cc8ff',at:'#00131f',star:1,bs:{kb:'#0a1625',key:'#3c4654',key2:'#232f3e',kt:'#f6f6f8',ac:'#5cc8ff',rd:10,gr:0,bgr:1,br:1,gl:0,ko:60}},
- {id:'glassemerald',name:'زجاج زمردي',tags:'اخضر زمردي زجاجي شفاف',sec:'glass',kb:'radial-gradient(90% 70% at 94% 114%,rgba(52,224,161,.45),transparent 60%),linear-gradient(180deg,#0a1a14,#030a07)',key:'rgba(255,255,255,.12)',kt:'#f6f6f8',ac:'#34e0a1',at:'#02150d',star:1,bs:{kb:'#091712',key:'#3b4843',key2:'#22312c',kt:'#f6f6f8',ac:'#34e0a1',rd:10,gr:0,bgr:1,br:1,gl:0,ko:60}},
- {id:'glassamethyst',name:'زجاج بنفسجي',tags:'موف بنفسجي زجاجي شفاف اميثيست',sec:'glass',kb:'radial-gradient(90% 70% at 94% 114%,rgba(179,136,255,.45),transparent 60%),linear-gradient(180deg,#150e24,#07040d)',key:'rgba(255,255,255,.12)',kt:'#f6f6f8',ac:'#b388ff',at:'#130626',star:1,bs:{kb:'#130d20',key:'#443e50',key2:'#2c263a',kt:'#f6f6f8',ac:'#b388ff',rd:10,gr:0,bgr:1,br:1,gl:0,ko:60}},
- {id:'glassgold',name:'زجاج ذهبي',tags:'ذهبي اسود زجاجي فخم شفاف',sec:'glass',kb:'radial-gradient(90% 70% at 94% 114%,rgba(245,197,66,.45),transparent 60%),linear-gradient(180deg,#15120a,#060503)',key:'rgba(255,255,255,.12)',kt:'#f6f6f8',ac:'#f5c542',at:'#1f1500',star:1,bs:{kb:'#131009',key:'#44413b',key2:'#2c2a22',kt:'#f6f6f8',ac:'#f5c542',rd:10,gr:0,bgr:1,br:1,gl:0,ko:60}},
+ {id:'glassice',name:'زجاج جليدي',tags:'ازرق سماوي زجاجي شفاف جليد',sec:'tq',kb:'radial-gradient(90% 70% at 94% 114%,rgba(92,200,255,.45),transparent 60%),linear-gradient(180deg,#0b1829,#040a14)',key:'rgba(255,255,255,.12)',kt:'#f6f6f8',ac:'#5cc8ff',at:'#00131f',star:1,bs:{kb:'#0a1625',key:'#3c4654',key2:'#232f3e',kt:'#f6f6f8',ac:'#5cc8ff',rd:10,gr:0,bgr:1,br:1,gl:0,ko:60}},
+ {id:'glassemerald',name:'زجاج زمردي',tags:'اخضر زمردي زجاجي شفاف',sec:'tq',kb:'radial-gradient(90% 70% at 94% 114%,rgba(52,224,161,.45),transparent 60%),linear-gradient(180deg,#0a1a14,#030a07)',key:'rgba(255,255,255,.12)',kt:'#f6f6f8',ac:'#34e0a1',at:'#02150d',star:1,bs:{kb:'#091712',key:'#3b4843',key2:'#22312c',kt:'#f6f6f8',ac:'#34e0a1',rd:10,gr:0,bgr:1,br:1,gl:0,ko:60}},
+ {id:'glassamethyst',name:'زجاج بنفسجي',tags:'موف بنفسجي زجاجي شفاف اميثيست',sec:'tq',kb:'radial-gradient(90% 70% at 94% 114%,rgba(179,136,255,.45),transparent 60%),linear-gradient(180deg,#150e24,#07040d)',key:'rgba(255,255,255,.12)',kt:'#f6f6f8',ac:'#b388ff',at:'#130626',star:1,bs:{kb:'#130d20',key:'#443e50',key2:'#2c263a',kt:'#f6f6f8',ac:'#b388ff',rd:10,gr:0,bgr:1,br:1,gl:0,ko:60}},
+ {id:'glassgold',name:'زجاج ذهبي',tags:'ذهبي اسود زجاجي فخم شفاف',sec:'tq',kb:'radial-gradient(90% 70% at 94% 114%,rgba(245,197,66,.45),transparent 60%),linear-gradient(180deg,#15120a,#060503)',key:'rgba(255,255,255,.12)',kt:'#f6f6f8',ac:'#f5c542',at:'#1f1500',star:1,bs:{kb:'#131009',key:'#44413b',key2:'#2c2a22',kt:'#f6f6f8',ac:'#f5c542',rd:10,gr:0,bgr:1,br:1,gl:0,ko:60}},
  {id:'tqcarbon',name:'تولقار كربون',tags:'اسود كربون برتقالي احترافي رياضي',sec:'tq',kb:'repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 2px,transparent 2px 6px),linear-gradient(180deg,#151518,#08080a)',key:'#1f1f24',kt:'#f4f4f6',ac:'#f7931e',at:'#1a0f00',star:1,bs:{kb:'#0e0e11',key:'#1f1f24',key2:'#16161a',kt:'#f4f4f6',ac:'#f7931e',rd:8,gr:1,bgr:1,br:1,gl:0,ko:100}},
  {id:'tqsilver',name:'تولقار فضي',tags:'فضي فاتح ابيض برتقالي زجاجي',sec:'tq',kb:'linear-gradient(160deg,#f6f7fa,#d4d8df 55%,#bcc1cb)',key:'rgba(255,255,255,.85)',kt:'#16181d',ac:'#f7931e',at:'#1a0f00',star:1,bs:{kb:'#d9dce2',key:'#ffffff',key2:'#c4c8d0',kt:'#16181d',ac:'#f7931e',rd:10,gr:1,bgr:1,br:0,gl:0,ko:100}},
  {id:'tolqar',name:'TOLQAR',tags:'برتقالي اسود تولقار الشركة',sec:'tq',kb:'#000000',key:'#1c1c1f',kt:'#ffffff',ac:'#f7931e',at:'#1a0f00',star:0},
@@ -704,13 +704,14 @@ function kbPrev(t,big){
 function tcard(t,extra){const on=D.theme===t.id;
   return `<button class="tcard ${on?'on':''}" data-t="${t.id}">${kbPrev(t)}<span class="tn">${esc(t.name)}</span>${on?'<span class="ck">'+II('check')+'</span>':''}${extra||''}</button>`}
 let thTab='ready',thQ='';
+const TQ_ORDER=['tqglass','tqcarbon','tqsilver','glassice','glassemerald','glassamethyst','glassgold','tolqar'];
 function renderThemes(){
   const q=NORM(thQ.trim()),B=$('#thBody');if(!B)return;
   const hit=t=>!q||NORM(t.name+' '+(t.tags||'')+' '+t.id).includes(q);
   const grid=l=>`<div class="card"><div class="themes3">${l.map(t=>tcard(t)).join('')}</div></div>`;
   let h='';
   if(thTab==='ready'){
-    [['ثيمات تولقار','tq'],['زجاجية','glass'],['جديدة — رسومات وزخارف','new'],['تدرجات','grad'],['هادئة','calm'],['ألوان','color'],['كلاسيكية ولمعان','more']].forEach(([n,s])=>{const l=THEMES.filter(t=>t.sec===s&&hit(t));if(l.length)h+=`<div class="tsec">${n}</div>`+grid(l)});
+    [['ثيمات تولقار','tq'],['جديدة — رسومات وزخارف','new'],['تدرجات','grad'],['هادئة','calm'],['ألوان','color'],['كلاسيكية ولمعان','more']].forEach(([n,s])=>{const l=THEMES.filter(t=>t.sec===s&&hit(t));if(s==='tq')l.sort((x,y)=>TQ_ORDER.indexOf(x.id)-TQ_ORDER.indexOf(y.id));if(l.length)h+=`<div class="tsec">${n}</div>`+grid(l)});
   }else if(thTab==='star'){
     const l=THEMES.filter(t=>t.star&&hit(t));if(l.length)h+=`<div class="tsec">ثيمات مميّزة بتأثيرات وألوان خاصة</div>`+grid(l);
   }else{
