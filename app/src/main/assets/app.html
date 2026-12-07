@@ -172,6 +172,11 @@ input[type=range].hue::-webkit-slider-thumb{-webkit-appearance:none;width:26px;h
 .sbody>div{max-width:560px;margin:0 auto}
 .info{display:flex;gap:12px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin:14px 0 4px;font-size:13.5px;line-height:1.9;color:var(--muted)}
 .info svg{width:22px;height:22px;stroke:var(--accent);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;margin-top:2px}
+.vtlocked{display:flex;flex-direction:column;align-items:center;gap:16px;padding:56px 16px 24px;text-align:center}
+.vtlocked button{width:92px;height:92px;border-radius:28px;border:0;background:var(--accent);color:var(--accentText);display:grid;place-items:center;cursor:pointer}
+.vtlocked button:active{transform:scale(.95)}
+.vtlocked svg{width:46px;height:46px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.vtlocked p{margin:0;color:var(--muted);font-size:15px;line-height:1.8;max-width:260px}
 .vthero{display:flex;align-items:center;gap:14px;margin:6px 0 4px}
 .vthero .ico{width:52px;height:52px;border-radius:16px}.vthero .ico svg{width:26px;height:26px}
 .vthero b{display:block;font-size:22px}.vthero small{display:block;color:var(--muted);font-size:13.5px;line-height:1.7;margin-top:2px}
@@ -889,6 +894,7 @@ function openPage(id){
   $('#subTitle').textContent=P.title;$('#subBody').innerHTML='<div>'+P.render()+'</div>';stagger($('#subBody>div'));
   $('#sub').classList.add('show');$('#subBody').scrollTop=0;
   const B=$('#subBody');bindGeneric(B);accordion(B);P.bind&&P.bind(B);
+  if(id==='vault'&&!vtOpen())setTimeout(()=>{if(subOpen==='vault'&&!vtOpen())vtUnlock(null)},250);
 }
 function closePage(){if(!subOpen)return false;const was=subOpen;subOpen=null;if(was==='vault')vaultClose();if($('#trHero'))renderCustom();$('#sub').classList.remove('show');$('#subBody').classList.remove('nt');return true}
 $('#subBack').onclick=closePage;
@@ -1588,6 +1594,8 @@ function vFill(){
    مشفّرة في أندرويد (AES-256-GCM بمفتاح Keystore) ولا تُقرأ إلا بعد تأكيد الهوية. */
 const VT_CATS=[['pw','حسابات'],['bank','بطاقات'],['id','هويات'],['note','ملاحظات']];
 const VT_LB={pw:['اسم المستخدم أو البريد','كلمة المرور','الموقع أو التطبيق'],bank:['رقم البطاقة أو الآيبان IBAN','رمز CVV أو PIN','اسم البنك'],id:['رقم الهوية أو الجواز','رقم سري (إن وجد)','الجهة'],note:['','','']};
+const VT_EX={pw:['حساب تويتر','حساب جوجل','نتفلكس','حساب الإنستغرام','بريد العمل','متجر أمازون'],bank:['بطاقة الراجحي','آيبان الراتب','بطاقة مدى','حساب الأهلي','بطاقة فيزا'],id:['الهوية الوطنية','جواز السفر','رخصة القيادة','هوية الإقامة','بطاقة التأمين'],note:['رمز شبكة الواي فاي','رمز خزنة المنزل','ملاحظة سرية','رمز الدخول للمبنى']};
+const vtEx=it=>{const a=VT_EX[it.c]||VT_EX.pw;let h=0;for(const ch of String(it.id||''))h=(h*31+ch.charCodeAt(0))>>>0;return a[h%a.length]};
 const VT_SL=['ضعيفة جداً','ضعيفة','متوسطة','جيدة','قوية'];
 let vt={items:[],loaded:false,err:false,cat:'all',q:'',flt:'',edit:null,showId:null,after:null,gl:18,gs:true,_cnt:{}};
 const vtOpen=()=>{try{return !!A.vaultOpen()}catch(e){return false}};
@@ -1679,7 +1687,10 @@ function vtTick(){
 }
 function vtTimerStop(){if(vtTimer){clearInterval(vtTimer);vtTimer=0}}
 function vtTimerStart(){vtTimerStop();vtTick();vtTimer=setInterval(vtTick,1000)}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&subOpen==='vault'&&!vt.edit)rerender()});
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){if(subOpen==='vault'&&vtOpen()){try{A.vaultLock()}catch(e){}vtRelock()}}
+  else if(subOpen==='vault'&&!vt.edit)rerender();
+});
 function vtItemHtml(it){
   const cat=(VT_CATS.find(x=>x[0]===it.c)||['',''])[1],shown=vt.showId===it.id,isN=it.c==='note',isPw=it.c==='pw';
   const dots='••••••••',ltr='direction:ltr;text-align:start;unicode-bidi:plaintext';
@@ -1713,7 +1724,7 @@ function vtForm(){
   const e=vt.edit,it=e.item,lb=VT_LB[it.c]||VT_LB.pw,isN=it.c==='note',isPw=it.c==='pw';
   return `<h2>${e.isNew?'عنصر جديد':'تعديل العنصر'}</h2><div class="card pad" style="display:flex;flex-direction:column;gap:10px">
    <div class="seg full" id="vfCat" style="margin:0">${VT_CATS.map(([k,n])=>`<button type="button" data-v="${k}" class="${it.c===k?'on':''}">${n}</button>`).join('')}</div>
-   <input type="text" id="vfT" maxlength="60" placeholder="العنوان (مثال: حساب تويتر)" value="${esc(it.t||'')}" autocomplete="off">
+   <input type="text" id="vfT" maxlength="60" placeholder="العنوان (مثال: ${vtEx(it)})" value="${esc(it.t||'')}" autocomplete="off">
    ${isN?'':`<input type="text" id="vfU" maxlength="200" dir="ltr" placeholder="${lb[0]}" value="${esc(it.u||'')}" autocomplete="off" autocapitalize="off" spellcheck="false">
    <div style="display:flex;gap:8px"><input type="text" id="vfP" class="vsec" maxlength="200" dir="ltr" placeholder="${lb[1]}" value="${esc(it.p||'')}" autocomplete="off" autocapitalize="off" spellcheck="false" style="flex:1;min-width:0"><button type="button" class="btn sm ghost" id="vfEye">عرض</button>${isPw?`<button type="button" class="btn sm ghost" id="vfGen">توليد</button>`:''}</div>
    ${isPw?`<div id="vfSt"></div>
@@ -1729,10 +1740,9 @@ function vtForm(){
 function vaultHtml(){
   let sec=true;try{sec=!!A.vaultSecure()}catch(e){}
   const hero=`<div class="vthero"><span class="ico">${I('lock')}</span><div><b>كلمات المرور</b><small>حساباتك وبطاقاتك والآيبان وملاحظاتك… تكتبها ببصمة</small></div></div>`;
-  const head=hero+vtAfHtml()
-    +info('تُحفظ مشفّرة (AES‑256) بمفتاح داخل جهازك لا يغادره، بلا حسابات ولا خوادم. تُفتح ببصمتك أو رمز قفل الجهاز وتُغلق تلقائياً بعد دقيقتين.','shield')
-    +(sec?'':info('جهازك بلا قفل شاشة فلا يمكن التحقق من هويتك. فعّل قفل الشاشة من إعدادات الجهاز لحماية الخزنة.','info'));
-  if(!vtOpen())return head+`<div class="card pad" style="margin-top:14px;text-align:center"><div class="note" style="padding-top:0">الخزنة مقفلة</div><button type="button" class="btn" id="vtUnlock">${I('lock')}فتح الخزنة</button></div>`;
+  const warn=sec?'':info('جهازك بلا قفل شاشة فلا يمكن التحقق من هويتك. فعّل قفل الشاشة من إعدادات الجهاز لحماية الخزنة.','info');
+  const head=hero+vtAfHtml()+warn;
+  if(!vtOpen())return warn+`<div class="vtlocked"><button type="button" id="vtUnlock" aria-label="فتح المحفظة"><svg viewBox="0 0 24 24"><path d="M3.5 7.5A2.5 2.5 0 0 1 6 5h11.5A1.5 1.5 0 0 1 19 6.5V8"/><path d="M3.5 7.5v9.5A2.5 2.5 0 0 0 6 19.5h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2H6a2.5 2.5 0 0 1-2.5-2"/><path d="M16 14h4v-3h-4a1.5 1.5 0 0 0 0 3z"/></svg></button><p>افتح المحفظة ببصمتك أو رمز الهاتف الحالي</p></div>`;
   if(!vt.loaded&&!vt.err)vtLoad();
   if(vt.err)return head+`<div class="card pad" style="margin-top:14px"><div class="note" style="padding-top:0">تعذّرت قراءة الخزنة على هذا الجهاز. قد يكون مفتاح التشفير تغيّر. يمكنك استعادة نسخة احتياطية مشفّرة من «النسخ الاحتياطي» وستُنشأ خزنة جديدة.</div></div>`;
   if(vt.edit)return head+vtForm();
