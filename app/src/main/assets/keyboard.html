@@ -143,6 +143,19 @@ body:not(.dev){background:var(--kbBg,var(--kb))}
 .emo-tab.ph-tab{font-size:14px;padding:0 12px;white-space:nowrap;flex:1 0 auto;opacity:.7}
 .emo-tab.ph-tab.on{opacity:1;background:var(--key2)}
 .ph-menu{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:14px;background:var(--key2);border:1px solid var(--line);direction:rtl}
+/* ---- ملصقاتي (استوديو الملصقات) ---- */
+.emo-grid.stk{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;align-content:start;padding:3px 4px 6px}
+.stk-k{position:relative;aspect-ratio:1/1;border:0;border-radius:12px;padding:3px;background:color-mix(in srgb,var(--key) 70%,transparent);display:grid;place-items:center;overflow:hidden}
+.stk-k img{width:100%;height:100%;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
+.stk-k.press{background:var(--keyActive);transform:scale(.96)}
+.stk-k.add{background:transparent;border:1.5px dashed color-mix(in srgb,var(--accent) 70%,transparent);color:var(--accent);flex-direction:column;gap:2px;font:inherit;font-size:12px}
+.stk-k.add svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.stk-k .fv{position:absolute;top:3px;inset-inline-start:4px;font-size:11px;color:var(--accent)}
+.emo-tab.stk-tab{font-size:14px;padding:0 12px;white-space:nowrap;flex:1 0 auto;opacity:.7;color:var(--keyText)}
+.emo-tab.stk-tab.on{opacity:1;background:var(--key2)}
+.emo-tab svg.stk-ic{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.stk-empty{grid-column:1/-1;text-align:center;color:var(--muted);font-size:14px;padding:26px 14px 0;line-height:1.9}
+.stk-empty button{margin-top:10px;border:0;border-radius:12px;background:var(--accent);color:var(--accentText);font:inherit;font-weight:700;font-size:14px;padding:9px 18px}
 .ph-menu button{flex:1 1 30%;height:38px;border:0;border-radius:10px;background:var(--key);color:var(--keyText);font:inherit;font-size:13.5px;padding:0 6px;white-space:nowrap}
 .ph-menu button.press{filter:brightness(1.15)}
 .ph-menu button.del.ask{background:#d64545;color:#fff;font-weight:700}
@@ -581,6 +594,7 @@ function makeMock(){
     vibrate:ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}},
     vibrateWithIntensity:(ms,intensity)=>{try{if(window.Android&&typeof window.Android.vibrateWithIntensity==='function')window.Android.vibrateWithIntensity(ms,intensity);else navigator.vibrate&&navigator.vibrate(ms)}catch(e){}},
     sound:(k,style,volume)=>{try{if(window.Harf&&typeof window.Harf.sound==='function'){window.Harf.sound(k,style,volume);return}ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),c=ac.currentTime;const f={space:style==='glass'?1200:950,bksp:720,enter:620}[k]||({classic:1650,soft:1900,click:1450,mech:1150,thock:520,laptop:1350,glass:2100,pluck:1700,bubble:760}[style]||1350);o.type=(style==='glass'||style==='soft'||style==='bubble')?'sine':style==='mech'?'square':'triangle';o.frequency.setValueAtTime(f,c);g.gain.setValueAtTime(Math.max(.001,(volume||60)/100*.035),c);g.gain.exponentialRampToValueAtTime(.0001,c+.045);o.connect(g).connect(ac.destination);o.start(c);o.stop(c+.07)}catch(e){}},
+    stickerList:()=>'[]',stickerSend:()=>'fail',
     setHeight:()=>{},hide:()=>toast('إخفاء اللوحة'),picker:()=>toast('قائمة لوحات المفاتيح'),nextKeyboard:()=>{}
   };
 }
@@ -1400,18 +1414,83 @@ function renderPhrases(){
   keysEl.appendChild(tabs);
   requestAnimationFrame(()=>{const on=sc.querySelector('.ph-tab.on');if(!on)return;const a=on.getBoundingClientRect(),b=sc.getBoundingClientRect();sc.scrollLeft+=(a.left+a.width/2)-(b.left+b.width/2)});
 }
+/* ---------- ملصقاتي: لوحة الملصقات (تُصنع في «استوديو الملصقات» داخل التطبيق) ---------- */
+const STK_IC='<svg class="stk-ic" viewBox="0 0 24 24"><path d="M20.5 12.5V7A3.5 3.5 0 0 0 17 3.5H7A3.5 3.5 0 0 0 3.5 7v10A3.5 3.5 0 0 0 7 20.5h5.5"/><path d="M20.5 12.5c-4.2 0-8 3.8-8 8z"/><path d="M8.5 9h.01M14.5 9h.01M8.5 13.4c.9 1 2.3 1.4 3.4 1"/></svg>';
+let STK=[],stkCat=store.get('harf.stkcat','all'),stkRec=store.get('harf.stkrec',[]);
+const STK_CATS=[['rec','الأخيرة'],['all','الكل'],['fv','المفضلة'],['text','نصوص'],['photo','صور'],['video','فيديو']];
+function stkLoad(){let a=[];try{a=JSON.parse(A.stickerList()||'[]')}catch(e){}STK=Array.isArray(a)?a.filter(x=>x&&typeof x.id==='string'):[]}
+const stkUrl=(s,t)=>s.d?s.d:'tolqar-sticker://s/'+s.id+(t?'_t':'')+'.png';
+function stkItems(cat){
+  if(cat==='rec'){const m=new Map(STK.map(x=>[x.id,x]));return stkRec.map(i=>m.get(i)).filter(Boolean)}
+  if(cat==='fv')return STK.filter(x=>x.fv);
+  if(cat==='all')return STK;
+  return STK.filter(x=>x.k===cat);
+}
+function stkSend(s){
+  tick('char');
+  let r='fail';try{r=A.stickerSend(s.id)}catch(e){}
+  if(r==='send'){stkRec=[s.id,...stkRec.filter(x=>x!==s.id)].slice(0,24);store.set('harf.stkrec',stkRec)}
+  else if(r==='copy'){stkRec=[s.id,...stkRec.filter(x=>x!==s.id)].slice(0,24);store.set('harf.stkrec',stkRec);toast('هذا الحقل لا يستقبل الصور مباشرة: نُسخ الملصق، الصقه بضغطة مطوّلة')}
+  else toast('تعذّر إرسال الملصق');
+}
+function renderStickers(){
+  stkLoad();
+  const avail=STK_CATS.filter(([k])=>k==='all'||k==='rec'||stkItems(k).length);
+  if(!avail.some(([k])=>k===stkCat)||(stkCat==='rec'&&!stkItems('rec').length&&STK.length))stkCat='all';
+  const grid=document.createElement('div');grid.className='emo-grid stk';grid.dir=S.lang==='ar'?'rtl':'ltr';
+  const list=stkItems(stkCat);
+  if(!STK.length){
+    const em=document.createElement('div');em.className='stk-empty';em.innerHTML='لا توجد ملصقات بعد.<br>اصنع ملصقاتك من صورك أو كلماتك في «استوديو الملصقات».<br>';
+    const ab=document.createElement('button');ab.type='button';ab.textContent='افتح الاستوديو';ab.addEventListener('pointerup',()=>openApp('stickers'));em.appendChild(ab);grid.appendChild(em);
+  }else{
+    const add=document.createElement('button');add.type='button';add.className='stk-k add';
+    add.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>جديد</span>';
+    add.addEventListener('pointerup',()=>{tick('char');openApp('stickers')});grid.appendChild(add);
+    if(!list.length){const em=document.createElement('div');em.className='stk-empty';em.textContent=stkCat==='rec'?'الملصقات التي ترسلها تظهر هنا':'لا توجد ملصقات في هذا القسم';grid.appendChild(em)}
+    let dn=null,x0=0,y0=0;
+    list.forEach(s=>{
+      const b=document.createElement('button');b.type='button';b.className='stk-k';b.setAttribute('aria-label',s.n||'ملصق');
+      const im=document.createElement('img');im.src=stkUrl(s,true);im.alt='';im.draggable=false;im.loading='lazy';b.appendChild(im);
+      if(s.fv){const f=document.createElement('i');f.className='fv';f.textContent='★';b.appendChild(f)}
+      b.addEventListener('pointerdown',e=>{dn=b;x0=e.clientX;y0=e.clientY;b.classList.add('press')});
+      b.addEventListener('pointermove',e=>{if(dn===b&&(Math.abs(e.clientX-x0)>8||Math.abs(e.clientY-y0)>8)){b.classList.remove('press');dn=null}});
+      b.addEventListener('pointercancel',()=>{b.classList.remove('press');dn=null});
+      b.addEventListener('contextmenu',e=>e.preventDefault());
+      b.addEventListener('pointerup',()=>{if(dn!==b)return;dn=null;b.classList.remove('press');stkSend(s)});
+      grid.appendChild(b);
+    });
+  }
+  keysEl.appendChild(grid);
+  const tabs=document.createElement('div');tabs.className='row';tabs.dir=S.lang==='ar'?'rtl':'ltr';
+  tabs.appendChild(makeKey({type:'mode',to:'letters',label:S.lang==='ar'?'أبج':'ABC',cls:'fn w15'}));
+  const sc=document.createElement('div');sc.className='emo-tabs';sc.dir=S.lang==='ar'?'rtl':'ltr';
+  {const eb=document.createElement('button');eb.type='button';eb.className='emo-tab';eb.dataset.go='emoji';eb.textContent='😀';eb.setAttribute('aria-label','الرموز');sc.appendChild(eb)}
+  avail.forEach(([k,n])=>{const b=document.createElement('button');b.type='button';b.className='emo-tab stk-tab'+(k===stkCat?' on':'');b.textContent=n;b.dataset.k=k;sc.appendChild(b)});
+  let dn=null,x0=0;
+  sc.addEventListener('pointerdown',e=>{const b=e.target.closest('.emo-tab');dn=b;x0=e.clientX;if(b)b.classList.add('press')});
+  sc.addEventListener('pointermove',e=>{if(dn&&Math.abs(e.clientX-x0)>8){dn.classList.remove('press');dn=null}});
+  sc.addEventListener('pointercancel',()=>{if(dn)dn.classList.remove('press');dn=null});
+  sc.addEventListener('pointerup',()=>{const b=dn;dn=null;if(!b)return;b.classList.remove('press');tick('char');
+    if(b.dataset.go==='emoji'){S.mode='emoji';render();return}
+    stkCat=b.dataset.k;store.set('harf.stkcat',stkCat);render()});
+  tabs.appendChild(sc);
+  tabs.appendChild(makeKey({type:'bksp',label:'⌫',cls:'fn w15'}));
+  keysEl.appendChild(tabs);
+  requestAnimationFrame(()=>{const on=sc.querySelector('.stk-tab.on');if(!on)return;const a=on.getBoundingClientRect(),b=sc.getBoundingClientRect();sc.scrollLeft+=(a.left+a.width/2)-(b.left+b.width/2)});
+}
 function renderEmoji(){
   hideTone();
   keysEl.appendChild(buildEmoPanel());
   const tabs=document.createElement('div');tabs.className='row';tabs.dir=S.lang==='ar'?'rtl':'ltr';
   tabs.appendChild(makeKey({type:'mode',to:'letters',label:S.lang==='ar'?'أبج':'ABC',cls:'fn w15'}));
   const sc=document.createElement('div');sc.className='emo-tabs';sc.dir=S.lang==='ar'?'rtl':'ltr';
+  {const sb=document.createElement('button');sb.type='button';sb.className='emo-tab';sb.dataset.id='__stk';sb.setAttribute('aria-label','الملصقات');sb.innerHTML=STK_IC;sc.appendChild(sb)}
   EMO_CATS.forEach(c=>{const b=document.createElement('button');b.type='button';b.className='emo-tab'+(c.id===emoCat?' on':'');b.textContent=c.icon;b.dataset.id=c.id;b.setAttribute('aria-label',c.name);sc.appendChild(b)});
   let dn=null,x0=0;
   sc.addEventListener('pointerdown',e=>{const b=e.target.closest('.emo-tab');dn=b;x0=e.clientX;if(b)b.classList.add('press')});
   sc.addEventListener('pointermove',e=>{if(dn&&Math.abs(e.clientX-x0)>8){dn.classList.remove('press');dn=null}});
   sc.addEventListener('pointercancel',()=>{if(dn)dn.classList.remove('press');dn=null});
-  sc.addEventListener('pointerup',()=>{const b=dn;dn=null;if(!b)return;b.classList.remove('press');tick('char');emoCat=b.dataset.id;store.set('harf.emocat',emoCat);emoShow()});
+  sc.addEventListener('pointerup',()=>{const b=dn;dn=null;if(!b)return;b.classList.remove('press');tick('char');if(b.dataset.id==='__stk'){S.mode='stickers';render();return}emoCat=b.dataset.id;store.set('harf.emocat',emoCat);emoShow()});
   tabs.appendChild(sc);
   tabs.appendChild(makeKey({type:'bksp',label:'⌫',cls:'fn w15'}));
   keysEl.appendChild(tabs);
@@ -1437,7 +1516,7 @@ function render(){
   kbdEl.dataset.fx=S.fx;kbdEl.dataset.anim=S.anim?'1':'0';
   applyTb();
   kbdEl.classList.toggle('m-clip',!EDIT&&S.mode==='clip');
-  kbdEl.classList.toggle('m-panel',!EDIT&&(S.mode==='emoji'||S.mode==='phrases'||S.mode==='clip'||S.mode==='vault'));
+  kbdEl.classList.toggle('m-panel',!EDIT&&(S.mode==='emoji'||S.mode==='phrases'||S.mode==='clip'||S.mode==='vault'||S.mode==='stickers'));
   kbdEl.classList.toggle('m-edit',!!EDIT);
   if(S.mode!=='clip')clConfirm=false;
   const root=document.documentElement;
@@ -1481,6 +1560,7 @@ function render(){
   if(EDIT)keysEl.appendChild(edPanel());
   if(S.mode==='emoji'){renderEmoji();reportHeight();return}
   if(S.mode==='phrases'){renderPhrases();reportHeight();return}
+  if(S.mode==='stickers'){renderStickers();reportHeight();return}
   if(S.mode==='clip'){renderClip();reportHeight();return}
   if(S.mode==='vault'){renderVault();reportHeight();return}
   if(S.mode!=='calc')calcFrom=S.mode;
@@ -1780,6 +1860,7 @@ const TBI={
  clip:{t:"الحافظة",i:'<rect x="5" y="4.5" width="14" height="17" rx="2.5"/><rect x="9" y="2.5" width="6" height="4" rx="1.3"/><path d="M9 12h6M9 16h4"/>'},
  emoji:{t:"الرموز",i:'<circle cx="12" cy="12" r="9.5"/><path d="M8 14.2s1.5 2.3 4 2.3 4-2.3 4-2.3M9 9.6h.01M15 9.6h.01"/>'},
  phrases:{t:"عبارات وأذكار",i:'<path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5l-5.1 1.5L5 15.9A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 10h7M8.5 13.5h4.5"/>'},
+ stickers:{t:"الملصقات",i:'<path d="M20.5 12.5V7A3.5 3.5 0 0 0 17 3.5H7A3.5 3.5 0 0 0 3.5 7v10A3.5 3.5 0 0 0 7 20.5h5.5"/><path d="M20.5 12.5c-4.2 0-8 3.8-8 8"/><path d="M20.5 12.5l-8 8"/><path d="M8.5 9h.01M14.5 9h.01M8.5 13.4c.9 1 2.3 1.4 3.4 1"/>'},
  harakat:{t:"التشكيل",x:"عَ"},
  translate:{t:"ترجمة",i:'<path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/>'},
  langAr:{t:"العربية",x:"ع"},
@@ -1826,6 +1907,7 @@ function tbAct(a){
   if(a==='clip'&&EDIT){clEditEnd(false)}
   else if(a==='clip'){grabClip();S.mode=S.mode==='clip'?'letters':'clip';clOpen=null;render()}
   if(a==='phrases'){S.mode=S.mode==='phrases'?'letters':'phrases';render()}
+  if(a==='stickers'){S.mode=S.mode==='stickers'?'letters':'stickers';render()}
   if(a==='vault'){S.mode=S.mode==='vault'?'letters':'vault';render()}
   if(a==='calc'){S.mode=S.mode==='calc'?(calcFrom&&calcFrom!=='calc'?calcFrom:'letters'):'calc';render()}
   if(a==='pad'){S.mode=S.mode==='pad'?'letters':'pad';render()}

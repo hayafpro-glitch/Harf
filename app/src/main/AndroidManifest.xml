@@ -56,6 +56,13 @@
             android:taskAffinity=""
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
+        <!-- ملصقات «استوديو الملصقات»: قراءة فقط وبإذن مؤقت لتطبيق المحادثة -->
+        <provider
+            android:name=".StickerProvider"
+            android:authorities="com.harf.keyboard.stickers"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+
         <service
             android:name=".VaultAutofillService"
             android:label="@string/autofill_label"

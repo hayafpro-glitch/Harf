@@ -399,6 +399,32 @@ html.glass[data-mode="light"] .btn.ghost,html.glass[data-mode="light"] .btn.off,
 @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 .stag>*{animation:rise .38s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0)*55ms)}
 @media (prefers-reduced-motion:reduce){.stag>*{animation:none}}
+
+/* ---- استوديو الملصقات ---- */
+.stk-hero small{display:block;color:var(--muted);font-size:13px;line-height:1.8;margin-top:4px}
+.stk-hero>b{font-size:17px}
+.stk-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.stk-tile{border:1px solid var(--line);background:var(--key2);color:var(--text);border-radius:16px;padding:12px 2px 10px;font:inherit;font-size:12.5px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:8px}
+.stk-tile .ico{width:42px;height:42px}.stk-tile:active{filter:brightness(1.15)}
+.stk-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.stk-cell,.stk-stage,.stk-prev{background-color:var(--panel);background-image:conic-gradient(var(--key2) 25%,transparent 0 50%,var(--key2) 0 75%,transparent 0);background-size:16px 16px}
+.stk-cell{position:relative;aspect-ratio:1;border-radius:16px;border:1px solid var(--line);padding:6px;display:grid;place-items:center;overflow:hidden}
+.stk-cell img{width:100%;height:100%;object-fit:contain}
+.stk-cell.on{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 35%,transparent)}
+.stk-cell .fv{position:absolute;top:5px;inset-inline-end:8px;color:var(--accent);font-style:normal;font-size:14px}
+.stk-sel{display:flex;flex-direction:column;gap:12px}
+.stk-prev{width:min(60%,200px);aspect-ratio:1;border-radius:18px;border:1px solid var(--line);margin:0 auto;padding:8px;display:grid;place-items:center}
+.stk-prev img{width:100%;height:100%;object-fit:contain}
+.stk-acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.stk-acts .btn svg{width:16px;height:16px}
+.stk-stage{width:min(100%,340px);aspect-ratio:1;margin:14px auto 6px;border-radius:22px;border:1px solid var(--line);overflow:hidden}
+.stk-stage canvas{width:100%;height:100%;display:block;touch-action:none}
+.stk-hint{text-align:center;color:var(--muted);font-size:12.5px;margin-bottom:2px}
+.stk-row{display:flex;flex-wrap:wrap;gap:8px;padding:4px 0}
+.stk-lab{font-size:13px;color:var(--muted);margin:12px 0 4px}
+.sw{width:32px;height:32px;border-radius:50%;border:2px solid var(--line);padding:0;flex-shrink:0}
+.sw.on{outline:2px solid var(--accent);outline-offset:2px}
+.stk-f{padding:0 0 12px}
 </style>
 </head>
 <body>
@@ -464,6 +490,12 @@ const A=window.Android||{
   exportBackup:(j,n)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([j],{type:'application/json'}));a.download=n;a.click();setTimeout(()=>window.app.exported(true),100)},
   importBackup:()=>{const f=document.createElement('input');f.type='file';f.onchange=()=>f.files[0]&&f.files[0].text().then(t=>window.app.imported(t));f.click()},
   loadClips:()=>'',saveClips:()=>{},
+  /* معاينة المتصفح لاستوديو الملصقات: تُحفظ في الذاكرة فقط */
+  stickerList:()=>JSON.stringify(window.__stk||[]),
+  stickerSave:(id,m,f,t)=>{(window.__stk=window.__stk||[]).unshift(Object.assign({id,at:Date.now(),d:'data:image/png;base64,'+t,full:'data:image/png;base64,'+f},JSON.parse(m)));return true},
+  stickerUpdate:(id,p)=>{const s=(window.__stk||[]).find(x=>x.id===id);if(s)Object.assign(s,JSON.parse(p));return !!s},
+  stickerDelete:id=>{window.__stk=(window.__stk||[]).filter(x=>x.id!==id);return true},
+  stickerShare:()=>true,
   autoBackupPick:()=>{A.saveSettings(JSON.stringify({autoBackup:true,autoBackupUri:'preview',autoBackupAt:Date.now(),autoBackupErr:''}));setTimeout(()=>window.app.autoDone(true),100)},
   autoBackupNow:()=>{A.saveSettings(JSON.stringify({autoBackupAt:Date.now(),autoBackupErr:''}));setTimeout(()=>window.app.autoDone(true),100)},
   autoBackupOff:()=>A.saveSettings(JSON.stringify({autoBackup:false,autoBackupUri:'',autoBackupAt:0,autoBackupErr:''})),
@@ -635,7 +667,10 @@ const IC={
  leaf:'<path d="M5 19c0-8 4-13 14-14 0 9-4 14-12 14"/><path d="M5 19c2-5 5-8 9-10"/>',
  cup:'<path d="M5 8h11v6a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10h2a2 2 0 0 1 0 4h-2M8 3v2M12 3v2"/>',
  ball:'<circle cx="12" cy="12" r="9"/><path d="m12 7 4 3-1.5 5h-5L8 10zM12 3v4M16 10l4-1.5M14.5 15l2.5 4M9.5 15 7 19M8 10 4 8.5"/>',
- flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>'
+ flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+ image:'<rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4.5 3.5 3 3-2.5 4.5 4"/>',
+ video:'<rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10.5 5-3v9l-5-3z"/>',
+ sticker:'<path d="M20.5 12.5V7A3.5 3.5 0 0 0 17 3.5H7A3.5 3.5 0 0 0 3.5 7v10A3.5 3.5 0 0 0 7 20.5h5.5"/><path d="M20.5 12.5c-4.2 0-8 3.8-8 8z"/><path d="M8.5 9h.01M14.5 9h.01M8.5 13.4c.9 1 2.3 1.4 3.4 1"/>'
 };
 const I=n=>`<svg viewBox="0 0 24 24">${IC[n]}</svg>`;
 const ICO=n=>`<span class="ico">${I(n)}</span>`;
@@ -859,6 +894,8 @@ const FEATURES=[
  ['البيانات داخل الكيبورد','سجل الحافظة وكلمات المرور، تعملان من داخل لوحة المفاتيح وتبقيان على جهازك.',[
   ['clipboard','clip','الحافظة','سجل النسخ بتبويبات وتثبيت وحذف تلقائي',()=>stOn(D.clipOn!==false),'حافظة نسخ سجل لصق ترتيب حذف تلقائي'],
   ['vault','lock','كلمات المرور','حساباتك وبطاقاتك والآيبان وملاحظاتك… تكتبها ببصمة، وتُعبّأ تلقائياً في المواقع والتطبيقات',null,'كلمات المرور خزنة باسورد حسابات بطاقات بنك ايبان آيبان هوية بصمة سر مفاتيح ملء تلقائي autofill تعبئة تلقائية رمز تحقق 2fa otp مصادق']]],
+ ['التعبير والملصقات','اصنع ملصقاتك الخاصة من صورك وكلماتك، وأرسلها للمحادثة من الكيبورد بلمسة.',[
+  ['stickers','sticker','استوديو الملصقات','ملصقات من صورك وفيديوهاتك وكلماتك، مع مكتبة «ملصقاتي»',()=>`<span class="stbadge">${stkCount()} ملصق</span>`,'ملصقات ملصق ستيكر sticker صور فيديو نص كلمات gif ملصقاتي استوديو صانع']]],
  ['السحب واللمس والاهتزاز','إيماءات الكتابة، وردّ فعل الضغط: أنماط صوتية لكل مفتاح واهتزاز ذكي.',[
   ['swipe','swipe','الإيماءات','الكتابة بالسحب، تحريك المؤشر، الحذف بالسحب',()=>stOn(D.swipe!==false||D.spaceCursor!==false||D.bkSwipe!==false),'إيماءات سحب تمرير gesture حساسية مؤشر مسافة حذف كلمة'],
   ['soundpro','sound','صوت كيبورد تولقار برو','تسعة أنماط صوتية لكل مفتاح، واهتزاز ذكي مستقل',()=>stOn(D.sound||D.vibrate),'صوت نقر لوحة مفاتيح نغمة صوت الحروف المسافة حذف انتر اهتزاز لمس شدة haptic']]]
@@ -867,7 +904,7 @@ const featVal=v=>typeof v==='function'?v():v;
 function renderCustom(){
   let n=0;FEATURES.forEach(g=>n+=g[2].length);
   $('#customBody').innerHTML=
-  info('كل ما يعمل داخل لوحة المفاتيح في '+n+' ميزة، مرتّبة بحسب مسار الاستخدام: المظهر، ثم الكتابة، ثم الإنتاجية، ثم البيانات، ثم الصوت. المعالجة كلها على جهازك.','bolt')+
+  info('كل ما يعمل داخل لوحة المفاتيح في '+n+' ميزة، مرتّبة بحسب مسار الاستخدام: المظهر، ثم الكتابة، ثم الإنتاجية، ثم البيانات، ثم الملصقات، ثم الصوت. المعالجة كلها على جهازك.','bolt')+
   FEATURES.map(([g,d,items])=>`<h2>${g}</h2><div class="note" style="padding-top:0">${d}</div><div class="card flat">${items.map(([id,ic,t,s,b])=>{
     const bd=b?featVal(b):'';
     const hid=id==='look'?' id="lookHero"':id==='copytr'?' id="trHero"':id==='tbar'?' id="tbHero"':'';
@@ -878,6 +915,7 @@ function renderCustom(){
 
 /* ---------- المزيد ---------- */
 const NEWS=[
+ ['استوديو الملصقات','جديد: اصنع ملصقاتك الخاصة من صورة أو لقطة فيديو أو كلمات، بأشكال وإطارات وخطوط عربية، واحفظها في «ملصقاتي». وفي الكيبورد لوحة ملصقات جديدة (الأخيرة، المفضلة، الكل…) تُرسل الملصق صورةً مباشرة إلى المحادثة، مع ملصقات بداية عربية جاهزة.'],
  ['قسم «الإيماءات»','صار الكتابة بالسحب وتحريك المؤشر والحذف بالسحب في صفحة واحدة مرتّبة، ومعها قسم «السحب واللمس والاهتزاز» في المميزات. جديد: حذف كلمة كاملة بسحب مفتاح الحذف، وضبط سرعة المؤشر.'],
  ['صفحة المظهر أُعيد ترتيبها','تخصيص الكيبورد صار بأقسام واضحة: الواجهة، الخلفية والزجاج، شكل الأزرار، الإحساس عند الضغط، الحروف، الكيبورد، الشريط، مع معاينة حيّة. وأُضيف انحناء الزوايا، شفافية الأزرار، الإطار، الأبعاد الثلاثة، التوهّج، ارتفاع أفقي مستقل، مسافة من الأسفل، وحجم الشريط.'],
  ['«المميزات» أعيد تنظيمها','كل ما يعمل داخل الكيبورد صار في «المميزات» بتسلسل واضح: المظهر، محرّك الكتابة، الإنتاجية والاختصارات، البيانات داخل الكيبورد، ثم الصوت واللمس، مع حالة التفعيل لكل ميزة. وبقي «المزيد» للتطبيق والخصوصية والنسخ الاحتياطي والدعم، والبحث فيه يصل لكل الميزات.'],
@@ -926,13 +964,13 @@ $('#q').oninput=e=>renderMore(e.target.value);
 /* ---------- الصفحات الفرعية ---------- */
 let subOpen=null;
 function openPage(id){
-  reloadD();subOpen=id;const P=PAGES[id];
+  reloadD();if(id==='stickers')stkEnter();subOpen=id;const P=PAGES[id];
   $('#subTitle').textContent=P.title;$('#subBody').innerHTML='<div>'+P.render()+'</div>';stagger($('#subBody>div'));
   $('#sub').classList.add('show');$('#subBody').scrollTop=0;
   const B=$('#subBody');bindGeneric(B);accordion(B);P.bind&&P.bind(B);
   if(id==='vault'&&!vtOpen())setTimeout(()=>{if(subOpen==='vault'&&!vtOpen())vtUnlock(null)},250);
 }
-function closePage(){if(!subOpen)return false;const was=subOpen;subOpen=null;if(was==='vault')vaultClose();if($('#trHero'))renderCustom();$('#sub').classList.remove('show');$('#subBody').classList.remove('nt');return true}
+function closePage(){if(!subOpen)return false;if(subOpen==='stickers'&&stk.view!=='lib'){stkBack();return true}const was=subOpen;subOpen=null;if(was==='vault')vaultClose();if($('#trHero'))renderCustom();$('#sub').classList.remove('show');$('#subBody').classList.remove('nt');return true}
 $('#subBack').onclick=closePage;
 const rerender=()=>{const y=$('#subBody').scrollTop;const id=subOpen;if(!id)return;const B=$('#subBody');B.innerHTML='<div>'+PAGES[id].render()+'</div>';bindGeneric(B);accordion(B);PAGES[id].bind&&PAGES[id].bind(B);B.scrollTop=y};
 
@@ -943,10 +981,11 @@ function diag(){
 }
 function diagText(){const x=diag();return `كيبورد تولقار برو ${st.version||''}\nأندرويد ${x.d.android||'?'} (SDK ${x.d.sdk||'?'}) — ${x.d.brand||''} ${x.d.model||''}\nمفعّل: ${st.enabled?'نعم':'لا'} | أساسي: ${st.selected?'نعم':'لا'} | التعرف على الصوت: ${x.v?'متوفر':'غير متوفر'}`}
 
-const TBS={hide:"إغلاق",selectall:"تحديد",copy:"نسخ",cut:"قص",paste:"لصق",delword:"حذف كلمة",theme:"المظهر",settings:"إعدادات",clip:"حافظة",vault:"كلمات المرور",emoji:"رموز",phrases:"عبارات",harakat:"تشكيل",translate:"ترجمة",langAr:"عربي",langEn:"English",calc:"حاسبة",pad:"مؤشر"};
+const TBS={hide:"إغلاق",selectall:"تحديد",copy:"نسخ",cut:"قص",paste:"لصق",delword:"حذف كلمة",theme:"المظهر",settings:"إعدادات",clip:"حافظة",vault:"كلمات المرور",emoji:"رموز",phrases:"عبارات",harakat:"تشكيل",translate:"ترجمة",langAr:"عربي",langEn:"English",calc:"حاسبة",pad:"مؤشر",stickers:"ملصقات"};
 const TBX={harakat:"عَ",langAr:"ع"};
 const TBP={
  vault:'<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3M12 15v2"/>',
+ stickers:'<path d="M20.5 12.5V7A3.5 3.5 0 0 0 17 3.5H7A3.5 3.5 0 0 0 3.5 7v10A3.5 3.5 0 0 0 7 20.5h5.5"/><path d="M20.5 12.5c-4.2 0-8 3.8-8 8z"/><path d="M8.5 9h.01M14.5 9h.01M8.5 13.4c.9 1 2.3 1.4 3.4 1"/>',
  hide:'<rect x="2.5" y="4" width="19" height="11.5" rx="2.5"/><path d="M6.5 8h.01M10 8h.01M14 8h.01M17.5 8h.01M8 11.5h8"/><path d="m9 19 3 2.5L15 19"/>',
  selectall:'<rect x="3.5" y="3.5" width="17" height="17" rx="3.5" stroke-dasharray="3.2 3"/><path d="M8 9h8M8 12h8M8 15h5"/>',
  copy:'<rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5.5 15H5a2.5 2.5 0 0 1-2.5-2.5V5A2.5 2.5 0 0 1 5 2.5h7.5A2.5 2.5 0 0 1 15 5v.5"/>',
@@ -2431,6 +2470,294 @@ bind(B){
   function syncAll(){dualUI();hsv=hex2hsv(cval(pk));chips();picker();shapeUI();arUI();dmUI();ftUI();bgUI();q('#ntName').value=ct.name||'';draw()}
   syncAll();btns();
  }};
+
+/* ---------- استوديو الملصقات: صانع الملصقات + مكتبة «ملصقاتي» ---------- */
+/* كل ملصق صورة PNG شفافة ٥١٢×٥١٢ تُرسم هنا بالكانفاس وتُحفظ في مجلد التطبيق الخاص، ويرسلها الكيبورد إلى المحادثة */
+const STK_MAX=300;
+const stk={view:'lib',filter:'all',sel:null,list:[],ed:null,busy:false};
+const stkLoad=()=>{let a=[];try{a=JSON.parse(A.stickerList()||'[]')}catch(e){}stk.list=Array.isArray(a)?a:[];return stk.list};
+const stkSrc=(s,t)=>s.d?s.d:'tolqar-sticker://s/'+s.id+(t?'_t':'')+'.png';
+const stkNewId=()=>(Math.random().toString(36).slice(2,10)+Date.now().toString(36)).replace(/[^a-z0-9]/g,'a').slice(0,16);
+function stkCount(){try{return JSON.parse(A.stickerList()||'[]').length||0}catch(e){return 0}}
+const STK_GRAD=[['#f7931e','#ff4d5e'],['#6b7bff','#a66bff'],['#12a56f','#4de1c1'],['#ff6bb5','#ff7a2f'],['#3aa0ff','#4de1c1'],['#1a1030','#4a2b8a'],['#f5c542','#ff7a2f'],['#2a313b','#0b0d11']];
+const STK_COL=['#ffffff','#111111','#f7931e','#f5c542','#ff4d5e','#25d366','#3aa0ff','#a66bff'];
+const STK_SHAPES=[['round','مدوّر'],['circle','دائرة'],['square','مربع'],['hex','سداسي'],['heart','قلب'],['free','حر']];
+const STK_FONTS=[['b','عريض',"700 {s}px 'IBM Plex Sans Arabic','Noto Sans Arabic',Roboto,system-ui,sans-serif"],['n','عادي',"400 {s}px 'IBM Plex Sans Arabic','Noto Sans Arabic',Roboto,system-ui,sans-serif"],['k','نسخ',"700 {s}px 'Noto Naskh Arabic','Amiri',serif"],['c','كوفي',"800 {s}px 'Noto Kufi Arabic','Noto Sans Arabic',sans-serif"]];
+const STK_QUICK=['ما شاء الله','تمام','أبشر','شكرًا','صباح الخير','مبروك','الله يسلمك','تقبّل الله','جزاك الله خيرًا','يعطيك العافية','حيّاك الله','لا تقلق'];
+/* ملصقات البداية: [النص، لون الخلفية، الشكل، لون النص] */
+const STK_START=[['ما شاء الله',2,'round','#ffffff'],['تمام',0,'circle','#ffffff'],['أبشر',6,'hex','#2a1500'],['شكرًا',1,'round','#ffffff'],['صباح الخير',3,'round','#ffffff'],['مبروك 🎉',0,'heart','#ffffff'],['الله يسلمك',4,'circle','#ffffff'],['تقبّل الله',5,'round','#f5c542'],['يعطيك العافية',2,'hex','#ffffff'],['لا تقلق',1,'circle','#ffffff'],['حيّاك الله',6,'round','#2a1500'],['تصبح على خير',5,'heart','#ffffff']];
+
+const stkFresh=m=>({mode:m,src:null,zoom:1,ox:0,oy:0,shape:'round',bw:10,bc:'#ffffff',shadow:true,text:'',tc:'#ffffff',stroke:m!=='text',sc:'#111111',fs:m==='text'?17:13,font:'b',pos:m==='text'?'m':'b',g:0,name:'',vid:null,vt:0,url:''});
+
+/* مسار الشكل داخل مربع (x,y,w) */
+function stkPath(c,sh,x,y,w){
+  c.beginPath();const cx=x+w/2,cy=y+w/2;
+  if(sh==='circle')c.arc(cx,cy,w/2,0,Math.PI*2);
+  else if(sh==='square'){const r=w*.04;c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+w,r);c.arcTo(x+w,y+w,x,y+w,r);c.arcTo(x,y+w,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+  else if(sh==='hex'){for(let i=0;i<6;i++){const a=Math.PI/3*i-Math.PI/2,px=cx+Math.cos(a)*w/2,py=cy+Math.sin(a)*w/2;i?c.lineTo(px,py):c.moveTo(px,py)}c.closePath()}
+  else if(sh==='heart'){c.moveTo(cx,y+w*.95);c.bezierCurveTo(x-w*.12,y+w*.58,x+w*.02,y+w*.0,cx,y+w*.3);c.bezierCurveTo(x+w*.98,y+w*.0,x+w*1.12,y+w*.58,cx,y+w*.95);c.closePath()}
+  else{const r=w*.22;c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+w,r);c.arcTo(x+w,y+w,x,y+w,r);c.arcTo(x,y+w,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+}
+const stkDims=s=>s?[s.videoWidth||s.naturalWidth||s.width||0,s.videoHeight||s.naturalHeight||s.height||0]:[0,0];
+function stkWrap(c,t,maxW){
+  const out=[];t.split('\n').forEach(par=>{
+    const ws=par.split(/\s+/).filter(Boolean);let cur='';
+    ws.forEach(w=>{const n=cur?cur+' '+w:w;if(cur&&c.measureText(n).width>maxW){out.push(cur);cur=w}else cur=n});
+    if(cur)out.push(cur);
+  });
+  return out;
+}
+/* يرسم الملصق على كانفاس مربع بحجم S */
+function stkRender(cv,o,S){
+  S=S||512;cv.width=cv.height=S;const c=cv.getContext('2d');c.clearRect(0,0,S,S);
+  const bw=Math.max(0,o.bw|0)*S/512,pad=Math.round(bw+(o.shadow?14:0)*S/512+10*S/512),w=S-pad*2,x=pad,y=pad,col=o.bc||'#ffffff';
+  const sh=(o.mode==='text'&&o.shape==='free')?'round':o.shape;
+  const [iw,ih]=stkDims(o.src),hasImg=o.mode!=='text'&&o.src&&iw>0&&ih>0;
+  const shadowOn=()=>{c.shadowColor='rgba(0,0,0,.42)';c.shadowBlur=14*S/512;c.shadowOffsetY=4*S/512};
+  const k=S/512;
+  if(hasImg&&sh==='free'){
+    const sc=Math.min(w/iw,w/ih)*o.zoom,dw=iw*sc,dh=ih*sc,dx=S/2-dw/2+o.ox*k,dy=S/2-dh/2+o.oy*k;
+    if(bw>0){
+      const t=document.createElement('canvas');t.width=t.height=S;const tc=t.getContext('2d');
+      tc.drawImage(o.src,dx,dy,dw,dh);tc.globalCompositeOperation='source-in';tc.fillStyle=col;tc.fillRect(0,0,S,S);
+      c.save();if(o.shadow)shadowOn();
+      const n=36;for(let i=0;i<n;i++){const a=i/n*Math.PI*2;c.drawImage(t,Math.cos(a)*bw,Math.sin(a)*bw)}
+      c.restore();
+    }else if(o.shadow){c.save();shadowOn();c.drawImage(o.src,dx,dy,dw,dh);c.restore()}
+    c.drawImage(o.src,dx,dy,dw,dh);
+  }else{
+    if(o.shadow||bw>0){c.save();if(o.shadow)shadowOn();stkPath(c,sh,x,y,w);c.fillStyle=col;c.fill();c.restore()}
+    c.save();stkPath(c,sh,x,y,w);c.clip();
+    if(o.mode==='text'){
+      const g=STK_GRAD[o.g%STK_GRAD.length],gr=c.createLinearGradient(x,y,x+w,y+w);gr.addColorStop(0,g[0]);gr.addColorStop(1,g[1]);c.fillStyle=gr;c.fillRect(x,y,w,w);
+    }else if(hasImg){
+      const z=Math.max(1,o.zoom),sc=Math.max(w/iw,w/ih)*z,dw=iw*sc,dh=ih*sc,mx=Math.max(0,(dw-w)/2),my=Math.max(0,(dh-w)/2);
+      o.ox=Math.max(-mx/k,Math.min(mx/k,o.ox));o.oy=Math.max(-my/k,Math.min(my/k,o.oy));
+      c.drawImage(o.src,S/2-dw/2+o.ox*k,S/2-dh/2+o.oy*k,dw,dh);
+    }else{c.fillStyle='rgba(128,128,140,.25)';c.fillRect(x,y,w,w)}
+    c.restore();
+    if(bw>0){stkPath(c,sh,x,y,w);c.lineWidth=bw*2;c.lineJoin='round';c.strokeStyle=col;c.stroke();
+      /* حافة داخلية نظيفة: نعيد قص الجزء الخارجي من الخط فقط */
+    }
+  }
+  /* النص */
+  const t=(o.text||'').trim();
+  if(t){
+    const f=STK_FONTS.find(f=>f[0]===o.font)||STK_FONTS[0],tw={circle:.7,hex:.72,heart:.58,round:.84,square:.88}[sh]||.84,th={circle:.66,hex:.7,heart:.46,round:.78,square:.82}[sh]||.78,maxW=w*tw;let fs=S*(o.fs/100),lines=[];
+    c.direction=/[؀-ۿ]/.test(t)?'rtl':'ltr';c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';
+    for(let i=0;i<16;i++){
+      c.font=f[2].replace('{s}',Math.round(fs));lines=stkWrap(c,t,maxW);
+      const fit=lines.length*fs*1.28<=w*th&&lines.every(l=>c.measureText(l).width<=maxW*1.02);
+      if(fit||fs<14)break;fs*=.92;
+    }
+    const lh=fs*1.28,bh=lines.length*lh,hv=sh==='heart',cy0=o.pos==='t'?y+w*(hv?.34:.24):o.pos==='b'?y+w*(hv?.64:.78):y+w*(hv?.47:.5),top=Math.max(y+w*.04,Math.min(y+w-bh-w*.04,cy0-bh/2));
+    lines.forEach((l,i)=>{
+      const ly=top+lh*(i+.5)+fs*.04;
+      if(o.stroke){c.lineWidth=Math.max(2,fs*.2);c.strokeStyle=o.sc||'#111111';c.strokeText(l,S/2,ly)}
+      c.fillStyle=o.tc||'#ffffff';c.fillText(l,S/2,ly);
+    });
+  }
+}
+const stkB64=cv=>cv.toDataURL('image/png').split(',')[1]||'';
+/* يصدّر الملصق النهائي: ٥١٢ وإن ثقل الملف نصغّره قليلاً */
+function stkExport(o){
+  const out=document.createElement('canvas');let S=512,full='';
+  for(;;){stkRender(out,o,S);full=stkB64(out);if(full.length<1400000||S<=256)break;S=S>384?384:256}
+  const th=document.createElement('canvas');th.width=th.height=192;const tc=th.getContext('2d');tc.drawImage(out,0,0,192,192);
+  return {full,thumb:stkB64(th)};
+}
+function stkSave(o,meta){
+  if(stkLoad().length>=STK_MAX){toast('وصلت للحد الأقصى: '+STK_MAX+' ملصق');return false}
+  const id=stkNewId(),ex=stkExport(o);let ok=false;
+  try{ok=!!A.stickerSave(id,JSON.stringify(meta),ex.full,ex.thumb)}catch(e){}
+  return ok;
+}
+const stkDraw=()=>{const c=document.getElementById('stkCv');if(c&&stk.ed)stkRender(c,stk.ed,512)};
+function stkEnter(){stk.view='lib';stk.sel=null;stk.ed=null;stkLoad()}
+function stkLeaveEd(){const e=stk.ed;if(e&&e.url){try{URL.revokeObjectURL(e.url)}catch(x){}}if(e&&e.vid){try{e.vid.removeAttribute('src');e.vid.load()}catch(x){}}stk.ed=null}
+function stkBack(){stkLeaveEd();stk.view='lib';$('#subTitle').textContent='استوديو الملصقات';rerender()}
+const STK_TITLE={photo:'ملصق من صورة',video:'ملصق من فيديو',text:'ملصق من نص'};
+function stkOpenEd(mode){
+  stkLeaveEd();stk.ed=stkFresh(mode);stk.view='edit';stk.sel=null;
+  $('#subTitle').textContent=STK_TITLE[mode];rerender();$('#subBody').scrollTop=0;
+  if(mode!=='text')setTimeout(()=>{const f=$('#stkFile');if(f)f.click()},60);
+}
+
+function stkLibHTML(){
+  const L=stkLoad(),n=L.length,f=stk.filter;
+  const cnt={all:n,fv:L.filter(x=>x.fv).length,photo:L.filter(x=>x.k==='photo').length,text:L.filter(x=>x.k==='text').length,video:L.filter(x=>x.k==='video').length};
+  const FL=[['all','الكل'],['fv','المفضلة'],['photo','صور'],['text','نصوص'],['video','فيديو']];
+  const rows=f==='all'?L:f==='fv'?L.filter(x=>x.fv):L.filter(x=>x.k===f);
+  const sel=stk.sel&&L.find(x=>x.id===stk.sel);
+  return `
+  <div class="card pad stk-hero"><b>أنشئ ملصقاً جديداً</b><small>من صورة أو لقطة فيديو أو كلمات. و«استيراد» يضيف صورك الجاهزة (PNG شفاف) كما هي، دفعة واحدة. تبقى على جهازك وتُرسل من الكيبورد بلمسة.</small>
+   <div class="stk-tiles">
+    <button class="stk-tile" data-new="photo">${ICO('image')}<span>من صورة</span></button>
+    <button class="stk-tile" data-new="video">${ICO('video')}<span>من فيديو</span></button>
+    <button class="stk-tile" data-new="text">${ICO('type')}<span>من نص</span></button>
+    <button class="stk-tile" id="stkImpBtn">${ICO('plus')}<span>استيراد</span></button>
+   </div><input type="file" id="stkImp" accept="image/*" multiple hidden></div>
+  ${!D.stkStarter&&n<STK_MAX-STK_START.length?`<div class="card pad stk-start"><div class="row" style="padding:0;border:0"><div>ملصقات البداية<small>${STK_START.length} ملصقاً عربياً جاهزاً بتصميم تولقار: ما شاء الله، تمام، أبشر…</small></div><button class="btn sm" id="stkStart">أضفها</button></div></div>`:''}
+  <h2>ملصقاتي · ${n} من ${STK_MAX}</h2>
+  ${n?`<div class="chips stk-f">${FL.map(([k,t])=>`<button class="chipb ${f===k?'on':''}" data-f="${k}"${k!=='all'&&!cnt[k]?' disabled':''}>${t}${cnt[k]?' · '+cnt[k]:''}</button>`).join('')}</div>`:''}
+  ${sel?`<div class="card pad stk-sel"><div class="stk-prev"><img src="${stkSrc(sel)}" alt=""></div>
+    <input type="text" id="stkName" maxlength="40" placeholder="اسم الملصق (اختياري)" value="${esc(sel.n||'')}">
+    <div class="stk-acts"><button class="btn sm ghost" id="stkShare">${II('share')}مشاركة</button><button class="btn sm ghost" id="stkFav">${II('heart')}${sel.fv?'إزالة من المفضلة':'مفضلة'}</button><button class="btn sm danger" id="stkDel">${II('trash')}حذف</button></div></div>`:''}
+  ${rows.length?`<div class="stk-grid">${rows.map(s=>`<button class="stk-cell${s.id===stk.sel?' on':''}" data-id="${s.id}" aria-label="${esc(s.n||'ملصق')}"><img src="${stkSrc(s,1)}" alt="" loading="lazy">${s.fv?'<i class="fv">★</i>':''}</button>`).join('')}</div>`
+   :`<div class="empty">${n?'لا توجد ملصقات في هذا القسم':'لا توجد ملصقات بعد. ابدأ بأحد الخيارات أعلاه.'}</div>`}
+  ${info('الملصقات تبقى على جهازك فقط ولا تدخل النسخ الاحتياطي. لإرسالها: افتح لوحة الرموز في الكيبورد واضغط أيقونة الملصقات، أو أضف زر «ملصقات» من «ترتيب الأشرطة».','sticker')}`;
+}
+
+function stkEdHTML(){
+  const e=stk.ed,isT=e.mode==='text',free=e.shape==='free';
+  const seg=(id,opts,cur)=>`<div class="seg full" id="${id}">${opts.map(([v,t])=>`<button type="button" data-v="${v}" class="${cur===v?'on':''}">${t}</button>`).join('')}</div>`;
+  const sw=(id,cols,cur)=>`<div class="stk-row" id="${id}">${cols.map((c,i)=>`<button type="button" class="sw${cur===(typeof cur==='number'?i:c)?' on':''}" data-v="${typeof cur==='number'?i:c}" style="background:${typeof c==='string'?c:`linear-gradient(135deg,${c[0]},${c[1]})`}" aria-label="لون"></button>`).join('')}</div>`;
+  return `
+  <div class="stk-stage"><canvas id="stkCv" width="512" height="512"></canvas></div>
+  <div class="stk-hint" id="stkHint">${isT?'معاينة حيّة لملصقك':'اسحب الصورة لتحريكها، وبإصبعين للتقريب'}</div>
+  <input type="file" id="stkFile" accept="${e.mode==='video'?'video/*':'image/*'}" hidden>
+  ${isT?`<h2>الكلمات</h2><div class="card pad"><textarea id="stkTxt" dir="auto" maxlength="80" placeholder="اكتب كلمات الملصق…" style="min-height:74px"></textarea>
+     <div class="stk-lab">جرّب إحدى العبارات</div><div class="stk-row">${STK_QUICK.map(t=>`<button type="button" class="chipb" data-q="${esc(t)}">${esc(t)}</button>`).join('')}</div></div>
+     <h2>الخلفية</h2><div class="card pad">${sw('stkG',STK_GRAD,e.g)}</div>`
+  :`<h2>${e.mode==='video'?'الفيديو':'الصورة'}</h2><div class="card pad">
+     <div class="row" style="padding:0;border:0"><div>${e.src?(e.mode==='video'?'اختر اللقطة بالمؤشر':'الصورة جاهزة'):(e.mode==='video'?'اختر فيديو':'اختر صورة')}<small>${e.mode==='video'?'نأخذ منه لقطة ثابتة تصبح ملصقاً':'من المعرض، وتُقصّ على الشكل الذي تختاره'}</small></div><button class="btn sm ghost" id="stkPick">${e.src?'تغيير':'اختيار'}</button></div>
+     ${e.mode==='video'&&e.vid?`<div style="padding-top:12px"><input type="range" id="stkSeek" min="0" max="${(e.vid.duration||1).toFixed(2)}" step="0.05" value="${e.vt}" style="width:100%"></div>`:''}
+     ${e.src?`<div class="row" style="padding:12px 0 0;border:0"><span>التقريب</span><input type="range" id="stkZoom" min="${free?30:100}" max="400" value="${Math.round(e.zoom*100)}"></div>`:''}</div>`}
+  <h2>الشكل</h2><div class="card pad"><div class="stk-row" id="stkShape">${STK_SHAPES.filter(([v])=>!(isT&&v==='free')).map(([v,t])=>`<button type="button" class="chipb${e.shape===v?' on':''}" data-v="${v}">${t}</button>`).join('')}</div></div>
+  <h2>الإطار والظل</h2><div class="card pad">
+    <div class="row" style="padding:0 0 10px"><span>سماكة الإطار</span><input type="range" id="stkBw" min="0" max="28" value="${e.bw}"></div>
+    ${sw('stkBc',STK_COL,e.bc)}
+    <label class="row" style="padding:10px 0 0;border:0"><div>ظل ناعم<small>يبرز الملصق فوق خلفية المحادثة</small></div><input type="checkbox" id="stkSh" ${e.shadow?'checked':''}></label></div>
+  <h2>${isT?'شكل الكلمات':'كلمات فوق الصورة (اختياري)'}</h2><div class="card pad">
+    ${isT?'':`<input type="text" id="stkTxt" dir="auto" maxlength="60" placeholder="مثال: ما شاء الله" style="margin-bottom:6px">`}
+    <div class="stk-lab">الخط</div><div class="stk-row" id="stkFont">${STK_FONTS.map(([v,t])=>`<button type="button" class="chipb${e.font===v?' on':''}" data-v="${v}">${t}</button>`).join('')}</div>
+    <div class="stk-lab">اللون</div>${sw('stkTc',STK_COL,e.tc)}
+    <div class="row" style="padding:8px 0"><span>الحجم</span><input type="range" id="stkFs" min="8" max="30" value="${e.fs}"></div>
+    <div class="stk-lab">الموضع</div>${seg('stkPos',[['t','أعلى'],['m','وسط'],['b','أسفل']],e.pos)}
+    <label class="row" style="padding:10px 0 0;border:0"><div>حدّ حول الحروف<small>يوضّح الكلمات فوق أي خلفية</small></div><input type="checkbox" id="stkSt" ${e.stroke?'checked':''}></label>
+    ${e.stroke?`<div style="padding-top:8px">${sw('stkSc',STK_COL,e.sc)}</div>`:''}</div>
+  <h2>الاسم</h2><div class="card pad"><input type="text" id="stkNm" maxlength="40" placeholder="اسم الملصق (اختياري)" value="${esc(e.name)}"></div>
+  <button class="btn" id="stkSave" style="margin:16px 0 8px">${II('check')}حفظ في ملصقاتي</button>`;
+}
+
+function stkBindEd(B){
+  const e=stk.ed,cv=B.querySelector('#stkCv');if(!e||!cv)return;
+  const q=s=>B.querySelector(s),isT=e.mode==='text';
+  const draw=stkDraw;
+  const reopen=()=>{const y=$('#subBody').scrollTop;rerender();$('#subBody').scrollTop=y};
+  const fontsOK=()=>{try{if(document.fonts&&document.fonts.load){Promise.all([document.fonts.load("700 20px 'IBM Plex Sans Arabic'"),document.fonts.load("400 20px 'IBM Plex Sans Arabic'")]).then(draw).catch(()=>{})}}catch(x){}};
+  const pick=(id,fn)=>{const el=q(id);if(!el)return;el.querySelectorAll('button').forEach(b=>b.onclick=()=>{fn(b.dataset.v);el.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));draw()})};
+  const swp=(id,key)=>{const el=q(id);if(!el)return;el.querySelectorAll('.sw').forEach(b=>b.onclick=()=>{e[key]=typeof e[key]==='number'?+b.dataset.v:b.dataset.v;el.querySelectorAll('.sw').forEach(x=>x.classList.toggle('on',x===b));draw()})};
+  /* مصدر الصورة */
+  const file=q('#stkFile'),pk=q('#stkPick');
+  if(pk)pk.onclick=()=>file.click();
+  if(file)file.onchange=ev=>{
+    const f=ev.target.files&&ev.target.files[0];ev.target.value='';if(!f)return;
+    if(e.url){try{URL.revokeObjectURL(e.url)}catch(x){}}
+    e.url=URL.createObjectURL(f);
+    if(e.mode==='video'){
+      const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.crossOrigin='anonymous';
+      v.onerror=()=>toast('تعذّر قراءة الفيديو');
+      v.onloadedmetadata=()=>{e.vid=v;e.vt=Math.min(.1,v.duration||0);v.currentTime=e.vt};
+      v.onseeked=()=>{e.src=v;if(!document.getElementById('stkSeek'))reopen();else stkDraw()};
+      v.src=e.url;
+    }else{
+      const im=new Image();im.onload=()=>{e.src=im;e.zoom=1;e.ox=e.oy=0;reopen()};im.onerror=()=>toast('تعذّر قراءة الصورة');im.src=e.url;
+    }
+  };
+  const seek=q('#stkSeek');if(seek)seek.oninput=()=>{e.vt=+seek.value;try{e.vid.currentTime=e.vt}catch(x){}};
+  const zm=q('#stkZoom');if(zm)zm.oninput=()=>{e.zoom=+zm.value/100;draw()};
+  /* قص الصورة بالسحب والتقريب بإصبعين */
+  if(!isT){
+    const P=new Map();let pd=0;const dist=()=>{const a=[...P.values()];return a.length<2?0:Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])};
+    cv.onpointerdown=ev=>{if(!e.src)return;try{cv.setPointerCapture(ev.pointerId)}catch(x){}P.set(ev.pointerId,[ev.clientX,ev.clientY]);pd=dist()};
+    cv.onpointermove=ev=>{
+      const o=P.get(ev.pointerId);if(!o)return;const r=cv.getBoundingClientRect(),k=512/r.width;
+      if(P.size===1){e.ox+=(ev.clientX-o[0])*k;e.oy+=(ev.clientY-o[1])*k}
+      P.set(ev.pointerId,[ev.clientX,ev.clientY]);
+      if(P.size===2){const d=dist();if(pd&&d)e.zoom=Math.max(e.shape==='free'?.3:1,Math.min(4,e.zoom*d/pd));pd=d;const z=q('#stkZoom');if(z)z.value=Math.round(e.zoom*100)}
+      draw();
+    };
+    const up=ev=>{P.delete(ev.pointerId);pd=0};cv.onpointerup=up;cv.onpointercancel=up;
+    cv.onwheel=ev=>{if(!e.src)return;ev.preventDefault();e.zoom=Math.max(e.shape==='free'?.3:1,Math.min(4,e.zoom*(ev.deltaY<0?1.08:.93)));const z=q('#stkZoom');if(z)z.value=Math.round(e.zoom*100);draw()};
+  }
+  /* الشكل والإطار والنص */
+  pick('#stkShape',v=>{e.shape=v;if(v!=='free'&&e.zoom<1)e.zoom=1;if(!isT)reopen()});
+  const bw=q('#stkBw');if(bw)bw.oninput=()=>{e.bw=+bw.value;draw()};
+  swp('#stkBc','bc');swp('#stkTc','tc');swp('#stkSc','sc');swp('#stkG','g');
+  const sd=q('#stkSh');if(sd)sd.onchange=()=>{e.shadow=sd.checked;draw()};
+  const tx=q('#stkTxt');if(tx){tx.value=e.text;tx.oninput=()=>{e.text=tx.value;draw()}}
+  B.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{e.text=b.dataset.q;if(tx)tx.value=e.text;draw()});
+  pick('#stkFont',v=>{e.font=v});pick('#stkPos',v=>{e.pos=v});
+  const fs=q('#stkFs');if(fs)fs.oninput=()=>{e.fs=+fs.value;draw()};
+  const st=q('#stkSt');if(st)st.onchange=()=>{e.stroke=st.checked;reopen()};
+  const nm=q('#stkNm');if(nm)nm.oninput=()=>{e.name=nm.value};
+  /* حفظ */
+  const sv=q('#stkSave');
+  if(sv)sv.onclick=()=>{
+    if(stk.busy)return;
+    if(isT&&!(e.text||'').trim()){toast('اكتب كلمات الملصق أولاً');return}
+    if(!isT&&!e.src){toast(e.mode==='video'?'اختر فيديو أولاً':'اختر صورة أولاً');return}
+    stk.busy=true;sv.disabled=true;
+    setTimeout(()=>{
+      const nameAuto=(e.name||e.text||'').trim().slice(0,40);
+      const ok=stkSave(e,{n:nameAuto,k:e.mode,fv:false});
+      stk.busy=false;
+      if(ok){toast('أُضيف إلى ملصقاتي');stkBack()}
+      else{sv.disabled=false;toast('تعذّر حفظ الملصق')}
+    },30);
+  };
+  draw();fontsOK();
+}
+
+/* استيراد صور جاهزة كما هي (شفافيتها محفوظة): تُوضع داخل لوحة ٥١٢ بلا قص ولا إطار */
+function stkImport(files){
+  const arr=[...files].slice(0,60);if(!arr.length||stk.busy)return;
+  stk.busy=true;let i=0,okc=0,full=false;toast('جاري الاستيراد…');
+  const next=()=>{
+    if(i>=arr.length){stk.busy=false;toast(okc?'أُضيف '+okc+' ملصقاً':(full?'وصلت للحد الأقصى':'تعذّر قراءة الصور'));if(subOpen==='stickers'&&stk.view==='lib')rerender();return}
+    const f=arr[i++];
+    if(stkLoad().length>=STK_MAX){full=true;i=arr.length;next();return}
+    const url=URL.createObjectURL(f),im=new Image();
+    im.onload=()=>{
+      const o=Object.assign(stkFresh('photo'),{src:im,shape:'free',bw:0,shadow:false,stroke:false,text:''});
+      if(stkSave(o,{n:(f.name||'').replace(/\.[^.]+$/,'').slice(0,40),k:'photo',fv:false}))okc++;
+      URL.revokeObjectURL(url);setTimeout(next,10);
+    };
+    im.onerror=()=>{URL.revokeObjectURL(url);next()};
+    im.src=url;
+  };
+  next();
+}
+function stkBindLib(B){
+  B.querySelectorAll('[data-new]').forEach(b=>b.onclick=()=>stkOpenEd(b.dataset.new));
+  const ib=B.querySelector('#stkImpBtn'),inp=B.querySelector('#stkImp');
+  if(ib&&inp){ib.onclick=()=>inp.click();inp.onchange=ev=>{const fl=[...(ev.target.files||[])];ev.target.value='';stkImport(fl)}}
+  B.querySelectorAll('.stk-f [data-f]').forEach(b=>b.onclick=()=>{stk.filter=b.dataset.f;stk.sel=null;rerender()});
+  B.querySelectorAll('.stk-cell').forEach(b=>b.onclick=()=>{stk.sel=stk.sel===b.dataset.id?null:b.dataset.id;rerender();if(stk.sel){const s=$('#subBody').querySelector('.stk-sel');if(s)s.scrollIntoView({block:'nearest',behavior:'smooth'})}});
+  const id=stk.sel;
+  const nm=B.querySelector('#stkName');if(nm&&id)nm.onchange=()=>{try{A.stickerUpdate(id,JSON.stringify({n:nm.value.trim().slice(0,40)}))}catch(e){}toast('تم حفظ الاسم')};
+  const sh=B.querySelector('#stkShare');if(sh&&id)sh.onclick=()=>{let ok=false;try{ok=!!A.stickerShare(id)}catch(e){}if(!ok)toast('تعذّرت المشاركة')};
+  const fv=B.querySelector('#stkFav');if(fv&&id)fv.onclick=()=>{const s=stk.list.find(x=>x.id===id);try{A.stickerUpdate(id,JSON.stringify({fv:!(s&&s.fv)}))}catch(e){}rerender()};
+  const dl=B.querySelector('#stkDel');if(dl&&id)arm(dl,'اضغط للتأكيد',()=>{try{A.stickerDelete(id)}catch(e){}stk.sel=null;toast('تم حذف الملصق');rerender()});
+  const stt=B.querySelector('#stkStart');
+  if(stt)stt.onclick=()=>{
+    if(stk.busy)return;stk.busy=true;stt.disabled=true;stt.textContent='جاري الإضافة…';
+    let i=0,okc=0;const cv=document.createElement('canvas');
+    const step=()=>{
+      if(i>=STK_START.length){stk.busy=false;set('stkStarter',true);toast('أُضيف '+okc+' ملصقاً');rerender();return}
+      const [t,g,shp,col]=STK_START[i++];
+      const o=Object.assign(stkFresh('text'),{text:t,g,shape:shp,tc:col,stroke:false,fs:19,bw:8,bc:'#ffffff',shadow:true});
+      if(stkSave(o,{n:t,k:'text',fv:false}))okc++;
+      setTimeout(step,10);
+    };
+    step();
+  };
+}
+
+PAGES.stickers={title:'استوديو الملصقات',
+  render:()=>stk.view==='edit'&&stk.ed?stkEdHTML():stkLibHTML(),
+  bind:B=>stk.view==='edit'&&stk.ed?stkBindEd(B):stkBindLib(B)};
 
 window.app={paused:()=>{if(subOpen==='vault'){try{A.vaultLock()}catch(e){}vtRelock()}},resumed:()=>{setTimeout(vtAutoAsk,250)},refresh,exported,imported,autoDone,driveDone,vaultUnlocked,sysTheme:n=>{SYS_NIGHT=!!n;if(appMode()==='auto')applyTheme()},open:id=>{if(PAGES[id])openPage(id)},back:()=>{if(closePage())return true;if(tab!=='home'){go('home');return true}return false}};
 applyTheme();renderCustom();renderThemes();renderMore();refresh();

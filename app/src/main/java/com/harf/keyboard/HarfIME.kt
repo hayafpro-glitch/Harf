@@ -20,10 +20,15 @@ import android.text.InputType
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
+import android.content.ClipDescription
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.ExtractedTextRequest
+import android.view.inputmethod.InputConnection
+import android.view.inputmethod.InputContentInfo
 import android.view.inputmethod.InputMethodManager
 import android.webkit.JavascriptInterface
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
@@ -137,6 +142,12 @@ class HarfIME : InputMethodService() {
             v.webViewClient = object : WebViewClient() {
                 override fun onPageFinished(view: WebView?, url: String?) {
                     pageReady = true
+                }
+
+                // صور «استوديو الملصقات» من مجلد التطبيق الخاص عبر رابط داخلي
+                override fun shouldInterceptRequest(view: WebView?, request: WebResourceRequest?): WebResourceResponse? {
+                    val u = request?.url ?: return null
+                    return StickerStore.response(this@HarfIME, u)
                 }
             }
             v.loadUrl("file:///android_asset/keyboard.html")
@@ -427,6 +438,37 @@ class HarfIME : InputMethodService() {
                 c.commitText(v, 1)
                 true
             } catch (e: Exception) { false }
+        }
+
+        // ---- استوديو الملصقات: القائمة من مخزن التطبيق، والإرسال مباشرة للمحادثة ----
+        @JavascriptInterface
+        fun stickerList(): String = try { StickerStore.list(this@HarfIME) } catch (e: Exception) { "[]" }
+
+        /**
+         * يرسل الملصق كصورة إلى التطبيق المفتوح (commitContent). إن لم يقبل الحقل الصور
+         * يُنسخ الملصق إلى الحافظة ليُلصق باللصق المطوّل. النتيجة: send / copy / fail.
+         */
+        @JavascriptInterface
+        fun stickerSend(id: String): String {
+            if (!StickerStore.validId(id)) return "fail"
+            if (!StickerStore.full(this@HarfIME, id).exists()) return "fail"
+            val uri = StickerStore.uri(id)
+            val c = ic
+            if (c != null && Build.VERSION.SDK_INT >= 25) {
+                try {
+                    bkReset()
+                    if (hasComposing) { c.finishComposingText(); hasComposing = false }
+                    val desc = ClipDescription("tolqar-sticker", arrayOf("image/png"))
+                    val info = InputContentInfo(uri, desc)
+                    if (c.commitContent(info, InputConnection.INPUT_CONTENT_GRANT_READ_URI_PERMISSION, null)) return "send"
+                } catch (e: Exception) { }
+            }
+            return try {
+                overlay.ignore(uri.toString())
+                val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                cm.setPrimaryClip(ClipData.newUri(contentResolver, "tolqar-sticker", uri))
+                "copy"
+            } catch (e: Exception) { "fail" }
         }
 
         @JavascriptInterface

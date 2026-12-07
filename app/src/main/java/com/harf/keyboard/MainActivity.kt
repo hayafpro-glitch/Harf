@@ -23,6 +23,8 @@ import android.view.inputmethod.InputMethodManager
 import android.webkit.JavascriptInterface
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import com.google.android.gms.auth.api.identity.AuthorizationRequest
@@ -358,9 +360,14 @@ class MainActivity : Activity() {
                     fileCb?.onReceiveValue(null)
                     fileCb = callback
                     return try {
+                        // صورة أو فيديو (استوديو الملصقات يطلب الفيديو لأخذ لقطة منه)
+                        val wantVideo = params?.acceptTypes?.any { it.startsWith("video") } == true
                         val i = Intent(Intent.ACTION_GET_CONTENT).apply {
                             addCategory(Intent.CATEGORY_OPENABLE)
-                            type = "image/*"
+                            type = if (wantVideo) "video/*" else "image/*"
+                            // استيراد عدة ملصقات دفعة واحدة (input multiple)
+                            if (params?.mode == WebChromeClient.FileChooserParams.MODE_OPEN_MULTIPLE)
+                                putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
                         }
                         @Suppress("DEPRECATION")
                         startActivityForResult(Intent.createChooser(i, null), REQ_IMAGE)
@@ -378,6 +385,12 @@ class MainActivity : Activity() {
                         pageLoaded = true
                         flushPage()
                     }
+                }
+
+                // صور «استوديو الملصقات» من مجلد التطبيق الخاص عبر رابط داخلي
+                override fun shouldInterceptRequest(view: WebView?, request: WebResourceRequest?): WebResourceResponse? {
+                    val u = request?.url ?: return null
+                    return StickerStore.response(this@MainActivity, u)
                 }
 
                 @Deprecated("Deprecated in Java")
@@ -521,6 +534,43 @@ class MainActivity : Activity() {
                     startActivity(i)
                 } catch (e: Exception) { }
             }
+        }
+
+        // ---- استوديو الملصقات ----
+        @JavascriptInterface
+        fun stickerList(): String = try { StickerStore.list(this@MainActivity) } catch (e: Exception) { "[]" }
+
+        /** يحفظ ملصقاً: الصورة الكاملة والمصغّرة PNG مرمّزة base64 (بلا بادئة data:). */
+        @JavascriptInterface
+        fun stickerSave(id: String, meta: String, fullB64: String, thumbB64: String): Boolean = try {
+            val f = android.util.Base64.decode(fullB64, android.util.Base64.DEFAULT)
+            val t = android.util.Base64.decode(thumbB64, android.util.Base64.DEFAULT)
+            StickerStore.save(this@MainActivity, id, meta, f, t)
+        } catch (e: Exception) { false }
+
+        @JavascriptInterface
+        fun stickerUpdate(id: String, patch: String): Boolean = StickerStore.update(this@MainActivity, id, patch)
+
+        @JavascriptInterface
+        fun stickerDelete(id: String): Boolean = StickerStore.delete(this@MainActivity, id)
+
+        /** مشاركة الملصق مع أي تطبيق (واتساب، تيليجرام…) كصورة PNG. */
+        @JavascriptInterface
+        fun stickerShare(id: String): Boolean {
+            if (!StickerStore.validId(id) || !StickerStore.full(this@MainActivity, id).exists()) return false
+            runOnUiThread {
+                try {
+                    val uri = StickerStore.uri(id)
+                    val i = Intent(Intent.ACTION_SEND).apply {
+                        type = "image/png"
+                        putExtra(Intent.EXTRA_STREAM, uri)
+                        clipData = ClipData.newRawUri("", uri)
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+                    startActivity(Intent.createChooser(i, null))
+                } catch (e: Exception) { }
+            }
+            return true
         }
 
         @JavascriptInterface
