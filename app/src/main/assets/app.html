@@ -411,7 +411,7 @@ html.glass[data-mode="light"] .btn.ghost,html.glass[data-mode="light"] .btn.off,
 .stk-cell{position:relative;aspect-ratio:1;border-radius:16px;border:1px solid var(--line);padding:6px;display:grid;place-items:center;overflow:hidden}
 .stk-cell img{width:100%;height:100%;object-fit:contain}
 .stk-cell.on{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 35%,transparent)}
-.stk-cell .fv{position:absolute;top:5px;inset-inline-end:8px;color:var(--accent);font-style:normal;font-size:14px}
+.stk-cell .fv{position:absolute;top:6px;inset-inline-end:8px;color:var(--accent);line-height:0}
 .stk-sel{display:flex;flex-direction:column;gap:12px}
 .stk-prev{width:min(60%,200px);aspect-ratio:1;border-radius:18px;border:1px solid var(--line);margin:0 auto;padding:8px;display:grid;place-items:center}
 .stk-prev img{width:100%;height:100%;object-fit:contain}
@@ -2605,7 +2605,7 @@ function stkLibHTML(){
   ${sel?`<div class="card pad stk-sel"><div class="stk-prev"><img src="${stkSrc(sel)}" alt=""></div>
     <input type="text" id="stkName" maxlength="40" placeholder="اسم الملصق (اختياري)" value="${esc(sel.n||'')}">
     <div class="stk-acts"><button class="btn sm ghost" id="stkShare">${II('share')}مشاركة</button><button class="btn sm ghost" id="stkFav">${II('heart')}${sel.fv?'إزالة من المفضلة':'مفضلة'}</button><button class="btn sm danger" id="stkDel">${II('trash')}حذف</button></div></div>`:''}
-  ${rows.length?`<div class="stk-grid">${rows.map(s=>`<button class="stk-cell${s.id===stk.sel?' on':''}" data-id="${s.id}" aria-label="${esc(s.n||'ملصق')}"><img src="${stkSrc(s,1)}" alt="" loading="lazy">${s.fv?'<i class="fv">★</i>':''}</button>`).join('')}</div>`
+  ${rows.length?`<div class="stk-grid">${rows.map(s=>`<button class="stk-cell${s.id===stk.sel?' on':''}" data-id="${s.id}" aria-label="${esc(s.n||'ملصق')}"><img src="${stkSrc(s,1)}" alt="" loading="lazy">${s.fv?'<i class="fv"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12 3l2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3 1.2-6.2L3 9.5l6.3-.8z"/></svg></i>':''}</button>`).join('')}</div>`
    :`<div class="empty">${n?'لا توجد ملصقات في هذا القسم':'لا توجد ملصقات بعد. ابدأ بأحد الخيارات أعلاه.'}</div>`}
   ${info('الملصقات تبقى على جهازك فقط ولا تدخل النسخ الاحتياطي. لإرسالها: افتح لوحة الرموز في الكيبورد واضغط أيقونة الملصقات، أو أضف زر «ملصقات» من «ترتيب الأشرطة».','sticker')}`;
 }

@@ -149,7 +149,10 @@ body:not(.dev){background:var(--kbBg,var(--kb))}
 .hub button:active{filter:brightness(1.2)}
 .hub .hi{width:26px;height:26px;display:grid;place-items:center;color:var(--accent);font-size:20px;line-height:1}
 .hub .hi svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.hub.tg button{min-height:52px;flex-direction:row;gap:6px;font-size:12px;opacity:.6}
+.hub.tg{grid-template-columns:repeat(3,minmax(0,1fr))}
+.hub.tg button{min-height:46px;flex-direction:row;gap:7px;font-size:12px;opacity:.65}
+.hub .dot{width:10px;height:10px;border-radius:50%;border:2px solid currentColor;flex:none}
+.hub .on .dot{background:var(--accent);border-color:var(--accent)}
 .hub.tg button.on{opacity:1;background:color-mix(in srgb,var(--accent) 24%,var(--key2));color:var(--keyText)}
 .emo-grid.dec{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;align-content:start;padding:3px 4px 6px}
 .dec-src{grid-column:1/-1;font-size:13px;color:var(--muted);padding:4px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
@@ -163,7 +166,7 @@ body:not(.dev){background:var(--kbBg,var(--kb))}
 .stk-k.press{background:var(--keyActive);transform:scale(.96)}
 .stk-k.add{background:transparent;border:1.5px dashed color-mix(in srgb,var(--accent) 70%,transparent);color:var(--accent);flex-direction:column;gap:2px;font:inherit;font-size:12px}
 .stk-k.add svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.stk-k .fv{position:absolute;top:3px;inset-inline-start:4px;font-size:11px;color:var(--accent)}
+.stk-k .fv{position:absolute;top:3px;inset-inline-start:4px;color:var(--accent);line-height:0}
 .emo-tab.stk-tab{font-size:14px;padding:0 12px;white-space:nowrap;flex:1 0 auto;opacity:.7;color:var(--keyText)}
 .emo-tab.stk-tab.on{opacity:1;background:var(--key2)}
 .emo-tab svg.stk-ic{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
@@ -485,43 +488,11 @@ input[type=range]{accent-color:var(--accent);width:140px}
 </div>
 
 <div class="sheet" id="sheet">
-  <div class="card-h"><b>إعدادات كيبورد تولقار برو</b><button class="x" id="closeSheet"><svg class="ki" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="card-h"><b>مركز الأدوات</b><button class="x" id="closeSheet"><svg class="ki" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="card">
-    <div class="grp">مركز الأدوات</div><div class="hub" id="hub"></div><div class="hub tg" id="hubT"></div>
-    <div class="grp">المظهر</div>
-    <div class="opt"><span>المظهر</span><div class="swatches" id="themes"></div></div>
-    <div class="opt"><span>ارتفاع المفاتيح</span><input type="range" min="34" max="72" id="oKh"></div>
-    <div class="opt"><span>عرض الكيبورد</span><input type="range" min="60" max="100" id="oKw"></div>
-    <div class="opt"><span>حجم الخط</span><input type="range" min="80" max="150" id="oFs"></div>
-    <div class="opt"><span>موضع الكيبورد</span><select id="oAl"><option value="center">وسط</option><option value="left">يسار</option><option value="right">يمين</option></select></div>
-    <div class="opt"><span>حركة الضغط على المفاتيح</span><select id="oFx"><option value="none">بدون</option><option value="pop">تصغير</option><option value="ripple">موجة</option><option value="glow">توهّج</option></select></div>
-    <label class="opt"><span>تحريك المظاهر الحيّة (أورورا، نيون)</span><input type="checkbox" id="oAn"></label>
-    <div class="grp">الكتابة</div>
-    <label class="opt"><span>صف الأرقام فوق الحروف</span><input type="checkbox" id="oNum"></label>
-    <label class="opt"><span>مسافتان متتاليتان = نقطة</span><input type="checkbox" id="oDbl"></label>
-    <div class="opt"><span>شكل الأرقام</span><div class="seg" id="oDig"><button data-v="western">123</button><button data-v="arabic">١٢٣</button></div></div>
-    <div class="opt"><span>العبارات السريعة</span><button class="btn ghost" id="oPhOpen">إدارة العبارات</button></div>
-    <div class="opt"><span>الكلمات المتعلَّمة</span><button class="btn ghost" id="oForget">مسح</button></div>
-    <div class="grp">اللمس والصوت</div>
-    <label class="opt"><span>صوت النقر</span><input type="checkbox" id="oSound"></label><div class="opt"><span>النمط الصوتي</span><select id="oSoundStyle"><option value="classic">كلاسيك</option><option value="soft">ناعم</option><option value="click">نقرة</option><option value="mech">ميكانيكي</option><option value="thock">ثوك</option><option value="laptop">لابتوب</option><option value="glass">زجاج</option><option value="pluck">وتر</option><option value="bubble">فقاعة</option></select></div><div class="opt"><span>مستوى الصوت</span><input type="range" min="0" max="100" id="oSoundVolume"></div>
-    <label class="opt"><span>الاهتزاز الذكي</span><input type="checkbox" id="oVib"></label>
-    <label class="opt"><span>تكبير الحرف عند الضغط</span><input type="checkbox" id="oPrev"></label>
-    <div class="grp">شريط الأدوات والترجمة</div>
-    <div class="opt"><span>شريط الأدوات</span><select id="oTb"><option value="auto">يتبدّل مع الاقتراحات</option><option value="show">الصفان ظاهران دائماً</option><option value="hide">الاقتراحات فقط</option></select></div>
-    <label class="opt"><span>زر «ترجمه» عند النسخ والتحديد</span><input type="checkbox" id="oTrChip"></label>
-    <div class="opt"><span>لغة الترجمة</span><select id="oTrTo"></select></div>
-    <div class="grp">لوحات أخرى</div>
-    <div class="opt"><span>لوحة مفاتيح أخرى</span><button class="btn ghost" id="oPicker">تبديل</button></div>
-    <div class="tips num">
-      <ol>
-        <li><span>ضغط مطوّل على ا يظهر: أ إ آ، وعلى ي يظهر: ئ ى، وعلى ل يظهر: لا لأ.</span></li>
-        <li><span>ضغط مطوّل على الصف الأول = أرقام سريعة.</span></li>
-        <li><span><svg class="ki" viewBox="0 0 24 24"><path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="m17 9-5 6m0-6 5 6"/></svg> مطوّل: حذف متسارع حرفاً ثم كلمة.</span></li>
-        <li><span>«حَ» للحركات، ونقرتان على <svg class="ki" viewBox="0 0 24 24"><path d="M12 4 4 13h4.5v6h7v-6H20z"/></svg> في الإنجليزية = Caps Lock.</span></li>
-        <li><span>اسحب على المسافة لتحريك المؤشر، وضغط مطوّل عليها للتبديل لكيبورد آخر.</span></li>
-        <li><span><svg class="ki" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg> في الشريط العلوي = English، وبجانبه <b>ع</b> = العربية.</span></li>
-      </ol>
-    </div>
+    <div class="grp">لوحات وأدوات الكتابة</div><div class="hub" id="hub"></div>
+    <div class="grp">تخصيص وإعدادات</div><div class="hub" id="hubS"></div>
+    <div class="grp">تبديل سريع</div><div class="hub tg" id="hubT"></div>
   </div>
 </div>
 
@@ -1489,30 +1460,36 @@ function renderDecor(){
   keysEl.appendChild(row);
 }
 
-/* ---------- مركز الأدوات: اختصارات سريعة في أعلى الإعدادات ---------- */
+/* ---------- مركز الأدوات: كل شيء بأيقونات SVG ---------- */
+const HUB_IC={
+ look:'<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4c0-4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>',
+ tbar:'<rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="8" height="6" rx="2"/><path d="M15 17h6M18 14v6"/>',
+ typing:'<rect x="3" y="6" width="18" height="12" rx="3"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/>',
+ langtype:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+ shortcuts:'<path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/>',
+ swipe:'<path d="M3 8h13M12 4l4 4-4 4"/><path d="M4 16c4 4 10 4 16 0"/>',
+ soundpro:'<path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/>',
+ copytr:'<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M4 16V6a2 2 0 0 1 2-2h10"/>',
+ picker:'<path d="M7 7h11l-3-3M17 17H6l3 3"/>'
+};
 function buildHub(){
-  const hub=$('#hub');if(!hub)return;hub.innerHTML='';
-  const ic=k=>{const t=TBI[k];return t&&t.i?`<svg viewBox="0 0 24 24">${t.i}</svg>`:(t&&t.x?t.x:'')};
-  const T=[
-   ['clip','الحافظة',()=>tbAct('clip')],['phrases','عبارات وأذكار',()=>tbAct('phrases')],['stickers','الملصقات',()=>tbAct('stickers')],['emoji','الرموز',()=>tbAct('emoji')],
-   ['decor','زخرفة',()=>tbAct('decor')],['translate','ترجمة',()=>tbAct('translate')],['calc','حاسبة',()=>tbAct('calc')],['pad','المؤشر',()=>tbAct('pad')],
-   ['vault','كلمات المرور',()=>tbAct('vault')],
-   ['*🎨','الثيمات والمظهر',()=>openApp('look')],['*▦','ترتيب الأشرطة',()=>openApp('tbar')],['*🌐','اللغات',()=>openApp('langtype')],
-   ['*⚡','الاختصارات',()=>openApp('shortcuts')],['*👆','الإيماءات',()=>openApp('swipe')],['*🔊','الصوت',()=>openApp('soundpro')],['*✎','الكتابة',()=>openApp('typing')]];
-  T.forEach(([k,n,fn])=>{
-    const b=document.createElement('button');b.type='button';
-    b.innerHTML=`<span class="hi">${k[0]==='*'?k.slice(1):ic(k)}</span><span>${n}</span>`;
-    b.onclick=()=>{closeSettings();fn()};hub.appendChild(b);
-  });
-  const tg=$('#hubT');tg.innerHTML='';
-  [['صوت النقر','sound'],['الاهتزاز','vibrate'],['صف الأرقام','numRow'],['معاينة الحرف','preview']].forEach(([n,key])=>{
-    const b=document.createElement('button');b.type='button';b.className=S[key]?'on':'';b.textContent=(S[key]?'● ':'○ ')+n;
-    b.onclick=()=>{S[key]=!S[key];save();if(key==='numRow')render();buildHub();
-      const m={sound:'oSound',vibrate:'oVib',numRow:'oNum',preview:'oPrev'};const el=$('#'+m[key]);if(el)el.checked=!!S[key]};
+  const hub=$('#hub'),hs=$('#hubS'),tg=$('#hubT');if(!hub||!hs||!tg)return;
+  const svg=p=>`<svg viewBox="0 0 24 24">${p}</svg>`;
+  const mk=(box,ico,n,fn)=>{const b=document.createElement('button');b.type='button';b.innerHTML=`<span class="hi">${ico}</span><span>${n}</span>`;b.onclick=()=>{closeSettings();fn()};box.appendChild(b)};
+  hub.innerHTML='';hs.innerHTML='';tg.innerHTML='';
+  [['clip','الحافظة'],['phrases','عبارات وأذكار'],['stickers','الملصقات'],['emoji','الرموز'],['decor','زخرفة'],['translate','ترجمة'],['calc','حاسبة'],['pad','المؤشر'],['vault','كلمات المرور']]
+    .forEach(([k,n])=>mk(hub,svg(TBI[k].i),n,()=>tbAct(k)));
+  [['look','الثيمات والمظهر'],['tbar','ترتيب الأشرطة'],['typing','الكتابة والاقتراحات'],['langtype','اللغات'],['shortcuts','الاختصارات'],['swipe','الإيماءات'],['soundpro','الصوت'],['copytr','انسخ وترجم']]
+    .forEach(([k,n])=>mk(hs,svg(HUB_IC[k]),n,()=>openApp(k)));
+  mk(hs,svg(HUB_IC.picker),'تبديل الكيبورد',()=>A.picker());
+  [['صوت النقر','sound'],['الاهتزاز','vibrate'],['صف الأرقام','numRow'],['معاينة الحرف','preview'],['مسافتان = نقطة','dblSpace'],['مظاهر حيّة','anim']].forEach(([n,key])=>{
+    const b=document.createElement('button');b.type='button';b.className=S[key]?'on':'';b.innerHTML='<i class="dot"></i><span>'+n+'</span>';
+    b.onclick=()=>{S[key]=!S[key];save();if(key==='numRow'||key==='anim')render();buildHub()};
     tg.appendChild(b);
   });
 }
-
+const SMILE_IC='<svg class="stk-ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14c.9 1.2 2.1 1.8 3.5 1.8s2.6-.6 3.5-1.8M9 9.5h.01M15 9.5h.01"/></svg>';
+const STAR_IC='<svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M12 3l2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3 1.2-6.2L3 9.5l6.3-.8z"/></svg>';
 const STK_IC='<svg class="stk-ic" viewBox="0 0 24 24"><path d="M20.5 12.5V7A3.5 3.5 0 0 0 17 3.5H7A3.5 3.5 0 0 0 3.5 7v10A3.5 3.5 0 0 0 7 20.5h5.5"/><path d="M20.5 12.5c-4.2 0-8 3.8-8 8z"/><path d="M8.5 9h.01M14.5 9h.01M8.5 13.4c.9 1 2.3 1.4 3.4 1"/></svg>';
 let STK=[],stkCat=store.get('harf.stkcat','all'),stkRec=store.get('harf.stkrec',[]);
 const STK_CATS=[['rec','الأخيرة'],['all','الكل'],['fv','المفضلة'],['text','نصوص'],['photo','صور'],['video','فيديو']];
@@ -1549,7 +1526,7 @@ function renderStickers(){
     list.forEach(s=>{
       const b=document.createElement('button');b.type='button';b.className='stk-k';b.setAttribute('aria-label',s.n||'ملصق');
       const im=document.createElement('img');im.src=stkUrl(s,true);im.alt='';im.draggable=false;im.loading='lazy';b.appendChild(im);
-      if(s.fv){const f=document.createElement('i');f.className='fv';f.textContent='★';b.appendChild(f)}
+      if(s.fv){const f=document.createElement('i');f.className='fv';f.innerHTML=STAR_IC;b.appendChild(f)}
       b.addEventListener('pointerdown',e=>{dn=b;x0=e.clientX;y0=e.clientY;b.classList.add('press')});
       b.addEventListener('pointermove',e=>{if(dn===b&&(Math.abs(e.clientX-x0)>8||Math.abs(e.clientY-y0)>8)){b.classList.remove('press');dn=null}});
       b.addEventListener('pointercancel',()=>{b.classList.remove('press');dn=null});
@@ -1562,7 +1539,7 @@ function renderStickers(){
   const tabs=document.createElement('div');tabs.className='row';tabs.dir=S.lang==='ar'?'rtl':'ltr';
   tabs.appendChild(makeKey({type:'mode',to:'letters',label:S.lang==='ar'?'أبج':'ABC',cls:'fn w15'}));
   const sc=document.createElement('div');sc.className='emo-tabs';sc.dir=S.lang==='ar'?'rtl':'ltr';
-  {const eb=document.createElement('button');eb.type='button';eb.className='emo-tab';eb.dataset.go='emoji';eb.textContent='😀';eb.setAttribute('aria-label','الرموز');sc.appendChild(eb)}
+  {const eb=document.createElement('button');eb.type='button';eb.className='emo-tab';eb.dataset.go='emoji';eb.innerHTML=SMILE_IC;eb.setAttribute('aria-label','الرموز');sc.appendChild(eb)}
   avail.forEach(([k,n])=>{const b=document.createElement('button');b.type='button';b.className='emo-tab stk-tab'+(k===stkCat?' on':'');b.textContent=n;b.dataset.k=k;sc.appendChild(b)});
   let dn=null,x0=0;
   sc.addEventListener('pointerdown',e=>{const b=e.target.closest('.emo-tab');dn=b;x0=e.clientX;if(b)b.classList.add('press')});
@@ -1959,7 +1936,7 @@ const TBI={
  clip:{t:"الحافظة",i:'<rect x="5" y="4.5" width="14" height="17" rx="2.5"/><rect x="9" y="2.5" width="6" height="4" rx="1.3"/><path d="M9 12h6M9 16h4"/>'},
  emoji:{t:"الرموز",i:'<circle cx="12" cy="12" r="9.5"/><path d="M8 14.2s1.5 2.3 4 2.3 4-2.3 4-2.3M9 9.6h.01M15 9.6h.01"/>'},
  phrases:{t:"عبارات وأذكار",i:'<path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5l-5.1 1.5L5 15.9A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 10h7M8.5 13.5h4.5"/>'},
- decor:{t:"زخرفة",x:"✦"},
+ decor:{t:"زخرفة",i:'<path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/><path d="M19 17v4M17 19h4"/>'},
  stickers:{t:"الملصقات",i:'<path d="M20.5 12.5V7A3.5 3.5 0 0 0 17 3.5H7A3.5 3.5 0 0 0 3.5 7v10A3.5 3.5 0 0 0 7 20.5h5.5"/><path d="M20.5 12.5c-4.2 0-8 3.8-8 8"/><path d="M20.5 12.5l-8 8"/><path d="M8.5 9h.01M14.5 9h.01M8.5 13.4c.9 1 2.3 1.4 3.4 1"/>'},
  harakat:{t:"التشكيل",x:"عَ"},
  translate:{t:"ترجمة",i:'<path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/>'},
@@ -2132,36 +2109,9 @@ $('#trIns').onclick=()=>{
 };
 
 /* ---------- settings ---------- */
-function openSettings(){
-  const th=$('#themes');th.innerHTML='';
-  THEMES.forEach(([n,a,k])=>{const b=document.createElement('button');b.className='sw'+(S.theme===n?' on':'');b.style.background=`linear-gradient(135deg,${a} 50%,${k} 50%)`;
-    b.onclick=()=>{S.theme=n;save();render();openSettings()};th.appendChild(b)});
-  $('#oSound').checked=S.sound;$('#oSoundStyle').value=S.soundStyle||'classic';$('#oSoundVolume').value=S.soundVolume==null?65:S.soundVolume;$('#oVib').checked=S.vibrate;$('#oPrev').checked=S.preview;$('#oDbl').checked=S.dblSpace;$('#oNum').checked=S.numRow;$('#oKh').value=S.kh;$('#oKw').value=S.kw;$('#oFs').value=S.fs;$('#oAl').value=S.al;$('#oTb').value=S.tbMode;$('#oFx').value=S.fx;$('#oAn').checked=S.anim;
-  document.querySelectorAll('#oDig button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.digits));
-  fillLangSelect($('#oTrTo'),true);$('#oTrTo').value=S.trTo||'auto';$('#oTrChip').checked=S.trChip!==false;
-  buildHub();
-  $('#sheet').classList.add('show');
-}
+function openSettings(){buildHub();$('#sheet').classList.add('show')}
 function closeSettings(){$('#sheet').classList.remove('show')}
 $('#closeSheet').onclick=closeSettings;
-$('#oPicker').onclick=()=>{closeSettings();A.picker()};
-$('#oForget').onclick=()=>{freq={};learnedBi={};store.set('harf.freq',{});store.set('harf.bi',{});toast('تم مسح الكلمات المتعلَّمة');updateSugg()};
-$('#oTrChip').onchange=e=>{S.trChip=e.target.checked;save()};
-$('#oTrTo').onchange=e=>{S.trTo=e.target.value;save()};
-$('#oSound').onchange=e=>{S.sound=e.target.checked;save()};$('#oSoundStyle').onchange=e=>{S.soundStyle=e.target.value;save()};$('#oSoundVolume').oninput=e=>{S.soundVolume=+e.target.value;save()};
-$('#oVib').onchange=e=>{S.vibrate=e.target.checked;save()};
-$('#oPrev').onchange=e=>{S.preview=e.target.checked;save()};
-$('#oNum').onchange=e=>{S.numRow=e.target.checked;save();render()};
-$('#oDbl').onchange=e=>{S.dblSpace=e.target.checked;save()};
-$('#oKh').oninput=e=>{S.kh=+e.target.value;save();render()};
-$('#oKw').oninput=e=>{S.kw=+e.target.value;save();render()};
-$('#oFs').oninput=e=>{S.fs=+e.target.value;save();render()};
-$('#oFx').onchange=e=>{S.fx=e.target.value;save();render()};
-$('#oAn').onchange=e=>{S.anim=e.target.checked;save();render()};
-$('#oPhOpen').onclick=()=>{closeSettings();openApp('phrases')};
-$('#oAl').onchange=e=>{S.al=e.target.value;save();render()};
-$('#oTb').onchange=e=>{S.tbMode=e.target.value;tbVis=true;save();render()};
-document.querySelectorAll('#oDig button').forEach(b=>b.onclick=()=>{S.digits=b.dataset.v;save();render();openSettings()});
 
 
 /* ---------- numpad + clipboard ---------- */
