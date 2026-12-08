@@ -149,6 +149,11 @@ body:not(.dev){background:var(--kbBg,var(--kb))}
 .hub button:active{filter:brightness(1.2)}
 .hub .hi{width:26px;height:26px;display:grid;place-items:center;color:var(--accent);font-size:20px;line-height:1}
 .hub .hi svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.hub .on.hi,.hub>button.on .hi{color:var(--accent)}
+#ohbar{position:fixed;top:0;bottom:0;width:20%;display:none;flex-direction:column;justify-content:center;gap:10px;align-items:center;padding:6px;box-sizing:border-box;z-index:2}
+#ohbar[data-side=right]{left:0}#ohbar[data-side=left]{right:0}
+#ohbar button{width:100%;min-height:54px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:inherit;font-size:11px;padding:6px 2px}
+#ohbar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .hub.tg{grid-template-columns:repeat(3,minmax(0,1fr))}
 .hub.tg button{min-height:46px;flex-direction:row;gap:7px;font-size:12px;opacity:.65}
 .hub .dot{width:10px;height:10px;border-radius:50%;border:2px solid currentColor;flex:none}
@@ -585,14 +590,14 @@ function makeMock(){
 }
 
 /* ---------- state ---------- */
-const S={lang:'ar',mode:'letters',shift:0,digits:'western',sound:true,soundStyle:'classic',soundStyleLetters:'inherit',soundStyleSpace:'inherit',soundStyleDelete:'inherit',soundStyleEnter:'inherit',soundStyleToolbar:'inherit',soundVolume:65,soundLetters:true,soundSpace:true,soundDelete:true,soundEnter:true,soundToolbar:true,vibrate:false,vibrateAdaptive:true,vibrateGestures:true,vibrateLetters:true,vibrateSpace:true,vibrateDelete:true,vibrateEnter:true,vibrateToolbar:true,vibrateStyle:'medium',vibrateIntensity:70,vibrateCustomMs:12,preview:true,theme:'tolqar',kh:55,dblSpace:true,numRow:true,kw:100,fs:100,al:'center',tbMode:'auto',fx:'pop',anim:true,trChip:true,arabizi:false,trTo:'auto',phrases:[],shortcuts:[],userWords:[],trTarget:'auto',kind:'text',enter:'enter'};
+const S={lang:'ar',mode:'letters',shift:0,digits:'western',sound:true,soundStyle:'classic',soundStyleLetters:'inherit',soundStyleSpace:'inherit',soundStyleDelete:'inherit',soundStyleEnter:'inherit',soundStyleToolbar:'inherit',soundVolume:65,soundLetters:true,soundSpace:true,soundDelete:true,soundEnter:true,soundToolbar:true,vibrate:false,vibrateAdaptive:true,vibrateGestures:true,vibrateLetters:true,vibrateSpace:true,vibrateDelete:true,vibrateEnter:true,vibrateToolbar:true,vibrateStyle:'medium',vibrateIntensity:70,vibrateCustomMs:12,preview:true,theme:'tolqar',kh:55,dblSpace:true,numRow:true,kw:100,fs:100,al:'center',tbMode:'auto',fx:'pop',anim:true,trChip:true,arabizi:false,trTo:'auto',phrases:[],shortcuts:[],userWords:[],trTarget:'auto',kind:'text',enter:'enter',oh:'off'};
 const store={get:(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set:(k,v)=>{if(PREVIEW)return;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const SOUND_STYLES=['classic','soft','click','mech','thock','laptop','glass','pluck','bubble'];
 function fixSound(o){['soundStyle','soundStyleLetters','soundStyleSpace','soundStyleDelete','soundStyleEnter','soundStyleToolbar'].forEach(k=>{const v=o[k];if(v===undefined)return;o[k]=v==='iphone'?'soft':(SOUND_STYLES.includes(v)||(k!=='soundStyle'&&v==='inherit'))?v:(k==='soundStyle'?'classic':'inherit')});return o}
 function loadPrefs(){try{Object.assign(S,JSON.parse(A.loadSettings()||'{}'))}catch(e){}fixSound(S);try{snap()}catch(e){}}
 loadPrefs();
 S.mode='letters';S.shift=0;
-const SAVE_KEYS=['lang','digits','sound','soundStyle','soundStyleLetters','soundStyleSpace','soundStyleDelete','soundStyleEnter','soundStyleToolbar','soundVolume','soundLetters','soundSpace','soundDelete','soundEnter','soundToolbar','vibrate','vibrateAdaptive','vibrateGestures','vibrateLetters','vibrateSpace','vibrateDelete','vibrateEnter','vibrateToolbar','vibrateStyle','vibrateIntensity','vibrateCustomMs','preview','theme','kh','dblSpace','numRow','kw','fs','al','tbMode','fx','anim','trChip','arabizi','trTo','phrases'];
+const SAVE_KEYS=['lang','digits','sound','soundStyle','soundStyleLetters','soundStyleSpace','soundStyleDelete','soundStyleEnter','soundStyleToolbar','soundVolume','soundLetters','soundSpace','soundDelete','soundEnter','soundToolbar','vibrate','vibrateAdaptive','vibrateGestures','vibrateLetters','vibrateSpace','vibrateDelete','vibrateEnter','vibrateToolbar','vibrateStyle','vibrateIntensity','vibrateCustomMs','preview','theme','kh','dblSpace','numRow','kw','fs','al','tbMode','fx','anim','trChip','arabizi','trTo','phrases','oh'];
 let SNAP={};
 function snap(){SNAP={};SAVE_KEYS.forEach(k=>{SNAP[k]=JSON.stringify(S[k])})}
 /* يحفظ فقط ما تغيّر هنا، فلا تُكتب قيم قديمة فوق تغييرات أجراها التطبيق */
@@ -1417,13 +1422,13 @@ const DC_EN=[
  ['Script',dcMap(0x1D4D0,0x1D4EA)],['Fraktur',dcMap(0x1D56C,0x1D586)],['Mono',dcMap(0x1D670,0x1D68A,0x1D7F6)],['Circled',dcMap(0x24B6,0x24D0)],
  ['Small Caps',dcSmall],['W i d e',t=>[...t].join(' ')]];
 let dc={src:'',mode:'line',cur:''};
-function decorOpen(){
+function decorOpen(tool){
   if(S.kind==='password'){toast('الزخرفة غير متاحة في حقول كلمة السر');return}
   try{A.commit('')}catch(e){}
   let sel='';try{sel=A.selected()||''}catch(e){}
   if(sel.trim())dc={src:sel,mode:'sel',cur:''};
   else{const b=A.before(400)||'';const m=b.match(/[^\n]*$/);dc={src:m?m[0]:'',mode:'line',cur:''}}
-  S.mode='decor';
+  S.mode=tool?'ttool':'decor';
 }
 function decorApply(fn){
   const core=dc.src.trim();
@@ -1460,6 +1465,116 @@ function renderDecor(){
   keysEl.appendChild(row);
 }
 
+/* ---------- أدوات النص: تحويلات سريعة على النص المحدد أو آخر سطر ---------- */
+const TT_EN='qwertyuiop[]asdfghjkl;\'zxcvbnm,./',TT_AR='ضصثقفغعهخحجدشسيبلاتنمكطئءؤرلاىةوزظ';
+const TT_A2E={},TT_E2A={};
+(()=>{const ar=['ض','ص','ث','ق','ف','غ','ع','ه','خ','ح','ج','د','ش','س','ي','ب','ل','ا','ت','ن','م','ك','ط','ئ','ء','ؤ','ر','لا','ى','ة','و','ز','ظ'];
+  const en=[...TT_EN];ar.forEach((a,i)=>{if(!(a in TT_A2E))TT_A2E[a]=en[i];if(!(en[i] in TT_E2A))TT_E2A[en[i]]=a})})();
+const ttSwap=t=>{
+  const nAr=(t.match(/[؀-ۿ]/g)||[]).length,nEn=(t.match(/[A-Za-z\[\];',.\/]/g)||[]).length;
+  if(nAr>nEn)return t.replace(/لا|[؀-ۿ]/g,c=>TT_A2E[c]||c);
+  return [...t].map(c=>{const l=c.toLowerCase();return TT_E2A[l]||c}).join('');
+};
+const ttDig=(to)=>t=>t.replace(/[0-9٠-٩۰-۹]/g,d=>{const n='٠١٢٣٤٥٦٧٨٩'.indexOf(d),f='۰۱۲۳۴۵۶۷۸۹'.indexOf(d),v=n>=0?n:f>=0?f:+d;return to==='ar'?'٠١٢٣٤٥٦٧٨٩'[v]:String(v)});
+const TT=[
+ ['إصلاح لغة الكتابة','مرحبا ⇄ lvpfh',ttSwap],
+ ['حروف كبيرة','ABC',t=>t.toUpperCase()],
+ ['حروف صغيرة','abc',t=>t.toLowerCase()],
+ ['أول حرف كبير','Abc Def',t=>t.toLowerCase().replace(/(^|\s)([a-z])/g,(m,a,b)=>a+b.toUpperCase())],
+ ['إزالة التشكيل','بسم الله',t=>t.replace(/[\u064B-\u0652\u0670\u06D6-\u06ED]/g,'')],
+ ['إزالة التطويل','محمد',t=>t.replace(/\u0640/g,'')],
+ ['أرقام عربية','٠١٢٣',ttDig('ar')],
+ ['أرقام إنجليزية','0123',ttDig('en')],
+ ['عكس النص','cba',t=>[...t].reverse().join('')],
+ ['تنظيف المسافات','a b',t=>t.replace(/[ \t]+/g,' ').replace(/ *\n */g,'\n').trim()],
+ ['سطر واحد','a b c',t=>t.replace(/\s*\n+\s*/g,' ').trim()],
+ ['حذف الأسطر الفارغة','1⏎2',t=>t.split('\n').filter(x=>x.trim()).join('\n')],
+ ['نقاط للأسطر','• a',t=>t.split('\n').map(x=>x.trim()?'• '+x.replace(/^[•\-\*]\s*/,''):x).join('\n')],
+ ['ترقيم الأسطر','1. a',t=>{let n=0;return t.split('\n').map(x=>x.trim()?(++n)+'. '+x.replace(/^\d+[.)]\s*/,''):x).join('\n')}]
+];
+function renderTtool(){
+  const grid=document.createElement('div');grid.className='emo-grid dec';grid.dir='rtl';
+  const core=dc.src.trim();
+  const src=document.createElement('div');src.className='dec-src';
+  if(core){const w=core.split(/\s+/).filter(Boolean).length;src.textContent=core.slice(0,60)+(core.length>60?'…':'')+'  ·  '+w+' كلمة / '+core.length+' حرف'}
+  else src.textContent='اكتب نصاً أو حدّده ثم اختر الأداة';
+  grid.appendChild(src);
+  TT.forEach(([name,sample,fn])=>{
+    const b=document.createElement('button');b.type='button';b.className='dec-k';
+    b.dir='auto';b.textContent=sample;const sm=document.createElement('small');sm.textContent=name;b.appendChild(sm);
+    let moved=false;b.addEventListener('pointerdown',()=>{moved=false;b.classList.add('press')});
+    b.addEventListener('pointermove',e=>{if(Math.abs(e.movementY)>2)moved=true});
+    b.addEventListener('pointercancel',()=>b.classList.remove('press'));
+    b.addEventListener('pointerup',()=>{b.classList.remove('press');if(!moved)decorApply(fn)});
+    grid.appendChild(b);
+  });
+  keysEl.appendChild(grid);
+  const row=document.createElement('div');row.className='row';row.dir='rtl';
+  row.appendChild(makeKey({type:'mode',to:'letters',label:S.lang==='ar'?'أبج':'ABC',cls:'fn w15'}));
+  const sp=document.createElement('div');sp.style.cssText='flex:1;text-align:center;color:var(--muted);font-size:12px;align-self:center';sp.textContent='يُطبَّق على النص المحدد أو آخر سطر';row.appendChild(sp);
+  row.appendChild(makeKey({type:'bksp',label:'⌫',cls:'fn w15'}));
+  keysEl.appendChild(row);
+}
+
+/* ---------- وضع اليد الواحدة ---------- */
+const OH_IC={
+ hand:'<rect x="6" y="3" width="12" height="18" rx="3"/><path d="M10 17h4"/>',
+ swap:'<path d="M7 7h11l-3-3M17 17H6l3 3"/>',
+ wide:'<path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"/>'
+};
+function ohBar(side){
+  let el=document.getElementById('ohbar');
+  if(!side){if(el)el.style.display='none';return}
+  if(!el){el=document.createElement('div');el.id='ohbar';
+    const mk=(ic,lab,fn)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',lab);b.innerHTML='<svg viewBox="0 0 24 24">'+ic+'</svg><span>'+lab+'</span>';
+      tap(b,fn);return b};
+    el.appendChild(mk(OH_IC.wide,'عرض كامل',()=>{S.oh='off';save();render()}));
+    el.appendChild(mk(OH_IC.swap,'تبديل الجهة',()=>{S.oh=S.oh==='right'?'left':'right';save();render()}));
+    document.body.appendChild(el)}
+  el.style.display='flex';el.dataset.side=side;
+}
+function ohCycle(){S.oh=S.oh==='right'?'left':S.oh==='left'?'off':'right';save();render();toast(S.oh==='off'?'وضع اليد الواحدة: متوقف':'وضع اليد الواحدة: '+(S.oh==='right'?'يمين':'يسار'))}
+
+/* ---------- التاريخ والوقت ---------- */
+function dtFmt(){
+  const d=new Date(),f=(loc,o)=>{try{return d.toLocaleString(loc,o)}catch(e){return ''}};
+  const AR='ar-SA-u-ca-gregory',HJ='ar-SA-u-ca-islamic-umalqura';
+  const two=n=>String(n).padStart(2,'0');
+  return [
+   ['الوقت',f('ar-u-nu-latn',{hour:'2-digit',minute:'2-digit',hour12:true})],
+   ['الوقت ٢٤ ساعة',two(d.getHours())+':'+two(d.getMinutes())],
+   ['التاريخ',two(d.getDate())+'/'+two(d.getMonth()+1)+'/'+d.getFullYear()],
+   ['التاريخ بالأرقام العربية',f(AR,{day:'2-digit',month:'2-digit',year:'numeric'})],
+   ['التاريخ كاملاً',f(AR+'-nu-latn',{weekday:'long',day:'numeric',month:'long',year:'numeric'})],
+   ['اليوم',f('ar',{weekday:'long'})],
+   ['الهجري',f(HJ+'-nu-latn',{day:'numeric',month:'long',year:'numeric'}).replace(/\s*هـ?\s*$/,'')+' هـ'],
+   ['الهجري بالأرقام',f(HJ+'-nu-latn',{day:'2-digit',month:'2-digit',year:'numeric'}).replace(/\s*هـ?\s*$/,'')+' هـ'],
+   ['التاريخ والوقت',two(d.getDate())+'/'+two(d.getMonth()+1)+'/'+d.getFullYear()+' '+two(d.getHours())+':'+two(d.getMinutes())],
+   ['تنسيق ISO',d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate())],
+   ['English date',f('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})],
+   ['الطابع الزمني',d.getFullYear()+two(d.getMonth()+1)+two(d.getDate())+'_'+two(d.getHours())+two(d.getMinutes())]
+  ].filter(x=>x[1]);
+}
+function renderDtime(){
+  if(S.kind==='password'){S.mode='letters';render();toast('غير متاح في حقول كلمة السر');return}
+  const grid=document.createElement('div');grid.className='emo-grid dec';grid.dir='rtl';
+  dtFmt().forEach(([name,val])=>{
+    const b=document.createElement('button');b.type='button';b.className='dec-k';
+    b.dir='auto';b.textContent=val;const sm=document.createElement('small');sm.textContent=name;b.appendChild(sm);
+    let moved=false;b.addEventListener('pointerdown',()=>{moved=false;b.classList.add('press')});
+    b.addEventListener('pointermove',e=>{if(Math.abs(e.movementY)>2)moved=true});
+    b.addEventListener('pointercancel',()=>b.classList.remove('press'));
+    b.addEventListener('pointerup',()=>{b.classList.remove('press');if(!moved){A.commit(val);tick('char')}});
+    grid.appendChild(b);
+  });
+  keysEl.appendChild(grid);
+  const row=document.createElement('div');row.className='row';row.dir='rtl';
+  row.appendChild(makeKey({type:'mode',to:'letters',label:S.lang==='ar'?'أبج':'ABC',cls:'fn w15'}));
+  const sp=document.createElement('div');sp.style.cssText='flex:1;text-align:center;color:var(--muted);font-size:12px;align-self:center';sp.textContent='اضغط لإدراج التاريخ أو الوقت الحالي';row.appendChild(sp);
+  row.appendChild(makeKey({type:'bksp',label:'⌫',cls:'fn w15'}));
+  keysEl.appendChild(row);
+}
+
 /* ---------- مركز الأدوات: كل شيء بأيقونات SVG ---------- */
 const HUB_IC={
  look:'<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4c0-4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>',
@@ -1477,11 +1592,12 @@ function buildHub(){
   const svg=p=>`<svg viewBox="0 0 24 24">${p}</svg>`;
   const mk=(box,ico,n,fn)=>{const b=document.createElement('button');b.type='button';b.innerHTML=`<span class="hi">${ico}</span><span>${n}</span>`;b.onclick=()=>{closeSettings();fn()};box.appendChild(b)};
   hub.innerHTML='';hs.innerHTML='';tg.innerHTML='';
-  [['clip','الحافظة'],['phrases','عبارات وأذكار'],['stickers','الملصقات'],['emoji','الرموز'],['decor','زخرفة'],['translate','ترجمة'],['calc','حاسبة'],['pad','المؤشر'],['vault','كلمات المرور']]
+  [['clip','الحافظة'],['phrases','عبارات وأذكار'],['stickers','الملصقات'],['emoji','الرموز'],['decor','زخرفة'],['ttool','أدوات النص'],['dtime','التاريخ والوقت'],['translate','ترجمة'],['calc','حاسبة'],['pad','المؤشر'],['vault','كلمات المرور']]
     .forEach(([k,n])=>mk(hub,svg(TBI[k].i),n,()=>tbAct(k)));
   [['look','الثيمات والمظهر'],['tbar','ترتيب الأشرطة'],['typing','الكتابة والاقتراحات'],['langtype','اللغات'],['shortcuts','الاختصارات'],['swipe','الإيماءات'],['soundpro','الصوت'],['copytr','انسخ وترجم']]
     .forEach(([k,n])=>mk(hs,svg(HUB_IC[k]),n,()=>openApp(k)));
   mk(hs,svg(HUB_IC.picker),'تبديل الكيبورد',()=>A.picker());
+  {const b=document.createElement('button');b.type='button';b.className=S.oh&&S.oh!=='off'?'on':'';b.innerHTML='<span class="hi"><svg viewBox="0 0 24 24">'+TBI.onehand.i+'</svg></span><span>اليد الواحدة: '+(S.oh==='right'?'يمين':S.oh==='left'?'يسار':'متوقف')+'</span>';b.onclick=()=>{closeSettings();ohCycle()};hs.appendChild(b)}
   [['صوت النقر','sound'],['الاهتزاز','vibrate'],['صف الأرقام','numRow'],['معاينة الحرف','preview'],['مسافتان = نقطة','dblSpace'],['مظاهر حيّة','anim']].forEach(([n,key])=>{
     const b=document.createElement('button');b.type='button';b.className=S[key]?'on':'';b.innerHTML='<i class="dot"></i><span>'+n+'</span>';
     b.onclick=()=>{S[key]=!S[key];save();if(key==='numRow'||key==='anim')render();buildHub()};
@@ -1586,12 +1702,15 @@ function isNight(){
   try{return matchMedia('(prefers-color-scheme: dark)').matches}catch(e){return false}
 }
 function render(){
-  const rs=document.documentElement.style;rs.setProperty('--kw',S.kw);rs.setProperty('--fs',S.fs/100);
-  rs.setProperty('--ml',S.al==='left'?'0':'auto');rs.setProperty('--mr',S.al==='right'?'0':'auto');
+  const rs=document.documentElement.style;rs.setProperty('--fs',S.fs/100);
+  const oh=(S.oh==='left'||S.oh==='right')&&!EDIT&&S.mode!=='emoji'&&S.mode!=='phrases'&&S.mode!=='clip'&&S.mode!=='vault'&&S.mode!=='stickers'&&S.mode!=='decor'&&S.mode!=='ttool'&&S.mode!=='dtime'?S.oh:'';
+  rs.setProperty('--kw',oh?Math.min(S.kw,80):S.kw);
+  rs.setProperty('--ml',oh?(oh==='right'?'auto':'0'):(S.al==='left'?'0':'auto'));rs.setProperty('--mr',oh?(oh==='left'?'auto':'0'):(S.al==='right'?'0':'auto'));
+  ohBar(oh);
   kbdEl.dataset.fx=S.fx;kbdEl.dataset.anim=S.anim?'1':'0';
   applyTb();
   kbdEl.classList.toggle('m-clip',!EDIT&&S.mode==='clip');
-  kbdEl.classList.toggle('m-panel',!EDIT&&(S.mode==='emoji'||S.mode==='phrases'||S.mode==='clip'||S.mode==='vault'||S.mode==='stickers'||S.mode==='decor'));
+  kbdEl.classList.toggle('m-panel',!EDIT&&(S.mode==='emoji'||S.mode==='phrases'||S.mode==='clip'||S.mode==='vault'||S.mode==='stickers'||S.mode==='decor'||S.mode==='ttool'||S.mode==='dtime'));
   kbdEl.classList.toggle('m-edit',!!EDIT);
   if(S.mode!=='clip')clConfirm=false;
   const root=document.documentElement;
@@ -1637,6 +1756,8 @@ function render(){
   if(S.mode==='phrases'){renderPhrases();reportHeight();return}
   if(S.mode==='stickers'){renderStickers();reportHeight();return}
   if(S.mode==='decor'){renderDecor();reportHeight();return}
+  if(S.mode==='ttool'){renderTtool();reportHeight();return}
+  if(S.mode==='dtime'){renderDtime();reportHeight();return}
   if(S.mode==='clip'){renderClip();reportHeight();return}
   if(S.mode==='vault'){renderVault();reportHeight();return}
   if(S.mode!=='calc')calcFrom=S.mode;
@@ -1937,6 +2058,9 @@ const TBI={
  emoji:{t:"الرموز",i:'<circle cx="12" cy="12" r="9.5"/><path d="M8 14.2s1.5 2.3 4 2.3 4-2.3 4-2.3M9 9.6h.01M15 9.6h.01"/>'},
  phrases:{t:"عبارات وأذكار",i:'<path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5l-5.1 1.5L5 15.9A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 10h7M8.5 13.5h4.5"/>'},
  decor:{t:"زخرفة",i:'<path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/><path d="M19 17v4M17 19h4"/>'},
+ ttool:{t:"أدوات النص",i:'<path d="M4 6V4.5h16V6M12 4.5V20M9 20h6"/><path d="m17 14 2 2 3-3.5" />'},
+ dtime:{t:"التاريخ والوقت",i:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13v3l2 1.2"/>'},
+ onehand:{t:"اليد الواحدة",i:'<rect x="6" y="3" width="12" height="18" rx="3"/><path d="M10 17h4M4 9v6"/>'},
  stickers:{t:"الملصقات",i:'<path d="M20.5 12.5V7A3.5 3.5 0 0 0 17 3.5H7A3.5 3.5 0 0 0 3.5 7v10A3.5 3.5 0 0 0 7 20.5h5.5"/><path d="M20.5 12.5c-4.2 0-8 3.8-8 8"/><path d="M20.5 12.5l-8 8"/><path d="M8.5 9h.01M14.5 9h.01M8.5 13.4c.9 1 2.3 1.4 3.4 1"/>'},
  harakat:{t:"التشكيل",x:"عَ"},
  translate:{t:"ترجمة",i:'<path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/>'},
@@ -1985,6 +2109,9 @@ function tbAct(a){
   else if(a==='clip'){grabClip();S.mode=S.mode==='clip'?'letters':'clip';clOpen=null;render()}
   if(a==='phrases'){S.mode=S.mode==='phrases'?'letters':'phrases';render()}
   if(a==='decor'){if(S.mode==='decor')S.mode='letters';else decorOpen();render()}
+  if(a==='dtime'){S.mode=S.mode==='dtime'?'letters':'dtime';render()}
+  if(a==='onehand'){ohCycle()}
+  if(a==='ttool'){if(S.mode==='ttool')S.mode='letters';else decorOpen(true);render()}
   if(a==='stickers'){S.mode=S.mode==='stickers'?'letters':'stickers';render()}
   if(a==='vault'){S.mode=S.mode==='vault'?'letters':'vault';render()}
   if(a==='calc'){S.mode=S.mode==='calc'?(calcFrom&&calcFrom!=='calc'?calcFrom:'letters'):'calc';render()}
