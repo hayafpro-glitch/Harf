@@ -143,6 +143,19 @@ body:not(.dev){background:var(--kbBg,var(--kb))}
 .emo-tab.ph-tab{font-size:14px;padding:0 12px;white-space:nowrap;flex:1 0 auto;opacity:.7}
 .emo-tab.ph-tab.on{opacity:1;background:var(--key2)}
 .ph-menu{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:14px;background:var(--key2);border:1px solid var(--line);direction:rtl}
+/* ---- مركز الأدوات والزخرفة ---- */
+.hub{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:4px 0 8px}
+.hub button{border:0;border-radius:14px;background:var(--key2);color:var(--keyText);font:inherit;font-size:11.5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:10px 2px 8px;min-height:68px;line-height:1.3}
+.hub button:active{filter:brightness(1.2)}
+.hub .hi{width:26px;height:26px;display:grid;place-items:center;color:var(--accent);font-size:20px;line-height:1}
+.hub .hi svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.hub.tg button{min-height:52px;flex-direction:row;gap:6px;font-size:12px;opacity:.6}
+.hub.tg button.on{opacity:1;background:color-mix(in srgb,var(--accent) 24%,var(--key2));color:var(--keyText)}
+.emo-grid.dec{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;align-content:start;padding:3px 4px 6px}
+.dec-src{grid-column:1/-1;font-size:13px;color:var(--muted);padding:4px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.dec-k{border:0;border-radius:12px;background:color-mix(in srgb,var(--key) 70%,transparent);color:var(--keyText);font:inherit;font-size:16px;padding:9px 6px;min-height:44px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.dec-k.press{background:var(--keyActive);transform:scale(.97)}
+.dec-k small{display:block;font-size:10.5px;color:var(--muted);margin-top:2px}
 /* ---- ملصقاتي (استوديو الملصقات) ---- */
 .emo-grid.stk{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;align-content:start;padding:3px 4px 6px}
 .stk-k{position:relative;aspect-ratio:1/1;border:0;border-radius:12px;padding:3px;background:color-mix(in srgb,var(--key) 70%,transparent);display:grid;place-items:center;overflow:hidden}
@@ -474,6 +487,7 @@ input[type=range]{accent-color:var(--accent);width:140px}
 <div class="sheet" id="sheet">
   <div class="card-h"><b>إعدادات كيبورد تولقار برو</b><button class="x" id="closeSheet"><svg class="ki" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="card">
+    <div class="grp">مركز الأدوات</div><div class="hub" id="hub"></div><div class="hub tg" id="hubT"></div>
     <div class="grp">المظهر</div>
     <div class="opt"><span>المظهر</span><div class="swatches" id="themes"></div></div>
     <div class="opt"><span>ارتفاع المفاتيح</span><input type="range" min="34" max="72" id="oKh"></div>
@@ -1415,6 +1429,90 @@ function renderPhrases(){
   requestAnimationFrame(()=>{const on=sc.querySelector('.ph-tab.on');if(!on)return;const a=on.getBoundingClientRect(),b=sc.getBoundingClientRect();sc.scrollLeft+=(a.left+a.width/2)-(b.left+b.width/2)});
 }
 /* ---------- ملصقاتي: لوحة الملصقات (تُصنع في «استوديو الملصقات» داخل التطبيق) ---------- */
+/* ---------- الزخرفة: تحويل النص المحدد (أو آخر سطر) إلى أنماط مزخرفة ---------- */
+const DC_NOCON=/[ادذرزوؤةءأإآى]/;
+const dcTat=t=>t.replace(/([ء-ي])(?=[ء-ي])/g,(m,a)=>DC_NOCON.test(a)?a:a+'ـ');
+const dcMap=(u,l,d)=>t=>[...t].map(ch=>{const c=ch.codePointAt(0);if(c>=65&&c<=90)return String.fromCodePoint(u+c-65);if(c>=97&&c<=122)return String.fromCodePoint(l+c-97);if(d&&c>=48&&c<=57)return String.fromCodePoint(d+c-48);return ch}).join('');
+const DC_SC='ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘǫʀsᴛᴜᴠᴡxʏᴢ';
+const dcSmall=t=>[...t].map(ch=>{const c=ch.toLowerCase().charCodeAt(0);return c>=97&&c<=122?DC_SC[c-97]:ch}).join('');
+const dcFr=(a,b)=>t=>a+' '+t+' '+b;
+const dcComb=m=>t=>[...t].map(ch=>/\s/.test(ch)?ch:ch+m).join('');
+const DC_AR=[
+ ['مطوّل',dcTat],['✦ نجوم ✦',t=>dcFr('✦','✦')(dcTat(t))],['﴿ قرآني ﴾',dcFr('﴿','﴾')],['꧁ تاج ꧂',dcFr('꧁','꧂')],
+ ['❖ معيّن ❖',dcFr('❖','❖')],['『 إطار 』',dcFr('『','』')],['━ سطر ━',t=>'━━ ✦ '+t+' ✦ ━━'],['متباعد',t=>[...t].join(' ')],
+ ['مشطوب',dcComb('̶')],['تحته خط',dcComb('̲')]];
+const DC_EN=[
+ ['Bold',dcMap(0x1D400,0x1D41A,0x1D7CE)],['Sans Bold',dcMap(0x1D5D4,0x1D5EE,0x1D7EC)],['Italic',dcMap(0x1D608,0x1D622)],['Bold Italic',dcMap(0x1D468,0x1D482)],
+ ['Script',dcMap(0x1D4D0,0x1D4EA)],['Fraktur',dcMap(0x1D56C,0x1D586)],['Mono',dcMap(0x1D670,0x1D68A,0x1D7F6)],['Circled',dcMap(0x24B6,0x24D0)],
+ ['Small Caps',dcSmall],['W i d e',t=>[...t].join(' ')]];
+let dc={src:'',mode:'line',cur:''};
+function decorOpen(){
+  if(S.kind==='password'){toast('الزخرفة غير متاحة في حقول كلمة السر');return}
+  try{A.commit('')}catch(e){}
+  let sel='';try{sel=A.selected()||''}catch(e){}
+  if(sel.trim())dc={src:sel,mode:'sel',cur:''};
+  else{const b=A.before(400)||'';const m=b.match(/[^\n]*$/);dc={src:m?m[0]:'',mode:'line',cur:''}}
+  S.mode='decor';
+}
+function decorApply(fn){
+  const core=dc.src.trim();
+  if(!core){toast('اكتب نصاً أو حدّده أولاً ثم اختر النمط');return}
+  const lead=(dc.src.match(/^\s*/)||[''])[0],tail=(dc.src.match(/\s*$/)||[''])[0];
+  const out=lead+fn(core)+tail;
+  if(out===dc.src&&!dc.cur){toast('هذا النمط لا ينطبق على هذا النص');return}
+  if(dc.cur)A.del(dc.cur.length);else if(dc.mode==='line')A.del(dc.src.length);
+  A.commit(out);dc.cur=out;tick('char');
+}
+function renderDecor(){
+  const grid=document.createElement('div');grid.className='emo-grid dec';grid.dir='rtl';
+  const core=dc.src.trim(),hasLat=/[A-Za-z]/.test(core),hasAr=/[؀-ۿ]/.test(core);
+  const src=document.createElement('div');src.className='dec-src';src.textContent=core?core:'اكتب نصاً أو حدّده ثم اختر النمط';grid.appendChild(src);
+  const list=[];
+  if(!core||hasAr)DC_AR.forEach(x=>list.push([x,'مرحبا بك']));
+  if(!core||hasLat)DC_EN.forEach(x=>list.push([x,'Hello World']));
+  if(core&&!hasAr&&!hasLat)DC_AR.slice(-2).forEach(x=>list.push([x,core]));
+  list.forEach(([[name,fn],sample])=>{
+    const b=document.createElement('button');b.type='button';b.className='dec-k';
+    const t=core&&(hasAr||hasLat)?core.slice(0,18):sample;let v='';try{v=fn(t)}catch(e){v=t}
+    b.dir='auto';b.textContent=v;const sm=document.createElement('small');sm.textContent=name;b.appendChild(sm);
+    let moved=false;b.addEventListener('pointerdown',()=>{moved=false;b.classList.add('press')});
+    b.addEventListener('pointermove',e=>{if(Math.abs(e.movementY)>2)moved=true});
+    b.addEventListener('pointercancel',()=>b.classList.remove('press'));
+    b.addEventListener('pointerup',()=>{b.classList.remove('press');if(!moved)decorApply(fn)});
+    grid.appendChild(b);
+  });
+  keysEl.appendChild(grid);
+  const row=document.createElement('div');row.className='row';row.dir='rtl';
+  row.appendChild(makeKey({type:'mode',to:'letters',label:S.lang==='ar'?'أبج':'ABC',cls:'fn w15'}));
+  const sp=document.createElement('div');sp.style.cssText='flex:1;text-align:center;color:var(--muted);font-size:12px;align-self:center';sp.textContent='الزخرفة: يُستبدل النص المحدد أو آخر سطر';row.appendChild(sp);
+  row.appendChild(makeKey({type:'bksp',label:'⌫',cls:'fn w15'}));
+  keysEl.appendChild(row);
+}
+
+/* ---------- مركز الأدوات: اختصارات سريعة في أعلى الإعدادات ---------- */
+function buildHub(){
+  const hub=$('#hub');if(!hub)return;hub.innerHTML='';
+  const ic=k=>{const t=TBI[k];return t&&t.i?`<svg viewBox="0 0 24 24">${t.i}</svg>`:(t&&t.x?t.x:'')};
+  const T=[
+   ['clip','الحافظة',()=>tbAct('clip')],['phrases','عبارات وأذكار',()=>tbAct('phrases')],['stickers','الملصقات',()=>tbAct('stickers')],['emoji','الرموز',()=>tbAct('emoji')],
+   ['decor','زخرفة',()=>tbAct('decor')],['translate','ترجمة',()=>tbAct('translate')],['calc','حاسبة',()=>tbAct('calc')],['pad','المؤشر',()=>tbAct('pad')],
+   ['vault','كلمات المرور',()=>tbAct('vault')],
+   ['*🎨','الثيمات والمظهر',()=>openApp('look')],['*▦','ترتيب الأشرطة',()=>openApp('tbar')],['*🌐','اللغات',()=>openApp('langtype')],
+   ['*⚡','الاختصارات',()=>openApp('shortcuts')],['*👆','الإيماءات',()=>openApp('swipe')],['*🔊','الصوت',()=>openApp('soundpro')],['*✎','الكتابة',()=>openApp('typing')]];
+  T.forEach(([k,n,fn])=>{
+    const b=document.createElement('button');b.type='button';
+    b.innerHTML=`<span class="hi">${k[0]==='*'?k.slice(1):ic(k)}</span><span>${n}</span>`;
+    b.onclick=()=>{closeSettings();fn()};hub.appendChild(b);
+  });
+  const tg=$('#hubT');tg.innerHTML='';
+  [['صوت النقر','sound'],['الاهتزاز','vibrate'],['صف الأرقام','numRow'],['معاينة الحرف','preview']].forEach(([n,key])=>{
+    const b=document.createElement('button');b.type='button';b.className=S[key]?'on':'';b.textContent=(S[key]?'● ':'○ ')+n;
+    b.onclick=()=>{S[key]=!S[key];save();if(key==='numRow')render();buildHub();
+      const m={sound:'oSound',vibrate:'oVib',numRow:'oNum',preview:'oPrev'};const el=$('#'+m[key]);if(el)el.checked=!!S[key]};
+    tg.appendChild(b);
+  });
+}
+
 const STK_IC='<svg class="stk-ic" viewBox="0 0 24 24"><path d="M20.5 12.5V7A3.5 3.5 0 0 0 17 3.5H7A3.5 3.5 0 0 0 3.5 7v10A3.5 3.5 0 0 0 7 20.5h5.5"/><path d="M20.5 12.5c-4.2 0-8 3.8-8 8z"/><path d="M8.5 9h.01M14.5 9h.01M8.5 13.4c.9 1 2.3 1.4 3.4 1"/></svg>';
 let STK=[],stkCat=store.get('harf.stkcat','all'),stkRec=store.get('harf.stkrec',[]);
 const STK_CATS=[['rec','الأخيرة'],['all','الكل'],['fv','المفضلة'],['text','نصوص'],['photo','صور'],['video','فيديو']];
@@ -1516,7 +1614,7 @@ function render(){
   kbdEl.dataset.fx=S.fx;kbdEl.dataset.anim=S.anim?'1':'0';
   applyTb();
   kbdEl.classList.toggle('m-clip',!EDIT&&S.mode==='clip');
-  kbdEl.classList.toggle('m-panel',!EDIT&&(S.mode==='emoji'||S.mode==='phrases'||S.mode==='clip'||S.mode==='vault'||S.mode==='stickers'));
+  kbdEl.classList.toggle('m-panel',!EDIT&&(S.mode==='emoji'||S.mode==='phrases'||S.mode==='clip'||S.mode==='vault'||S.mode==='stickers'||S.mode==='decor'));
   kbdEl.classList.toggle('m-edit',!!EDIT);
   if(S.mode!=='clip')clConfirm=false;
   const root=document.documentElement;
@@ -1561,6 +1659,7 @@ function render(){
   if(S.mode==='emoji'){renderEmoji();reportHeight();return}
   if(S.mode==='phrases'){renderPhrases();reportHeight();return}
   if(S.mode==='stickers'){renderStickers();reportHeight();return}
+  if(S.mode==='decor'){renderDecor();reportHeight();return}
   if(S.mode==='clip'){renderClip();reportHeight();return}
   if(S.mode==='vault'){renderVault();reportHeight();return}
   if(S.mode!=='calc')calcFrom=S.mode;
@@ -1860,6 +1959,7 @@ const TBI={
  clip:{t:"الحافظة",i:'<rect x="5" y="4.5" width="14" height="17" rx="2.5"/><rect x="9" y="2.5" width="6" height="4" rx="1.3"/><path d="M9 12h6M9 16h4"/>'},
  emoji:{t:"الرموز",i:'<circle cx="12" cy="12" r="9.5"/><path d="M8 14.2s1.5 2.3 4 2.3 4-2.3 4-2.3M9 9.6h.01M15 9.6h.01"/>'},
  phrases:{t:"عبارات وأذكار",i:'<path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5l-5.1 1.5L5 15.9A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 10h7M8.5 13.5h4.5"/>'},
+ decor:{t:"زخرفة",x:"✦"},
  stickers:{t:"الملصقات",i:'<path d="M20.5 12.5V7A3.5 3.5 0 0 0 17 3.5H7A3.5 3.5 0 0 0 3.5 7v10A3.5 3.5 0 0 0 7 20.5h5.5"/><path d="M20.5 12.5c-4.2 0-8 3.8-8 8"/><path d="M20.5 12.5l-8 8"/><path d="M8.5 9h.01M14.5 9h.01M8.5 13.4c.9 1 2.3 1.4 3.4 1"/>'},
  harakat:{t:"التشكيل",x:"عَ"},
  translate:{t:"ترجمة",i:'<path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/>'},
@@ -1907,6 +2007,7 @@ function tbAct(a){
   if(a==='clip'&&EDIT){clEditEnd(false)}
   else if(a==='clip'){grabClip();S.mode=S.mode==='clip'?'letters':'clip';clOpen=null;render()}
   if(a==='phrases'){S.mode=S.mode==='phrases'?'letters':'phrases';render()}
+  if(a==='decor'){if(S.mode==='decor')S.mode='letters';else decorOpen();render()}
   if(a==='stickers'){S.mode=S.mode==='stickers'?'letters':'stickers';render()}
   if(a==='vault'){S.mode=S.mode==='vault'?'letters':'vault';render()}
   if(a==='calc'){S.mode=S.mode==='calc'?(calcFrom&&calcFrom!=='calc'?calcFrom:'letters'):'calc';render()}
@@ -2038,6 +2139,7 @@ function openSettings(){
   $('#oSound').checked=S.sound;$('#oSoundStyle').value=S.soundStyle||'classic';$('#oSoundVolume').value=S.soundVolume==null?65:S.soundVolume;$('#oVib').checked=S.vibrate;$('#oPrev').checked=S.preview;$('#oDbl').checked=S.dblSpace;$('#oNum').checked=S.numRow;$('#oKh').value=S.kh;$('#oKw').value=S.kw;$('#oFs').value=S.fs;$('#oAl').value=S.al;$('#oTb').value=S.tbMode;$('#oFx').value=S.fx;$('#oAn').checked=S.anim;
   document.querySelectorAll('#oDig button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.digits));
   fillLangSelect($('#oTrTo'),true);$('#oTrTo').value=S.trTo||'auto';$('#oTrChip').checked=S.trChip!==false;
+  buildHub();
   $('#sheet').classList.add('show');
 }
 function closeSettings(){$('#sheet').classList.remove('show')}
