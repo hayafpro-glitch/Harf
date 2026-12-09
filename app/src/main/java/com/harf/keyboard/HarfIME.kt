@@ -50,7 +50,23 @@ class HarfIME : InputMethodService() {
     @Volatile private var soundPool: SoundPool? = null
     private val soundIds = mutableMapOf<String, Int>()
     private val loadedSoundIds = mutableSetOf<Int>()
+    private val loadedStyles = mutableSetOf<String>()
     private val soundLock = Any()
+
+    private fun ensureStyleLoaded(pool: SoundPool, style: String) {
+        val safeStyle = KeySounds.style(style)
+        synchronized(soundLock) {
+            if (!loadedStyles.add(safeStyle)) return
+        }
+        for (kind in KeySounds.KINDS) {
+            try {
+                assets.openFd(KeySounds.asset(safeStyle, kind)).use { fd ->
+                    val id = pool.load(fd, 1)
+                    synchronized(soundLock) { soundIds["$safeStyle:$kind"] = id }
+                }
+            } catch (_: Exception) { }
+        }
+    }
 
     private fun initKeySounds() {
         if (soundPool != null) return
@@ -63,13 +79,11 @@ class HarfIME : InputMethodService() {
             if (status == 0) synchronized(soundLock) { loadedSoundIds.add(sampleId) }
         }
         soundPool = pool
-        for (style in KeySounds.STYLES) for (kind in KeySounds.KINDS) {
-            try {
-                assets.openFd(KeySounds.asset(style, kind)).use { fd ->
-                    soundIds["$style:$kind"] = pool.load(fd, 1)
-                }
-            } catch (_: Exception) { }
-        }
+        val active = try {
+            val raw = JSONObject(Prefs.load(this)).optString("soundStyle", KeySounds.DEFAULT)
+            KeySounds.style(raw)
+        } catch (_: Exception) { KeySounds.DEFAULT }
+        ensureStyleLoaded(pool, active)
     }
     @Suppress("DEPRECATION")
     private val vibrator: Vibrator? by lazy {
@@ -219,8 +233,11 @@ class HarfIME : InputMethodService() {
         overlayObj?.destroy()
         try { soundPool?.release() } catch (_: Exception) { }
         soundPool = null
-        synchronized(soundLock) { loadedSoundIds.clear() }
-        soundIds.clear()
+        synchronized(soundLock) {
+            loadedSoundIds.clear()
+            loadedStyles.clear()
+            soundIds.clear()
+        }
         overlayObj = null
         webView?.destroy()
         webView = null
@@ -701,6 +718,20 @@ class HarfIME : InputMethodService() {
             return c.performContextMenuAction(android.R.id.paste)
         }
 
+        @JavascriptInterface
+        fun undo(): Boolean {
+            val c = ic ?: return false
+            bkReset()
+            return c.performContextMenuAction(android.R.id.undo)
+        }
+
+        @JavascriptInterface
+        fun redo(): Boolean {
+            val c = ic ?: return false
+            bkReset()
+            return c.performContextMenuAction(android.R.id.redo)
+        }
+
         @Suppress("DEPRECATION")
         @JavascriptInterface
         fun vibrate(ms: Int) {
@@ -732,7 +763,8 @@ class HarfIME : InputMethodService() {
             try {
                 if (soundPool == null) initKeySounds()
                 val pool = soundPool ?: return
-                val id = soundIds["$safeStyle:$safeKind"] ?: return
+                ensureStyleLoaded(pool, safeStyle)
+                val id = synchronized(soundLock) { soundIds["$safeStyle:$safeKind"] } ?: return
                 val ready = synchronized(soundLock) { loadedSoundIds.contains(id) }
                 if (!ready) return
                 val gain = (volume.coerceIn(0, 100) / 100f)

@@ -57,6 +57,16 @@ class MainActivity : Activity() {
     @Volatile private var previewSoundPool: SoundPool? = null
     private val previewSoundIds = mutableMapOf<String, Int>()
     private val previewLoadedIds = java.util.Collections.synchronizedSet(mutableSetOf<Int>())
+    private val previewLoadedStyles = java.util.Collections.synchronizedSet(mutableSetOf<String>())
+
+    private fun ensurePreviewStyle(pool: SoundPool, style: String) {
+        val safeStyle = KeySounds.style(style)
+        if (!previewLoadedStyles.add(safeStyle)) return
+        for (kind in KeySounds.KINDS) {
+            try { assets.openFd(KeySounds.asset(safeStyle, kind)).use { fd -> previewSoundIds["$safeStyle:$kind"] = pool.load(fd, 1) } }
+            catch (_: Exception) { }
+        }
+    }
 
     private fun initPreviewSounds() {
         if (previewSoundPool != null) return
@@ -67,17 +77,15 @@ class MainActivity : Activity() {
         val pool = SoundPool.Builder().setMaxStreams(6).setAudioAttributes(attrs).build()
         pool.setOnLoadCompleteListener { _, id, status -> if (status == 0) previewLoadedIds.add(id) }
         previewSoundPool = pool
-        for (style in KeySounds.STYLES) for (kind in KeySounds.KINDS) {
-            try { assets.openFd(KeySounds.asset(style, kind)).use { fd -> previewSoundIds["$style:$kind"] = pool.load(fd, 1) } }
-            catch (_: Exception) { }
-        }
     }
 
     private fun playPreviewSound(kind: String, style: String, volume: Int, attempt: Int = 0) {
         if (volume <= 0 || style == "silent") return
         if (previewSoundPool == null) initPreviewSounds()
+        val pool = previewSoundPool ?: return
         val safeStyle = KeySounds.style(style)
         val safeKind = KeySounds.kind(kind)
+        ensurePreviewStyle(pool, safeStyle)
         val id = previewSoundIds["$safeStyle:$safeKind"] ?: return
         if (!previewLoadedIds.contains(id)) {
             // SoundPool loads asynchronously; retry for a short window so an early preview tap is not lost.
@@ -85,7 +93,7 @@ class MainActivity : Activity() {
             return
         }
         val gain = (volume.coerceIn(0, 100) / 100f)
-        try { previewSoundPool?.play(id, gain, gain, 1, 0, 1f) } catch (_: Exception) { }
+        try { pool.play(id, gain, gain, 1, 0, 1f) } catch (_: Exception) { }
     }
 
     /** يفتح صفحة داخل التطبيق (مثلاً «الاختصارات») عند الطلب من لوحة المفاتيح. */
@@ -429,6 +437,7 @@ class MainActivity : Activity() {
         previewSoundPool = null
         previewSoundIds.clear()
         previewLoadedIds.clear()
+        previewLoadedStyles.clear()
         web.destroy()
         super.onDestroy()
     }
