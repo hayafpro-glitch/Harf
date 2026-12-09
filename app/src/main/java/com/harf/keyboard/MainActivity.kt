@@ -422,6 +422,13 @@ class MainActivity : Activity() {
         if (!vaultAuthBusy) web.evaluateJavascript("window.app && app.resumed && app.resumed()", null)
     }
 
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus && ::web.isInitialized) {
+            web.evaluateJavascript("window.app && app.refresh()", null)
+        }
+    }
+
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
         web.evaluateJavascript("window.app ? app.back() : false") { r ->

@@ -1804,7 +1804,14 @@ function render(){
   if(ct&&ct.dual&&ct.nt&&isNight())ct={...ct,...ct.nt};
   CUR=ct||null;
   const XP=['--keyBg','--key2Bg','--kbBg','--kr','--shadow','--popBg','--popText','--ff','--bgImg','--bgDim','--bgBlur','--bgX','--bgY','--bgZ','--gx','--gy'];
-  if(ct){root.dataset.theme='custom';Object.keys(CP).forEach(f=>root.style.setProperty(CP[f],ct[f]));root.style.setProperty('--text',ct.kt);
+  if(ct&&ct.base&&ct.basePure){
+    Object.values(CP).concat(['--text'],XP).forEach(p=>root.style.removeProperty(p));
+    root.dataset.theme=ct.base;
+    const sp=(k,v)=>root.style.setProperty(k,v);
+    if(ct.ft&&FONTS[ct.ft])sp('--ff',FONTS[ct.ft]);
+    if(ct.bi&&/^data:image\//.test(ct.bi)){sp('--bgImg','url("'+ct.bi+'")');sp('--bgDim',(ct.bd==null?30:ct.bd)/100);sp('--bgBlur',(ct.bb|0)+'px');sp('--bgZ',((ct.bz==null?100:ct.bz)/100).toFixed(2));sp('--bgX',(ct.bx|0)+'%');sp('--bgY',(ct.by|0)+'%')}
+    if(ct.lo!==0){sp('--gx',(ct.gx==null?5:ct.gx)+'px');sp('--gy',(ct.gy==null?9:ct.gy)+'px')}
+  }else if(ct){root.dataset.theme='custom';Object.keys(CP).forEach(f=>root.style.setProperty(CP[f],ct[f]));root.style.setProperty('--text',ct.kt);
     /* شكل الثيم المخصّص: استدارة، تدرّج، ظل، إطار */
     const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),mx=(a,b,t)=>{const A=hx(a),B=hx(b);return'#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')},
       lm=h=>{const[r,g,b]=hx(h);return(.299*r+.587*g+.114*b)/255},
@@ -2166,7 +2173,7 @@ function tbLists(){
   const ok=a=>Array.isArray(a)?a.filter(x=>typeof x==='string'&&TBI[x]):null;
   let a=ok(S.tb1),b=ok(S.tb2);
   if(!a||!b||(!a.length&&!b.length)){a=TB_DEF1;b=TB_DEF2}
-  const seen=new Set(),dd=l=>l.filter(x=>!seen.has(x)&&seen.add(x)).slice(0,TB_MAX);
+  const dd=l=>[...new Set(l)].slice(0,TB_MAX);
   a=dd(a);b=dd(b);return [a,b];
 }
 let tbKey='';
