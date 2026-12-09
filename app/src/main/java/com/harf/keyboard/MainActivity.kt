@@ -77,6 +77,7 @@ class MainActivity : Activity() {
         val pool = SoundPool.Builder().setMaxStreams(6).setAudioAttributes(attrs).build()
         pool.setOnLoadCompleteListener { _, id, status -> if (status == 0) previewLoadedIds.add(id) }
         previewSoundPool = pool
+        for (style in KeySounds.STYLES) ensurePreviewStyle(pool, style)
     }
 
     private fun playPreviewSound(kind: String, style: String, volume: Int, attempt: Int = 0) {
@@ -344,6 +345,7 @@ class MainActivity : Activity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        initPreviewSounds()
         val lightUi = savedAppLight()
         val bg = Color.parseColor(if (lightUi) "#F2F3F7" else "#0A0B0F")
         window.statusBarColor = bg

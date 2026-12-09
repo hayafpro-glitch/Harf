@@ -16,7 +16,7 @@ android {
         minSdk = 24
         targetSdk = 34
         // Must stay higher than every previously installed build (last: 71) so Android accepts it as an update.
-        versionCode = 120
+        versionCode = 122
         versionName = "1.0.49"
     }
 

@@ -79,11 +79,7 @@ class HarfIME : InputMethodService() {
             if (status == 0) synchronized(soundLock) { loadedSoundIds.add(sampleId) }
         }
         soundPool = pool
-        val active = try {
-            val raw = JSONObject(Prefs.load(this)).optString("soundStyle", KeySounds.DEFAULT)
-            KeySounds.style(raw)
-        } catch (_: Exception) { KeySounds.DEFAULT }
-        ensureStyleLoaded(pool, active)
+        for (style in KeySounds.STYLES) ensureStyleLoaded(pool, style)
     }
     @Suppress("DEPRECATION")
     private val vibrator: Vibrator? by lazy {

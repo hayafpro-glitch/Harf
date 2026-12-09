@@ -544,7 +544,7 @@ const THEMES=[
  {id:'glassgold',name:'زجاج ذهبي',tags:'ذهبي اسود زجاجي فخم شفاف',sec:'tq',kb:'radial-gradient(90% 70% at 94% 114%,rgba(245,197,66,.45),transparent 60%),linear-gradient(180deg,#15120a,#060503)',key:'rgba(255,255,255,.12)',kt:'#f6f6f8',ac:'#f5c542',at:'#1f1500',star:1,bs:{kb:'#131009',key:'#44413b',key2:'#2c2a22',kt:'#f6f6f8',ac:'#f5c542',rd:10,gr:0,bgr:1,br:1,gl:0,ko:60}},
  {id:'tqcarbon',name:'تولقار كربون',tags:'اسود كربون برتقالي احترافي رياضي',sec:'tq',kb:'repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 2px,transparent 2px 6px),linear-gradient(180deg,#151518,#08080a)',key:'#1f1f24',kt:'#f4f4f6',ac:'#f7931e',at:'#1a0f00',star:1,bs:{kb:'#0e0e11',key:'#1f1f24',key2:'#16161a',kt:'#f4f4f6',ac:'#f7931e',rd:8,gr:1,bgr:1,br:1,gl:0,ko:100}},
  {id:'tqsilver',name:'تولقار فضي',tags:'فضي فاتح ابيض برتقالي زجاجي',sec:'tq',kb:'linear-gradient(160deg,#f6f7fa,#d4d8df 55%,#bcc1cb)',key:'rgba(255,255,255,.85)',kt:'#16181d',ac:'#f7931e',at:'#1a0f00',star:1,bs:{kb:'#d9dce2',key:'#ffffff',key2:'#c4c8d0',kt:'#16181d',ac:'#f7931e',rd:10,gr:1,bgr:1,br:0,gl:0,ko:100}},
- {id:'tolqar',name:'TOLQAR',tags:'برتقالي اسود تولقار الشركة',sec:'tq',kb:'#000000',key:'#1c1c1f',kt:'#ffffff',ac:'#f7931e',at:'#1a0f00',star:0},
+ {id:'tolqar',name:'TOLQAR',tags:'برتقالي اسود تولقار الشركة',sec:'tq',kb:'#000000',key:'#1c1c1f',kt:'#ffffff',ac:'#f7931e',at:'#1a0f00',star:0,bs:{kb:'#000000',key:'#1c1c1f',key2:'#131316',kt:'#ffffff',ac:'#f7931e',rd:8,gr:0,bgr:0,br:0,gl:0,ko:100}},
  {id:'dark',name:'داكن',tags:'اخضر رمادي',sec:'calm',kb:'#1b2028',key:'#2d343e',kt:'#eef1f5',ac:'#2fbf8f',at:'#03130d',star:0},
  {id:'graphite',name:'رمادي',tags:'فحمي اسود',sec:'calm',kb:'#1e1f22',key:'#34363b',kt:'#f0f1f3',ac:'#c4c9d4',at:'#111214',star:0},
  {id:'midnight',name:'منتصف الليل',tags:'ازرق كحلي',sec:'calm',kb:'#090b1a',key:'#181c3c',kt:'#e8ebff',ac:'#6b7bff',at:'#060a2a',star:0},
@@ -697,7 +697,36 @@ function bindGeneric(B){
   B.querySelectorAll('.seg').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>{set(g.dataset.seg,b.dataset.v);g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))}));
   B.querySelectorAll('select[data-sel]').forEach(s=>s.onchange=()=>set(s.dataset.sel,s.value));
 }
-function arm(btn,label,fn){let t,on=false;const orig=btn.innerHTML;btn.onclick=()=>{if(!on){on=true;btn.classList.add('arm');btn.textContent=label;t=setTimeout(()=>{on=false;btn.classList.remove('arm');btn.innerHTML=orig},3500)}else{clearTimeout(t);on=false;btn.classList.remove('arm');btn.innerHTML=orig;fn()}}}
+/* بطاقة تأكيد موحّدة وأنيقة لجميع عمليات الحذف والإعادة في التطبيق */
+function askConfirm(title,detail,yesText,fn){
+  let m=document.getElementById('appConfirmModal');
+  if(m)m.remove();
+  m=document.createElement('div');m.id='appConfirmModal';
+  m.style.cssText='position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:22px;backdrop-filter:blur(8px)';
+  m.innerHTML=`<div style="width:100%;max-width:360px;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:20px 18px 16px;box-shadow:0 24px 80px rgba(0,0,0,.5);text-align:center">
+    <div style="width:46px;height:46px;border-radius:50%;margin:0 auto 12px;background:color-mix(in srgb,var(--danger) 16%,transparent);color:var(--danger);display:grid;place-items:center">${I('trash')}</div>
+    <b style="display:block;font-size:17px;color:var(--text);line-height:1.5">${esc(title||'تأكيد الحذف')}</b>
+    ${detail?`<div style="margin-top:6px;font-size:13px;color:var(--muted);line-height:1.6;word-break:break-word">${esc(detail)}</div>`:''}
+    <div style="display:flex;gap:10px;margin-top:18px">
+      <button type="button" id="cfYes" class="btn danger" style="flex:1;margin:0;background:var(--danger);color:#fff;border:0">${esc(yesText||'نعم، احذف')}</button>
+      <button type="button" id="cfNo" class="btn ghost" style="flex:1;margin:0">إلغاء</button>
+    </div></div>`;
+  const close=()=>m.remove();
+  m.addEventListener('click',e=>{if(e.target===m)close()});
+  m.querySelector('#cfNo').onclick=close;
+  m.querySelector('#cfYes').onclick=()=>{close();fn()};
+  document.body.appendChild(m);
+}
+function arm(btn,label,fn){
+  if(!btn)return;
+  btn.onclick=()=>{
+    const txt=(btn.textContent||'').replace(/\s+/g,' ').trim();
+    const isDel=/حذف|مسح/.test(txt);
+    const title=txt?('هل أنت متأكد من «'+txt+'»؟'):'تأكيد الإجراء';
+    const yes=isDel?'نعم، احذف':'نعم، تأكيد';
+    askConfirm(title,'لا يمكن التراجع عن هذا الإجراء بعد التنفيذ.',yes,fn);
+  };
+}
 function accordion(root){root.querySelectorAll('.acc>button').forEach(b=>b.onclick=()=>b.parentElement.classList.toggle('open'))}
 const findTheme=id=>THEMES.find(t=>t.id===id)||(D.customThemes||[]).find(t=>t.id===id);
 /* واجهة التطبيق ثابتة دائماً؛ الثيم المختار يخص لوحة المفاتيح فقط */
@@ -822,8 +851,8 @@ function renderThemes(){
     const l=THEMES.filter(t=>t.star&&hit(t));if(l.length)h+=`<div class="tsec">ثيمات مميّزة بتأثيرات وألوان خاصة</div>`+grid(l);
   }else{
     h+=`<div class="card pad" style="margin-top:12px"><div style="font-size:13px;color:var(--muted);line-height:1.8;margin-bottom:12px">صمّم ثيمك بألوانك وشكل أزرارك، ويُحفظ هنا ويُطبَّق على لوحة المفاتيح.</div><button class="btn" id="newTheme">＋ ثيم جديد بألوانك</button></div>`;
-    const gs=THEMES.filter(t=>t.bs&&hit(t));
-    if(gs.length)h+=`<div class="tsec">ابدأ من تصميم جاهز</div><div class="card"><div class="themes3">${gs.map(t=>`<button class="tcard" data-st="${t.id}">${kbPrev(Object.assign({},t,t.bs))}<span class="tn">${esc(t.name)}</span></button>`).join('')}</div></div>`;
+    const gs=THEMES.filter(t=>t.bs&&hit(t)).sort((x,y)=>(TQ_ORDER.includes(x.id)?TQ_ORDER.indexOf(x.id):99)-(TQ_ORDER.includes(y.id)?TQ_ORDER.indexOf(y.id):99));
+    if(gs.length)h+=`<div class="tsec">ابدأ من تصميم جاهز (ثيمات تولقار)</div><div class="card"><div class="themes3">${gs.map(t=>`<button class="tcard" data-st="${t.id}">${kbPrev(Object.assign({},t,t.bs))}<span class="tn">${esc(t.name)}</span></button>`).join('')}</div></div>`;
     const l=(D.customThemes||[]).filter(hit);
     if(l.length)h+=`<div class="tsec">ثيماتي</div><div class="card"><div class="themes3">${l.map(t=>tcard(t,'<span class="ed" data-e="'+t.id+'">'+II('edit')+'</span><span class="del" data-d="'+t.id+'">'+II('x')+'</span>')).join('')}</div></div>`;
   }
@@ -835,8 +864,12 @@ function renderThemes(){
     const ed=e.target.closest('.ed');
     if(ed){e.stopPropagation();editTheme(ed.dataset.e);return}
     const d=e.target.closest('.del');
-    if(d){e.stopPropagation();if(!d.classList.contains('arm')){d.classList.add('arm');d.textContent='حذف؟';setTimeout(()=>{d.classList.remove('arm');d.innerHTML=II('x')},2500)}
-      else{set('customThemes',(D.customThemes||[]).filter(x=>x.id!==d.dataset.d));if(D.theme===d.dataset.d)set('theme','tolqar');renderThemes();renderCustomIfOpen()}return}
+    if(d){e.stopPropagation();const th=(D.customThemes||[]).find(x=>x.id===d.dataset.d);
+      askConfirm('هل أنت متأكد من حذف هذا الثيم؟',th&&th.name?('«'+th.name+'»'):'','نعم، احذف',()=>{
+        set('customThemes',(D.customThemes||[]).filter(x=>x.id!==d.dataset.d));
+        if(D.theme===d.dataset.d)set('theme','tolqar');
+        renderThemes();renderCustomIfOpen();toast('تم حذف الثيم');
+      });return}
     set('theme',b.dataset.t);toast('تم تطبيق الثيم على الكيبورد');renderThemes();renderCustomIfOpen()});
   const nt=$('#newTheme');if(nt)nt.onclick=()=>{ct=freshCt();pk='kb';PAGES.newtheme.title='ثيم جديد';openPage('newtheme')};
 }
@@ -904,7 +937,7 @@ const FEATURES=[
   ['stickers','sticker','استوديو الملصقات','ملصقات من صورك وفيديوهاتك وكلماتك، مع مكتبة «ملصقاتي»',()=>`<span class="stbadge">${stkCount()} ملصق</span>`,'ملصقات ملصق ستيكر sticker صور فيديو نص كلمات gif ملصقاتي استوديو صانع']]],
  ['السحب واللمس والاهتزاز','إيماءات الكتابة، وردّ فعل الضغط: أنماط صوتية لكل مفتاح واهتزاز ذكي.',[
   ['swipe','swipe','الإيماءات','الكتابة بالسحب، تحريك المؤشر، الحذف بالسحب',()=>stOn(D.swipe!==false||D.spaceCursor!==false||D.bkSwipe!==false),'إيماءات سحب تمرير gesture حساسية مؤشر مسافة حذف كلمة'],
-  ['soundpro','sound','صوت كيبورد تولقار برو','تسعة أنماط صوتية لكل مفتاح، واهتزاز ذكي مستقل',()=>stOn(D.sound||D.vibrate),'صوت نقر لوحة مفاتيح نغمة صوت الحروف المسافة حذف انتر اهتزاز لمس شدة haptic']]]
+  ['soundpro','sound','صوت كيبورد تولقار برو','سبعة أنماط صوتية واقعية لكل مفتاح، واهتزاز ذكي مستقل',()=>stOn(D.sound||D.vibrate),'صوت نقر لوحة مفاتيح نغمة صوت الحروف المسافة حذف انتر اهتزاز لمس شدة haptic']]]
 ];
 const featVal=v=>typeof v==='function'?v():v;
 function renderCustom(){
@@ -1214,7 +1247,7 @@ phrases:{title:'العبارات السريعة',render:()=>`
    L.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{const i=+b.dataset.u;[a[i-1],a[i]]=[a[i],a[i-1]];put();drawList()});
    L.querySelectorAll('[data-dn]').forEach(b=>b.onclick=()=>{const i=+b.dataset.dn;[a[i+1],a[i]]=[a[i],a[i+1]];put();drawList()});
    L.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{const i=+b.dataset.e;edit={g:cur,i};$('#phText').value=phTx(a[i]);$('#phLabel').value=phLb(a[i]);$('#phSel').value=String(cur);$('#phSave').textContent='حفظ التعديل';$('#phFormTitle').textContent='تعديل عبارة';$('#phCancel').style.display='';$('#subBody').scrollTop=0;$('#phText').focus()});
-   L.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const i=+b.dataset.d;a.splice(i,1);if(edit&&edit.g===cur){if(edit.i===i)resetForm();else if(edit.i>i)edit.i--}put();drawTabs();drawList()});
+   L.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const i=+b.dataset.d,t=phTx(a[i]);askConfirm('هل أنت متأكد من حذف هذه العبارة؟',t.slice(0,70)+(t.length>70?'…':''),'نعم، احذف',()=>{a.splice(i,1);if(edit&&edit.g===cur){if(edit.i===i)resetForm();else if(edit.i>i)edit.i--}put();drawTabs();drawList();toast('تم الحذف')})});
   };
   const drawAll=()=>{drawTabs();drawList()};
   const resetForm=()=>{edit=null;$('#phText').value='';$('#phLabel').value='';$('#phSave').textContent='إضافة';$('#phFormTitle').textContent='إضافة عبارة';$('#phCancel').style.display='none';$('#phSel').value=String(cur)};
@@ -1285,7 +1318,7 @@ phrases:{title:'العبارات السريعة',render:()=>`
   const syncSg=()=>{if(!sh)return;['sgStay','sgAuto','sgWords','sgNext','sgEmoji'].forEach(k=>{const i=B.querySelector('input[data-k="'+k+'"]');if(!i)return;i.disabled=!sh.checked;const r=i.closest('label');if(r)r.style.opacity=sh.checked?'':'.45'})};
   syncSg();if(sh)sh.addEventListener('change',syncSg);
   const draw=()=>{const a=D.userWords||[];$('#uwCount').textContent=a.length;$('#uwList').innerHTML=a.length?a.map((w,i)=>`<span class="chip">${esc(w)}<button data-i="${i}">${II('x')}</button></span>`).join(''):'<div class="empty" style="width:100%">لا توجد كلمات بعد</div>';
-   $('#uwList').querySelectorAll('button').forEach(b=>b.onclick=()=>{const x=a.slice();x.splice(+b.dataset.i,1);set('userWords',x);draw()})};
+   $('#uwList').querySelectorAll('button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,w=a[i];askConfirm('هل أنت متأكد من حذف هذه الكلمة؟','«'+w+'»','نعم، احذف',()=>{const x=a.slice();x.splice(i,1);set('userWords',x);draw();toast('تم الحذف')})})};
   draw();
   $('#uwAdd').onclick=()=>{const w=$('#uwIn').value.trim();
    if(w.length<2){toast('اكتب كلمة من حرفين على الأقل');return}
@@ -1461,7 +1494,7 @@ shortcuts:{title:'الاختصارات',render:()=>`
   const draw=()=>{const a=D.shortcuts||[];$('#scCount').textContent=a.length+'/100';
    $('#scList').innerHTML=a.length?a.map((x,i)=>`<div class="sc"><b>${esc(x.k)}</b><span>${esc(x.v.replace(/\s+/g,' '))}</span><button data-e="${i}" aria-label="تعديل">${I('edit')}</button><button class="del" data-d="${i}" aria-label="حذف">${I('trash')}</button></div>`).join(''):'<div class="empty">لا توجد اختصارات بعد</div>';
    $('#scList').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{const x=a[+b.dataset.e];edit=+b.dataset.e;$('#scK').value=x.k;$('#scV').value=x.v;$('#scSave').textContent='حفظ التعديل';$('#scTitle').textContent='تعديل اختصار';$('#scCancel').style.display='';$('#subBody').scrollTop=0});
-   $('#scList').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const x=a.slice();x.splice(+b.dataset.d,1);set('shortcuts',x);if(edit>=0)reset();draw()})};
+   $('#scList').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const i=+b.dataset.d,it=a[i];askConfirm('هل أنت متأكد من حذف هذا الاختصار؟',it?(it.k+' — '+it.v.slice(0,60)):'','نعم، احذف',()=>{const x=a.slice();x.splice(i,1);set('shortcuts',x);if(edit>=0)reset();draw();toast('تم الحذف')})})};
   const so=B.querySelector('input[data-k="scOn"]'),sp=B.querySelector('input[data-k="scSpace"]');
   const syncSp=()=>{if(!so||!sp)return;sp.disabled=!so.checked;const r=sp.closest('label');if(r)r.style.opacity=so.checked?'':'.45'};
   syncSp();if(so)so.addEventListener('change',syncSp);
@@ -2210,7 +2243,9 @@ bind(B){
 }};
 PAGES.newtheme={title:'ثيم جديد',
 render(){
-  const bases=THEMES.filter(t=>t.bs||(isHex(t.kb)&&isHex(t.key))).sort((x,y)=>(y.bs?1:0)-(x.bs?1:0));
+  const tqBases=THEMES.filter(t=>t.sec==='tq').sort((x,y)=>(TQ_ORDER.includes(x.id)?TQ_ORDER.indexOf(x.id):99)-(TQ_ORDER.includes(y.id)?TQ_ORDER.indexOf(y.id):99));
+  const natBases=THEMES.filter(t=>t.sec!=='tq'&&(t.bs||(isHex(t.kb)&&isHex(t.key))));
+  const mkBase=t=>`<button class="tcard" data-b="${t.id}">${kbPrev(t.bs?Object.assign({},t,t.bs):t)}<span class="tn">${esc(t.name)}</span></button>`;
   return `<div class="pvw"><div class="ntbar"><button id="ntUndo" title="تراجع">${II('undo')}</button><button id="ntRedo" title="إعادة">${II('redo')}</button><span style="flex:1"></span><span class="hint2" style="margin:0" id="ntModeTag"></span></div><iframe id="ntFrame" class="ntf" src="keyboard.html?preview=1" scrolling="no" title="معاينة"></iframe></div>
   <div class="seg full" id="ntTabs"><button data-p="c" class="on">المفاتيح</button><button data-p="r">الترتيب</button><button data-p="d">الأبعاد</button><button data-p="f">الخط</button><button data-p="g">الخلفية</button><button data-p="s">الشكل</button><button data-p="b">ابدأ من ثيم</button></div>
 
@@ -2297,7 +2332,10 @@ render(){
   </div></div>
 
   <div data-pn="b" hidden><div class="hint2" style="margin-top:12px">اختر ثيماً كنقطة بداية، وبعدها عدّل ألوانه كما تحب.</div>
-    <div class="card"><div class="themes3 tbase">${bases.map(t=>`<button class="tcard" data-b="${t.id}">${kbPrev(t.bs?Object.assign({},t,t.bs):t)}<span class="tn">${esc(t.name)}</span></button>`).join('')}</div></div></div>
+    <div class="tsec">ثيمات تولقار</div>
+    <div class="card"><div class="themes3 tbase">${tqBases.map(mkBase).join('')}</div></div>
+    <div class="tsec">الثيمات الطبيعية</div>
+    <div class="card"><div class="themes3 tbase">${natBases.map(mkBase).join('')}</div></div></div>
   <div class="sbar"><input type="text" id="ntName" maxlength="20" placeholder="اسم الثيم (مثال: ثيمي الأزرق)" value="${esc(ct.name)}"><button class="btn" id="ntSave">${ct.id?'حفظ التعديل':'حفظ وتطبيق'}</button></div>`},
 bind(B){
   B.classList.add('nt');
@@ -2422,7 +2460,7 @@ bind(B){
   qa('[data-tok]').forEach(b=>b.onclick=()=>{if(!selKey)return;const i=q('#arVr');i.value=(i.value.trim()+' '+b.dataset.tok).trim();i.oninput({target:i})});
   const mv=d=>{const r=rowRef(selRow),i=r.indexOf(selKey),j=i+d;if(i<0||j<0||j>=r.length)return;[r[i],r[j]]=[r[j],r[i]];arUI();upd()};
   q('#arL').onclick=()=>mv(-1);q('#arR').onclick=()=>mv(1);
-  q('#arDel').onclick=()=>{if(!selKey||LOCK.includes(selKey))return;const r=rowRef(selRow),i=r.indexOf(selKey);if(i<0)return;r.splice(i,1);delete ct.kwid[selKey];delete ct.ksp[selKey];delete ct.vr[selKey];selKey=r[Math.min(i,r.length-1)]||null;arUI();upd()};
+  q('#arDel').onclick=()=>{if(!selKey||LOCK.includes(selKey))return;askConfirm('هل أنت متأكد من حذف هذا الزر؟','«'+(NAMES[selKey]||selKey)+'»','نعم، احذف',()=>{const r=rowRef(selRow),i=r.indexOf(selKey);if(i<0)return;r.splice(i,1);delete ct.kwid[selKey];delete ct.ksp[selKey];delete ct.vr[selKey];selKey=r[Math.min(i,r.length-1)]||null;arUI();upd()})};
   q('#arAdd').onclick=()=>{const t=q('#arNew').value.trim();if(!t||!editable())return;const r=rowRef(selRow);
     if(r.length>=(selRow===4?11:13)){toast('الصف ممتلئ');return}
     const id='x:'+t;if(r.includes(id)){toast('الزر موجود');return}
