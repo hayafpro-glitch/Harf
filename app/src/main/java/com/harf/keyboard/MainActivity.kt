@@ -598,7 +598,7 @@ class MainActivity : Activity() {
             true
         } catch (e: Exception) { false }
 
-        /** ينسخ سراً: يُعلَّم حساساً فلا يدخل سجل الحافظة، ويُمسح بعد ٣٠ ثانية إن لم يتغيّر. */
+        /** ينسخ سراً: يُعلَّم حساساً فلا يدخل سجل الحافظة، ويُمسح بعد 30 ثانية إن لم يتغيّر. */
         @JavascriptInterface
         fun copySecret(text: String): Boolean = try {
             val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
