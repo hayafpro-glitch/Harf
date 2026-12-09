@@ -3,16 +3,13 @@ package com.harf.keyboard
 /** أنماط أصوات المفاتيح وأسماء ملفاتها، مشتركة بين لوحة المفاتيح والتطبيق. */
 object KeySounds {
     const val DEFAULT = "classic"
-    val STYLES = listOf(
-        "classic", "samsung", "pixel", "macbook",
-        "luxury", "creamy", "velvet", "soft", "glass",
-        "thock", "mech", "click", "laptop", "pluck", "bubble"
-    )
+    val STYLES = listOf("classic", "modern", "soft", "crisp", "deep", "mech", "quiet")
     val KINDS = listOf("char", "space", "bksp", "enter")
 
-    /** يحوّل اسم النمط المحفوظ إلى نمط صالح: «iphone» القديم صار «soft»، وأي نمط محذوف يرجع للأساسي. */
+    /** يحوّل اسم النمط المحفوظ إلى نمط صالح مع التوافق مع الأسماء القديمة. */
     fun style(raw: String): String = when {
         raw == "iphone" -> "soft"
+        raw == "thock" -> "deep"
         raw in STYLES -> raw
         else -> DEFAULT
     }

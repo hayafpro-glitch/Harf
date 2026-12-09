@@ -561,9 +561,9 @@ const THEMES=[
  {id:'aurora',name:'أورورا',tags:'تركوازي متحرك',sec:'more',kb:'linear-gradient(125deg,#0b1d3a,#2a0f4d,#07403a)',key:'rgba(255,255,255,.16)',kt:'#f2f6ff',ac:'#4de1c1',at:'#02201a',star:1},
  {id:'neon',name:'نيون',tags:'وردي متحرك توهج',sec:'more',kb:'#0a0a12',key:'#15151f',kt:'#f4f4ff',ac:'#ff3df0',at:'#16001a',star:1}
 ];
-const SOUND_STYLES=['classic','samsung','pixel','macbook','luxury','creamy','velvet','soft','glass','thock','mech','click','laptop','pluck','bubble'];
-/* يرحّل أسماء الأنماط القديمة: iphone صار soft، وأي نمط محذوف يرجع للأساسي (أو لاتباع العام في المفاتيح الفردية) */
-function fixSound(o){['soundStyle','soundStyleLetters','soundStyleSpace','soundStyleDelete','soundStyleEnter','soundStyleToolbar'].forEach(k=>{const v=o[k];if(v===undefined)return;o[k]=v==='iphone'?'soft':(SOUND_STYLES.includes(v)||(k!=='soundStyle'&&v==='inherit'))?v:(k==='soundStyle'?'classic':'inherit')});return o}
+const SOUND_STYLES=['classic','modern','soft','crisp','deep','mech','quiet'];
+/* يرحّل أسماء الأنماط القديمة: iphone صار soft، thock صار deep، وأي نمط محذوف يرجع للأساسي */
+function fixSound(o){['soundStyle','soundStyleLetters','soundStyleSpace','soundStyleDelete','soundStyleEnter','soundStyleToolbar'].forEach(k=>{const v=o[k];if(v===undefined)return;o[k]=v==='iphone'?'soft':v==='thock'?'deep':(SOUND_STYLES.includes(v)||(k!=='soundStyle'&&v==='inherit'))?v:(k==='soundStyle'?'classic':'inherit')});return o}
 const D={oh:'off',lang:'ar',digits:'western',sound:true,soundStyle:'classic',soundStyleLetters:'inherit',soundStyleSpace:'inherit',soundStyleDelete:'inherit',soundStyleEnter:'inherit',soundStyleToolbar:'inherit',soundVolume:65,soundLetters:true,soundSpace:true,soundDelete:true,soundEnter:true,soundToolbar:true,vibrate:false,vibrateAdaptive:true,vibrateGestures:true,vibrateLetters:true,vibrateSpace:true,vibrateDelete:true,vibrateEnter:true,vibrateToolbar:true,vibrateStyle:'medium',vibrateIntensity:70,vibrateCustomMs:12,preview:true,theme:'tolqar',kh:55,bkSwipe:true,cursorSens:1,khl:100,kr:-1,kbot:0,kop:100,kbr:false,k3d:false,kgl:'off',tbs:100,gx:-1,gy:-1,rw:[100,100,100,100,100],dblSpace:true,numRow:true,kw:100,fs:100,al:'center',tbMode:'auto',fx:'pop',anim:true,
   phrases:[],phraseGroups:null,shortcuts:[],userWords:[],trChip:true,trFloat:false,trTo:'auto',trTarget:'auto',trSide:'right',trY:30,trSize:1,trHide:8,
   learn:true,incognito:false,sgShow:true,sgAuto:true,sgStay:true,sgWords:true,sgNext:true,sgEmoji:true,autoFix:true,appGlass:true,arabizi:false,autoCap:true,kashEnter:true,kafSwap:true,scOn:true,scSpace:true,
@@ -921,7 +921,7 @@ function renderCustom(){
 
 /* ---------- المزيد ---------- */
 const NEWS=[
- ['التراجع الذكي والحساب الفوري والأصوات','جديد: 6 أنماط أصوات مطوّرة ومصنّفة (سامسونج Galaxy، جوجل بيكسل، ماك بوك، فخامة تولقار، كريمي، مخملي هادئ) مع تحميل فوري للأصوات بدون ثقل. وتراجع فوري عن الحذف بالسحب من شريط الاقتراحات مع زري «تراجع» و«إعادة»، وحساب فوري عند كتابة «=»، وسجل الحاسبة، وفلترة ذكية للحافظة، و6 أدوات نص جديدة، و3 ثيمات حصرية.'],
+ ['التراجع الذكي والحساب الفوري والأصوات','جديد: 7 أنماط أصوات واقعية ومرتّبة (كلاسيك، حديث، ناعم، واضح، عميق، ميكانيكي، هادئ) بنقرات فيزيائية طبيعية وتحميل فوري بدون ثقل. وتراجع فوري عن الحذف بالسحب من شريط الاقتراحات مع زري «تراجع» و«إعادة»، وحساب فوري عند كتابة «=»، وسجل الحاسبة، وفلترة ذكية للحافظة، و6 أدوات نص جديدة، و3 ثيمات حصرية.'],
  ['مركز الأدوات والزخرفة','زر الإعدادات في الكيبورد صار «مركز أدوات»: شبكة اختصارات سريعة (الحافظة، العبارات، الملصقات، الترجمة، الحاسبة، كلمات المرور…) ومفاتيح تبديل للصوت والاهتزاز وصف الأرقام. وجديد: «الزخرفة» تحوّل النص المحدد أو آخر سطر إلى أنماط عربية (مطوّل، نجوم، قرآني، تاج…) وإنجليزية (Bold، Script، Fraktur…).'],
  ['استوديو الملصقات','جديد: اصنع ملصقاتك الخاصة من صورة أو لقطة فيديو أو كلمات، بأشكال وإطارات وخطوط عربية، واحفظها في «ملصقاتي». وفي الكيبورد لوحة ملصقات جديدة (الأخيرة، المفضلة، الكل…) تُرسل الملصق صورةً مباشرة إلى المحادثة، مع ملصقات بداية عربية جاهزة.'],
  ['قسم «الإيماءات»','صار الكتابة بالسحب وتحريك المؤشر والحذف بالسحب في صفحة واحدة مرتّبة، ومعها قسم «السحب واللمس والاهتزاز» في المميزات. جديد: حذف كلمة كاملة بسحب مفتاح الحذف، وضبط سرعة المؤشر.'],
@@ -1090,11 +1090,7 @@ tbar:{title:'ترتيب الأشرطة',render:()=>`
  <button class="btn ghost" id="tbeReset" style="margin:16px 0 8px;width:100%">إرجاع الترتيب الأساسي</button>`,bind:B=>tbeBind(B)},
 
 soundpro:{title:'صوت كيبورد تولقار برو',render:()=>{
- const SN=[
-  ['classic','كلاسيك (آيفون)'],['samsung','سامسونج (Galaxy)'],['pixel','جوجل بيكسل'],['macbook','ماك بوك (Magic)'],
-  ['luxury','فخامة (تولقار برو)'],['creamy','كريمي (هيبة)'],['velvet','مخملي هادئ'],['soft','ناعم'],['glass','زجاج'],
-  ['thock','ثوك'],['mech','ميكانيكي'],['click','نقرة'],['laptop','لابتوب'],['pluck','وتر'],['bubble','فقاعة']
- ];
+ const SN=[['classic','كلاسيك'],['modern','حديث'],['soft','ناعم'],['crisp','واضح'],['deep','عميق'],['mech','ميكانيكي'],['quiet','هادئ']];
  const KEYS=[['Letters','الحروف والأرقام'],['Space','المسافة'],['Delete','الحذف'],['Enter','Enter'],['Toolbar','شريط الأدوات']];
  const tbtn='border:1px solid var(--line);background:var(--key2);color:var(--accent);border-radius:10px;padding:8px 11px;font:inherit';
  const soundRow=([s,t])=>{const cur=D['soundStyle'+s]||'inherit';return `<div class="row"><span>${t}</span><span style="display:flex;align-items:center;gap:8px"><select data-sel="soundStyle${s}" style="max-width:124px"><option value="inherit" ${cur==='inherit'?'selected':''}>اتباع العام</option>${SN.map(([v,n])=>`<option value="${v}" ${cur===v?'selected':''}>${n}</option>`).join('')}</select><button type="button" data-test="${s}" aria-label="تجربة" style="${tbtn}">▶</button><input type="checkbox" data-k="sound${s}" ${D['sound'+s]?'checked':''}></span></div>`};
@@ -1128,33 +1124,20 @@ soundpro:{title:'صوت كيبورد تولقار برو',render:()=>{
  ${info('تُحفظ الاختيارات على جهازك. شدة الاهتزاز تعتمد على عتاد الهاتف، وبعض الأجهزة لا تدعم التحكم بالشدة.','info')}
  `},bind:B=>{
  const names={
-  classic:['كلاسيك (آيفون)','صوت كيبورد آيفون الكلاسيكي الواضح والمريح'],
-  samsung:['سامسونج (Galaxy)','نقرة سامسونج One UI الدافئة بطابع مائي ناعم'],
-  pixel:['جوجل بيكسل','نقرة Gboard الحديثة السريعة والمطاطية بدون إزعاج'],
-  macbook:['ماك بوك (Magic)','تكة لوحة مفاتيح ماك بوك الألمنيوم الدقيقة والراقية'],
-  luxury:['فخامة (تولقار برو)','توازن راقٍ بين الدفء والهيبة والوضوح لكل مفتاح'],
-  creamy:['كريمي (هيبة)','صوت كيبورد مخصص بـ Foam دافئ ومخملي ومريح جداً'],
-  velvet:['مخملي هادئ','هادئ للغاية وفخم للكتابة الليلية والاجتماعات'],
-  soft:['ناعم','نقرة ناعمة ومريحة للأذن'],
-  glass:['زجاج','رنين زجاجي ناعم وراقٍ'],
-  thock:['ثوك','صوت عميق ودافئ مثل الكيبوردات المخصصة'],
-  mech:['ميكانيكي','تكّة كيبورد ميكانيكي حادّة ومنعشة'],
-  click:['نقرة','تكة ناعمة وواضحة بطابع راقٍ'],
-  laptop:['لابتوب','نقرة خفيفة وسريعة مثل لوحات اللابتوب'],
-  pluck:['وتر','نغمة وتر قصيرة وجميلة'],
-  bubble:['فقاعة','نقطة ماء ناعمة وهادئة']
+  classic:['كلاسيك','صوت لوحة مفاتيح كلاسيكي واضح ومريح'],
+  modern:['حديث','نقرة نظام حديثة ناعمة ومتوازنة'],
+  soft:['ناعم','نقرة خفيفة ومريحة للكتابة الطويلة'],
+  crisp:['واضح','نقرة دقيقة وسريعة بطابع حادّ'],
+  deep:['عميق','صوت دافئ وعميق يشبه الكيبوردات المخصصة'],
+  mech:['ميكانيكي','تكة كيبورد ميكانيكي واضحة بلمستين'],
+  quiet:['هادئ','صوت خافت جداً للكتابة الليلية والهدوء']
  };
- const SGRP=[
-  ['أصوات الشركات (Flagship)',['classic','samsung','pixel','macbook']],
-  ['هيبة وهادئة (فخامة وراحة)',['luxury','creamy','velvet','soft','glass']],
-  ['ميكانيكية ومميّزة',['thock','mech','click','laptop','pluck','bubble']]
- ];
  const KIND={Letters:'char',Space:'space',Delete:'bksp',Enter:'enter',Toolbar:'char'};
  const native=$('#soundStyleNative'),modal=$('#soundStyleModal'),cards=$('#soundStyleCards'),label=$('#soundStyleLabel');
  native.value=names[D.soundStyle]?D.soundStyle:'classic';
  const play=(kind,style)=>{const st=style==='inherit'?D.soundStyle:style;A.sound(kind,st,D.soundVolume)};
  const paint=()=>{const cur=names[D.soundStyle]?D.soundStyle:'classic';label.textContent=names[cur][0];
-  cards.innerHTML=SGRP.map(([g,list])=>`<div style="font-size:12.5px;font-weight:700;color:var(--accent);margin:10px 4px 2px">${g}</div>`+list.map(k=>`<button type="button" data-style="${k}" style="display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:right;padding:14px 15px;font-family:inherit;width:100%;border-radius:17px;border:1px solid ${cur===k?'var(--accent)':'var(--line)'};background:${cur===k?'color-mix(in srgb,var(--accent) 16%,var(--panel))':'var(--key2)'};color:var(--text)"><span><b style="display:block;font-size:15px;font-family:inherit">${names[k][0]}</b><small style="display:block;color:var(--muted);margin-top:4px;font-size:12px">${names[k][1]}</small></span><span style="color:${cur===k?'var(--accent)':'var(--muted)'};font-size:20px">${cur===k?'✓':'◯'}</span></button>`).join('')).join('');
+  cards.innerHTML=Object.keys(names).map(k=>`<button type="button" data-style="${k}" style="display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:right;padding:15px;font-family:inherit;width:100%;border-radius:17px;border:1px solid ${cur===k?'var(--accent)':'var(--line)'};background:${cur===k?'color-mix(in srgb,var(--accent) 16%,var(--panel))':'var(--key2)'};color:var(--text)"><span><b style="display:block;font-size:15px;font-family:inherit">${names[k][0]}</b><small style="display:block;color:var(--muted);margin-top:4px;font-size:12px">${names[k][1]}</small></span><span style="color:${cur===k?'var(--accent)':'var(--muted)'};font-size:20px">${cur===k?'✓':'◯'}</span></button>`).join('');
   cards.querySelectorAll('[data-style]').forEach(b=>b.onclick=()=>{const k=b.dataset.style;native.value=k;native.dispatchEvent(new Event('change',{bubbles:true}));paint();play('char',k)})};
  paint();
  $('#soundStylePick').onclick=()=>{paint();modal.style.display='flex'};

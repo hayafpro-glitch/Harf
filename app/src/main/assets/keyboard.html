@@ -616,7 +616,7 @@ function makeMock(){
     redo:()=>{try{return document.execCommand('redo')}catch(e){return false}},
     vibrate:ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}},
     vibrateWithIntensity:(ms,intensity)=>{try{if(window.Android&&typeof window.Android.vibrateWithIntensity==='function')window.Android.vibrateWithIntensity(ms,intensity);else navigator.vibrate&&navigator.vibrate(ms)}catch(e){}},
-    sound:(k,style,volume)=>{try{if(window.Harf&&typeof window.Harf.sound==='function'){window.Harf.sound(k,style,volume);return}ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),c=ac.currentTime;const f={space:style==='glass'?1200:950,bksp:720,enter:620}[k]||({classic:1650,samsung:720,pixel:480,macbook:1320,luxury:410,creamy:290,velvet:340,soft:1900,click:1450,mech:1150,thock:520,laptop:1350,glass:2100,pluck:1700,bubble:760}[style]||1350);o.type=(style==='glass'||style==='soft'||style==='bubble'||style==='velvet'||style==='samsung'||style==='creamy')?'sine':style==='mech'?'square':'triangle';o.frequency.setValueAtTime(f,c);g.gain.setValueAtTime(Math.max(.001,(volume||60)/100*.035),c);g.gain.exponentialRampToValueAtTime(.0001,c+.045);o.connect(g).connect(ac.destination);o.start(c);o.stop(c+.07)}catch(e){}},
+    sound:(k,style,volume)=>{try{if(window.Harf&&typeof window.Harf.sound==='function'){window.Harf.sound(k,style,volume);return}ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),c=ac.currentTime;const f={space:900,bksp:680,enter:620}[k]||({classic:1650,modern:1100,soft:820,crisp:2200,deep:540,mech:1450,quiet:580}[style]||1350);o.type=(style==='soft'||style==='quiet'||style==='deep')?'sine':style==='mech'?'square':'triangle';o.frequency.setValueAtTime(f,c);g.gain.setValueAtTime(Math.max(.001,(volume||60)/100*.035),c);g.gain.exponentialRampToValueAtTime(.0001,c+.035);o.connect(g).connect(ac.destination);o.start(c);o.stop(c+.05)}catch(e){}},
     stickerList:()=>'[]',stickerSend:()=>'fail',
     setHeight:()=>{},hide:()=>toast('إخفاء اللوحة'),picker:()=>toast('قائمة لوحات المفاتيح'),nextKeyboard:()=>{}
   };
@@ -625,8 +625,8 @@ function makeMock(){
 /* ---------- state ---------- */
 const S={lang:'ar',mode:'letters',shift:0,digits:'western',sound:true,soundStyle:'classic',soundStyleLetters:'inherit',soundStyleSpace:'inherit',soundStyleDelete:'inherit',soundStyleEnter:'inherit',soundStyleToolbar:'inherit',soundVolume:65,soundLetters:true,soundSpace:true,soundDelete:true,soundEnter:true,soundToolbar:true,vibrate:false,vibrateAdaptive:true,vibrateGestures:true,vibrateLetters:true,vibrateSpace:true,vibrateDelete:true,vibrateEnter:true,vibrateToolbar:true,vibrateStyle:'medium',vibrateIntensity:70,vibrateCustomMs:12,preview:true,theme:'tolqar',kh:55,dblSpace:true,numRow:true,kw:100,fs:100,al:'center',tbMode:'auto',fx:'pop',anim:true,trChip:true,arabizi:false,trTo:'auto',phrases:[],shortcuts:[],userWords:[],trTarget:'auto',kind:'text',enter:'enter',oh:'off'};
 const store={get:(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set:(k,v)=>{if(PREVIEW)return;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const SOUND_STYLES=['classic','samsung','pixel','macbook','luxury','creamy','velvet','soft','glass','thock','mech','click','laptop','pluck','bubble'];
-function fixSound(o){['soundStyle','soundStyleLetters','soundStyleSpace','soundStyleDelete','soundStyleEnter','soundStyleToolbar'].forEach(k=>{const v=o[k];if(v===undefined)return;o[k]=v==='iphone'?'soft':(SOUND_STYLES.includes(v)||(k!=='soundStyle'&&v==='inherit'))?v:(k==='soundStyle'?'classic':'inherit')});return o}
+const SOUND_STYLES=['classic','modern','soft','crisp','deep','mech','quiet'];
+function fixSound(o){['soundStyle','soundStyleLetters','soundStyleSpace','soundStyleDelete','soundStyleEnter','soundStyleToolbar'].forEach(k=>{const v=o[k];if(v===undefined)return;o[k]=v==='iphone'?'soft':v==='thock'?'deep':(SOUND_STYLES.includes(v)||(k!=='soundStyle'&&v==='inherit'))?v:(k==='soundStyle'?'classic':'inherit')});return o}
 function loadPrefs(){try{Object.assign(S,JSON.parse(A.loadSettings()||'{}'))}catch(e){}fixSound(S);try{snap()}catch(e){}}
 loadPrefs();
 S.mode='letters';S.shift=0;
@@ -2565,8 +2565,8 @@ function clMenu(it){
   const act=document.createElement('div');act.className='cl-a';
   const ins=['send','إدراج',()=>{insert(it.v);updateSugg()}];
   const items=it.sc!=null
-    ?[['trash','حذف',()=>scDel(it)],['edit','تعديل',()=>scEditStart(it)],ins]
-    :[['trash','حذف',()=>clDel(it)],
+    ?[['trash','حذف',()=>{clConfirm={it}}],['edit','تعديل',()=>scEditStart(it)],ins]
+    :[['trash','حذف',()=>{clConfirm={it}}],
       ['share','مشاركة',()=>{if(A.shareText)A.shareText(it.v);else toast('المشاركة غير متاحة')}],
       ['edit','تعديل',()=>clEditStart(it)],
       ['pin',it.p?'إلغاء التثبيت':'تثبيت',()=>{it.p=!it.p}],
@@ -2574,7 +2574,7 @@ function clMenu(it){
   items.forEach(([ic,lab,fn])=>{
     const b=document.createElement('button');b.type='button';b.title=lab;b.setAttribute('aria-label',lab);b.innerHTML=kic(ic);
     if(ic==='pin'&&it.p)b.classList.add('on');
-    tap(b,()=>{fn();if(!EDIT){clOpen=null;saveCL();render()}});act.appendChild(b)});
+    tap(b,()=>{fn();if(!EDIT){clOpen=null;if(!clConfirm)saveCL();render()}});act.appendChild(b)});
   return act;
 }
 /* حذف كل عناصر القسم بعد التأكيد (المثبّتة تبقى) */
@@ -2584,17 +2584,32 @@ function clTrashAsk(){
   clOpen=null;clConfirm=true;render();
 }
 function clTrashDo(){
+  if(clConfirm&&clConfirm.it){
+    const it=clConfirm.it;clConfirm=false;
+    if(it.sc!=null)scDel(it);else{clDel(it);saveCL()}
+    clOpen=null;render();return;
+  }
   clConfirm=false;CL[clCat]=clList(clCat).filter(x=>x.p);saveCL();
   clOpen=null;clScroll=0;toast('تم الحذف');render();
 }
 function clConfirmBox(){
-  const pinned=clList(clCat).filter(x=>x.p).length;
-  const msg=clCat==='الحافظة'?'هل أنت متأكد من حذف كل الحافظة؟':'هل أنت متأكد من حذف كل عناصر «'+clCat+'»؟';
-  const sub=pinned?'العناصر المثبّتة ('+dig(String(pinned))+') ستبقى':(CPRE[clCat]?'العناصر الجاهزة ستبقى':'');
+  const one=clConfirm&&clConfirm.it;
+  let msg,sub,yesLab;
+  if(one){
+    msg=one.sc!=null?'هل أنت متأكد من حذف هذا الاختصار؟':'هل أنت متأكد من حذف هذا العنصر؟';
+    const prev=((one.t?one.t+': ':'')+(one.v||'')).replace(/\s+/g,' ').trim();
+    sub=prev.slice(0,70)+(prev.length>70?'…':'');
+    yesLab='نعم، احذف';
+  }else{
+    const pinned=clList(clCat).filter(x=>x.p).length;
+    msg=clCat==='الحافظة'?'هل أنت متأكد من حذف كل الحافظة؟':'هل أنت متأكد من حذف كل عناصر «'+clCat+'»؟';
+    sub=pinned?'العناصر المثبّتة ('+dig(String(pinned))+') ستبقى':(CPRE[clCat]?'العناصر الجاهزة ستبقى':'');
+    yesLab='نعم، احذف الكل';
+  }
   const d=document.createElement('div');d.className='cl-conf';
   d.innerHTML='<div class="cl-cm">'+esc(msg)+'</div>'+(sub?'<div class="cl-cs">'+esc(sub)+'</div>':'');
   const r=document.createElement('div');r.className='cl-cb';
-  const yes=document.createElement('button');yes.type='button';yes.className='yes';yes.textContent='نعم، احذف الكل';
+  const yes=document.createElement('button');yes.type='button';yes.className='yes';yes.textContent=yesLab;
   const no=document.createElement('button');no.type='button';no.textContent='إلغاء';
   tap(yes,()=>{tick('char');clTrashDo()});tap(no,()=>{tick('char');clConfirm=false;render()});
   r.append(yes,no);d.appendChild(r);
