@@ -2167,7 +2167,7 @@ const TBI={
  redo:{t:"إعادة",i:'<path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>'},
  langEn:{t:"English",i:'<circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5a14.5 14.5 0 0 1 0 19M12 2.5a14.5 14.5 0 0 0 0 19"/>'}
 };
-const TB_DEF1=['hide','selectall','copy','cut','paste','delword','theme','pad'],TB_DEF2=['settings','clip','emoji','phrases','harakat','translate','langAr','langEn'],TB_MAX=8;
+const TB_DEF1=['hide','selectall','copy','cut','paste','delword','theme','pad'],TB_DEF2=['settings','clip','emoji','phrases','harakat','translate','langAr','langEn'],TB_MAX=10;
 /* أزرار الشريطين وترتيبها: من الإعدادات (tb1 / tb2)، وما لم يُذكر فيهما يكون مخفياً */
 function tbLists(){
   const ok=a=>Array.isArray(a)?a.filter(x=>typeof x==='string'&&TBI[x]):null;

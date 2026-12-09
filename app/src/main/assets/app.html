@@ -570,7 +570,7 @@ html.glass[data-mode="light"] .btn.ghost,html.glass[data-mode="light"] .btn.off,
       <div id="obGVis"><div class="ob-sw"></div></div>
     </div>
     <button type="button" class="ob-btn" id="obS2"><span style="display:flex;align-items:center;gap:10px"><span class="ob-ic" id="obI2">٢</span><span id="obT2">٢. اختيار كيبورد تولقار برو</span></span><span id="obA2">‹</span></button>
-    <div class="ob-foot">TOLQAR Keyboard Pro · v1.0.50</div>
+    <div class="ob-foot">TOLQAR Keyboard Pro · v1.0.52</div>
   </div>
 </div>
 
@@ -1214,7 +1214,7 @@ const TBP={
  pad:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M12 8v8M8 12h8M10 10l-2 2 2 2M14 10l2 2-2 2"/>',
 langEn:'<circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5a14.5 14.5 0 0 1 0 19M12 2.5a14.5 14.5 0 0 0 0 19"/>'
 };
-const TBDEF=[['hide','selectall','copy','cut','paste','delword','theme','pad'],['settings','clip','emoji','phrases','harakat','translate','langAr','langEn']],TBCAP=8;
+const TBDEF=[['hide','selectall','copy','cut','paste','delword','theme','pad'],['settings','clip','emoji','phrases','harakat','translate','langAr','langEn']],TBCAP=10;
 
 function tbeLists(){
   let a=Array.isArray(D.tb1)?D.tb1.filter(x=>TBS[x]):null,b=Array.isArray(D.tb2)?D.tb2.filter(x=>TBS[x]):null;
@@ -1233,24 +1233,24 @@ function tbeBind(B){
     n.hidden=all.includes('langAr')||all.includes('langEn')};
   const drawDup=()=>{
     const box=B.querySelector('#tbeDup');if(!box)return;
-    const [a,b]=tbeLists(),active=[...new Set([...a,...b])];
-    active.sort((x,y)=>(x==='clip'?-1:y==='clip'?1:0));
-    if(!active.length){box.innerHTML='<div class="empty">أضف أزراراً للأشرطة أولاً</div>';return}
-    box.innerHTML=active.map(id=>{
+    const [a,b]=tbeLists();
+    const all=Object.keys(TBS).sort((x,y)=>(x==='clip'?-1:y==='clip'?1:0));
+    box.innerHTML=all.map(id=>{
       const in1=a.includes(id),in2=b.includes(id),both=in1&&in2;
       const ico=TBX[id]?'<b>'+TBX[id]+'</b>':'<svg viewBox="0 0 24 24">'+TBP[id]+'</svg>';
-      const sub=both?'موجود في الشريط الأول والثاني':(in1?'موجود في الشريط الأول':'موجود في الشريط الثاني');
+      const sub=both?'موجود في الشريطين':(in1?'موجود في الشريط الأول':in2?'موجود في الشريط الثاني':'مخفي — اختر شريطاً لإضافته');
       const act=both?`<button type="button" class="tbe-dup-b both" data-dup="${id}" data-to="0">في الشريطين ✓</button>`
+        :(!in1&&!in2?`<span style="display:flex;gap:5px"><button type="button" class="tbe-dup-b" data-dup="${id}" data-to="1">+ للشريط ١</button><button type="button" class="tbe-dup-b" data-dup="${id}" data-to="2">+ للشريط ٢</button></span>`
         :(in1?`<button type="button" class="tbe-dup-b" data-dup="${id}" data-to="2">+ للشريط ٢</button>`
-        :`<button type="button" class="tbe-dup-b" data-dup="${id}" data-to="1">+ للشريط ١</button>`);
+        :`<button type="button" class="tbe-dup-b" data-dup="${id}" data-to="1">+ للشريط ١</button>`));
       return `<div class="tbe-dup-row"><div class="tbe-dup-l"><span class="tbe-dup-ico">${ico}</span><div><span class="tbe-dup-t">${esc(TBS[id])}</span><span class="tbe-dup-sub">${sub}</span></div></div>${act}</div>`;
     }).join('');
     box.querySelectorAll('[data-dup]').forEach(btn=>btn.onclick=()=>{
       const id=btn.dataset.dup,to=+btn.dataset.to;
       let [l1,l2]=tbeLists();
-      if(to===1){if(l1.length>=TBCAP){toast('الشريط الأول ممتلئ (الحد الأقصى ٨ أزرار)');return}l1=[...l1,id];set('tb1',l1);draw();toast('تم تكرار «'+TBS[id]+'» في الشريط الأول')}
-      else if(to===2){if(l2.length>=TBCAP){toast('الشريط الثاني ممتلئ (الحد الأقصى ٨ أزرار)');return}l2=[...l2,id];set('tb2',l2);draw();toast('تم تكرار «'+TBS[id]+'» في الشريط الثاني')}
-      else{l2=l2.filter(x=>x!==id);set('tb2',l2);draw();toast('تمت إزالة النسخة المكررة من الشريط الثاني')}
+      if(to===1){if(l1.length>=TBCAP){toast('الشريط الأول ممتلئ (الحد الأقصى ١٠ أزرار)');return}l1=[...l1,id];set('tb1',l1);set('tb2',l2);draw();toast('تم تكرار «'+TBS[id]+'» في الشريط الأول')}
+      else if(to===2){if(l2.length>=TBCAP){toast('الشريط الثاني ممتلئ (الحد الأقصى ١٠ أزرار)');return}l2=[...l2,id];set('tb1',l1);set('tb2',l2);draw();toast('تم تكرار «'+TBS[id]+'» في الشريط الثاني')}
+      else{l2=l2.filter(x=>x!==id);set('tb1',l1);set('tb2',l2);draw();toast('تمت إزالة النسخة المكررة من الشريط الثاني')}
     });
   };
   const commit=()=>{set('tb1',read(zones[0]));set('tb2',read(zones[1]));draw()};
