@@ -838,7 +838,7 @@ const ICO=n=>`<span class="ico">${I(n)}</span>`;
 const II=n=>`<svg class="in" viewBox="0 0 24 24">${IC[n]}</svg>`;
 
 /* ---------- أدوات واجهة ---------- */
-let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),1700)}
+let tt;function toast(m){const t=$('#toast');t.textContent=window.T?T(m):m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),1700)}
 function toggle(k,label,sub){return `<label class="row"><div>${label}${sub?`<small>${sub}</small>`:''}</div><input type="checkbox" data-k="${k}" ${D[k]?'checked':''}></label>`}
 function range(k,label,min,max,unit,step,fmt){return `<div class="row"><span>${label}</span><span style="display:flex;align-items:center;gap:8px"><input type="range" data-k="${k}" data-fmt="${fmt||''}" data-unit="${unit||''}" min="${min}" max="${max}" step="${step||1}" value="${D[k]}"><span class="val" id="v-${k}">${fmt==='x'?'×'+(+D[k]).toFixed(1):D[k]+(unit||'')}</span></span></div>`}
 function seg(k,label,opts){return `<div class="row"><span>${label}</span><div class="seg" data-seg="${k}">${opts.map(([v,t])=>`<button data-v="${v}" class="${D[k]===v?'on':''}">${t}</button>`).join('')}</div></div>`}
