@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">TOLQAR Keyboard Pro</string>
+    <string name="subtype_ar">العربية</string>
+    <string name="subtype_en">English</string>
     <string name="autofill_label">Passwords · TOLQAR</string>
 </resources>

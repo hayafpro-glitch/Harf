@@ -498,6 +498,10 @@ input[type=range]{accent-color:var(--accent);width:140px}
 .sugg button.mchip::before{display:none}
 .dec-rst{flex:0 0 auto;height:var(--kh);border:1px solid var(--accent);border-radius:var(--kr);background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);font:inherit;font-size:13px;font-weight:700;padding:0 12px}
 .dec-rst.press{filter:brightness(1.15)}
+/* ---- Bilingual LTR panel support ---- */
+html[dir="ltr"] body{font-family:var(--ff,'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI','Roboto','IBM Plex Sans Arabic',sans-serif)}
+html[dir="ltr"] .cl-tabs,html[dir="ltr"] .cl-flt,html[dir="ltr"] .cl-eh,html[dir="ltr"] .cl-cb,html[dir="ltr"] .ph-cats,html[dir="ltr"] .ph-strip,html[dir="ltr"] .ph-menu,html[dir="ltr"] .cpad,html[dir="ltr"] .calc-hist{direction:ltr}
+html[dir="ltr"] .sugg.sg.ov{-webkit-mask-image:linear-gradient(to left,transparent 0,#000 22px);mask-image:linear-gradient(to left,transparent 0,#000 22px)}
 </style>
 </head>
 <body>
@@ -532,6 +536,7 @@ input[type=range]{accent-color:var(--accent);width:140px}
   </div>
 </div>
 
+<script src="i18n.js"></script>
 <script src="lexicon.js"></script>
 <script src="emoji.js"></script>
 <script src="lib.js"></script>
@@ -623,14 +628,14 @@ function makeMock(){
 }
 
 /* ---------- state ---------- */
-const S={lang:'ar',mode:'letters',shift:0,digits:'western',sound:true,soundStyle:'classic',soundStyleLetters:'inherit',soundStyleSpace:'inherit',soundStyleDelete:'inherit',soundStyleEnter:'inherit',soundStyleToolbar:'inherit',soundVolume:65,soundLetters:true,soundSpace:true,soundDelete:true,soundEnter:true,soundToolbar:true,vibrate:false,vibrateAdaptive:true,vibrateGestures:true,vibrateLetters:true,vibrateSpace:true,vibrateDelete:true,vibrateEnter:true,vibrateToolbar:true,vibrateStyle:'medium',vibrateIntensity:70,vibrateCustomMs:12,preview:true,theme:'tolqar',kh:55,dblSpace:true,numRow:true,kw:100,fs:100,al:'center',tbMode:'auto',fx:'pop',anim:true,trChip:true,arabizi:false,trTo:'auto',phrases:[],shortcuts:[],userWords:[],trTarget:'auto',kind:'text',enter:'enter',oh:'off'};
+const S={lang:'ar',uiLang:'auto',mode:'letters',shift:0,digits:'western',sound:true,soundStyle:'classic',soundStyleLetters:'inherit',soundStyleSpace:'inherit',soundStyleDelete:'inherit',soundStyleEnter:'inherit',soundStyleToolbar:'inherit',soundVolume:65,soundLetters:true,soundSpace:true,soundDelete:true,soundEnter:true,soundToolbar:true,vibrate:false,vibrateAdaptive:true,vibrateGestures:true,vibrateLetters:true,vibrateSpace:true,vibrateDelete:true,vibrateEnter:true,vibrateToolbar:true,vibrateStyle:'medium',vibrateIntensity:70,vibrateCustomMs:12,preview:true,theme:'tolqar',kh:55,dblSpace:true,numRow:true,kw:100,fs:100,al:'center',tbMode:'auto',fx:'pop',anim:true,trChip:true,arabizi:false,trTo:'auto',phrases:[],shortcuts:[],userWords:[],trTarget:'auto',kind:'text',enter:'enter',oh:'off'};
 const store={get:(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set:(k,v)=>{if(PREVIEW)return;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const SOUND_STYLES=['classic','modern','soft','crisp','deep','mech','quiet'];
 function fixSound(o){['soundStyle','soundStyleLetters','soundStyleSpace','soundStyleDelete','soundStyleEnter','soundStyleToolbar'].forEach(k=>{const v=o[k];if(v===undefined)return;o[k]=v==='iphone'?'soft':v==='thock'?'deep':(SOUND_STYLES.includes(v)||(k!=='soundStyle'&&v==='inherit'))?v:(k==='soundStyle'?'classic':'inherit')});return o}
-function loadPrefs(){try{Object.assign(S,JSON.parse(A.loadSettings()||'{}'))}catch(e){}fixSound(S);try{snap()}catch(e){}}
+function loadPrefs(){try{Object.assign(S,JSON.parse(A.loadSettings()||'{}'))}catch(e){}fixSound(S);try{if(window.TQI18N)TQI18N.apply(S.uiLang||'auto',{silent:true})}catch(e){}try{snap()}catch(e){}}
 loadPrefs();
 S.mode='letters';S.shift=0;
-const SAVE_KEYS=['lang','digits','sound','soundStyle','soundStyleLetters','soundStyleSpace','soundStyleDelete','soundStyleEnter','soundStyleToolbar','soundVolume','soundLetters','soundSpace','soundDelete','soundEnter','soundToolbar','vibrate','vibrateAdaptive','vibrateGestures','vibrateLetters','vibrateSpace','vibrateDelete','vibrateEnter','vibrateToolbar','vibrateStyle','vibrateIntensity','vibrateCustomMs','preview','theme','kh','dblSpace','numRow','kw','fs','al','tbMode','fx','anim','trChip','arabizi','trTo','phrases','oh'];
+const SAVE_KEYS=['lang','uiLang','digits','sound','soundStyle','soundStyleLetters','soundStyleSpace','soundStyleDelete','soundStyleEnter','soundStyleToolbar','soundVolume','soundLetters','soundSpace','soundDelete','soundEnter','soundToolbar','vibrate','vibrateAdaptive','vibrateGestures','vibrateLetters','vibrateSpace','vibrateDelete','vibrateEnter','vibrateToolbar','vibrateStyle','vibrateIntensity','vibrateCustomMs','preview','theme','kh','dblSpace','numRow','kw','fs','al','tbMode','fx','anim','trChip','arabizi','trTo','phrases','oh'];
 let SNAP={};
 function snap(){SNAP={};SAVE_KEYS.forEach(k=>{SNAP[k]=JSON.stringify(S[k])})}
 /* يحفظ فقط ما تغيّر هنا، فلا تُكتب قيم قديمة فوق تغييرات أجراها التطبيق */
@@ -1038,7 +1043,7 @@ function tick(kind,quiet){
   if(S.sound&&sndKey&&S[sndKey]!==false){const styleKey={char:'soundStyleLetters',space:'soundStyleSpace',bksp:'soundStyleDelete',enter:'soundStyleEnter',toolbar:'soundStyleToolbar'}[kind];const style=(S[styleKey]&&S[styleKey]!=='inherit')?S[styleKey]:(S.soundStyle||'classic');A.sound(kind==='toolbar'?'char':kind,style,S.soundVolume==null?65:S.soundVolume);}
 }
 let toastT;
-function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),1300)}
+function toast(m){const t=$('#toast');t.textContent=window.T?T(m):m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),1300)}
 
 /* simple tap helper for non-key buttons (works without focus juggling) */
 function tap(el,fn){
@@ -1682,6 +1687,7 @@ function buildHub(){
   [['look','الثيمات والمظهر'],['tbar','ترتيب الأشرطة'],['typing','الكتابة والاقتراحات'],['langtype','اللغات'],['shortcuts','الاختصارات'],['swipe','الإيماءات'],['soundpro','الصوت'],['copytr','انسخ وترجم']]
     .forEach(([k,n])=>mk(hs,svg(HUB_IC[k]),n,()=>openApp(k)));
   mk(hs,svg(HUB_IC.picker),'تبديل الكيبورد',()=>A.picker());
+  {const en=window.TQI18N&&TQI18N.isEn();const b=document.createElement('button');b.type='button';b.innerHTML='<span class="hi">'+svg(HUB_IC.langtype)+'</span><span data-no-i18n>'+(en?'العربية (UI)':'English (UI)')+'</span>';b.onclick=()=>{S.uiLang=en?'ar':'en';save();if(window.TQI18N)TQI18N.apply(S.uiLang);buildHub();render()};hs.appendChild(b)}
   {const b=document.createElement('button');b.type='button';b.className=S.oh&&S.oh!=='off'?'on':'';b.innerHTML='<span class="hi"><svg viewBox="0 0 24 24">'+TBI.onehand.i+'</svg></span><span>اليد الواحدة: '+(S.oh==='right'?'يمين':S.oh==='left'?'يسار':'متوقف')+'</span>';b.onclick=()=>{closeSettings();ohCycle()};hs.appendChild(b)}
   [['صوت النقر','sound'],['الاهتزاز','vibrate'],['صف الأرقام','numRow'],['معاينة الحرف','preview'],['مسافتان = نقطة','dblSpace'],['مظاهر حيّة','anim']].forEach(([n,key])=>{
     const b=document.createElement('button');b.type='button';b.className=S[key]?'on':'';b.innerHTML='<i class="dot"></i><span>'+n+'</span>';

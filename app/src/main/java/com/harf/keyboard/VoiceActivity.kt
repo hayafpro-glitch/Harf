@@ -25,19 +25,22 @@ class VoiceActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (savedInstanceState != null) return
-        val lang = intent.getStringExtra("lang") ?: "ar-SA"
+        val lang = intent.getStringExtra("lang") ?: if (Prefs.isEnglish(this)) "en-US" else "ar-SA"
+        val enPrompt = Prefs.isEnglish(this) || lang.startsWith("en", ignoreCase = true)
         val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang)
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, lang)
             putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
-            putExtra(RecognizerIntent.EXTRA_PROMPT, "تكلّم الآن")
+            putExtra(RecognizerIntent.EXTRA_PROMPT, if (enPrompt) "Speak now" else "تكلّم الآن")
         }
         try {
             @Suppress("DEPRECATION")
             startActivityForResult(i, REQ)
         } catch (e: ActivityNotFoundException) {
-            Toast.makeText(this, "الإملاء الصوتي غير متاح على هذا الجهاز", Toast.LENGTH_LONG).show()
+            val msg = if (Prefs.isEnglish(this)) "Voice dictation is unavailable on this device"
+                else "الإملاء الصوتي غير متاح على هذا الجهاز"
+            Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
             finish()
         }
     }

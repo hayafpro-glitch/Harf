@@ -244,10 +244,11 @@ class TranslateOverlay(base: Context, private val insertText: (String) -> Boolea
         }
 
         // الزر نفسه
+        val en = Prefs.isEnglish(ctx)
         val row = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            layoutDirection = if (en) View.LAYOUT_DIRECTION_LTR else View.LAYOUT_DIRECTION_RTL
             setPadding(sd(16), sd(11), sd(18), sd(11))
             elevation = dp(6).toFloat()
         }
@@ -257,7 +258,7 @@ class TranslateOverlay(base: Context, private val insertText: (String) -> Boolea
         }
         row.addView(icon, LinearLayout.LayoutParams(sd(26), sd(26)))
         val label = TextView(ctx).apply {
-            this.text = "ترجمه"
+            this.text = if (en) "Translate" else "ترجمه"
             setTextColor(p.onAcc)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f * scale)
             typeface = Typeface.DEFAULT_BOLD
@@ -455,9 +456,10 @@ class TranslateOverlay(base: Context, private val insertText: (String) -> Boolea
         val wrap = LinearLayout.LayoutParams.WRAP_CONTENT
         val match = LinearLayout.LayoutParams.MATCH_PARENT
 
+        val en = Prefs.isEnglish(ctx)
         val root = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
-            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            layoutDirection = if (en) View.LAYOUT_DIRECTION_LTR else View.LAYOUT_DIRECTION_RTL
             setPadding(dp(18), dp(10), dp(18), dp(16))
             background = GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(mix(p.panel, acc, 0.10f), p.panel)
@@ -500,13 +502,13 @@ class TranslateOverlay(base: Context, private val insertText: (String) -> Boolea
 
         val titleCol = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
         val title = TextView(ctx).apply {
-            this.text = "ترجمة تولقار"
+            this.text = if (en) "TOLQAR Translate" else "ترجمة تولقار"
             setTextColor(fg)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
             typeface = Typeface.DEFAULT_BOLD
         }
         val det = TextView(ctx).apply {
-            this.text = "الكشف عن اللغة…"
+            this.text = if (en) "Detecting language…" else "الكشف عن اللغة…"
             setTextColor(sub)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f)
         }
@@ -559,7 +561,7 @@ class TranslateOverlay(base: Context, private val insertText: (String) -> Boolea
             gravity = Gravity.CENTER_VERTICAL
         }
         val selLab = TextView(ctx).apply {
-            this.text = "الترجمة إلى"
+            this.text = if (en) "Translate to" else "الترجمة إلى"
             setTextColor(sub)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f)
         }
@@ -602,7 +604,7 @@ class TranslateOverlay(base: Context, private val insertText: (String) -> Boolea
 
         // الترجمة
         val outTv = TextView(ctx).apply {
-            this.text = "جاري الترجمة…"
+            this.text = if (en) "Translating…" else "جاري الترجمة…"
             setTextColor(fg)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 19f)
             textAlignment = View.TEXT_ALIGNMENT_TEXT_START
@@ -657,9 +659,9 @@ class TranslateOverlay(base: Context, private val insertText: (String) -> Boolea
         fun doTr() {
             val id = ++token
             val to = target
-            outTv.text = "جاري الترجمة…"
+            outTv.text = if (en) "Translating…" else "جاري الترجمة…"
             outTv.alpha = 0.55f
-            det.text = "الكشف عن اللغة…"
+            det.text = if (en) "Detecting language…" else "الكشف عن اللغة…"
             out = ""
             Thread {
                 var res: Translator.Result? = null
@@ -668,7 +670,7 @@ class TranslateOverlay(base: Context, private val insertText: (String) -> Boolea
                     if (id != token || card == null) return@post
                     val r = res
                     if (r == null) {
-                        outTv.text = "تعذّرت الترجمة، تأكد من الإنترنت"
+                        outTv.text = if (en) "Translation failed. Check your internet connection." else "تعذّرت الترجمة، تأكد من الإنترنت"
                         outTv.alpha = 1f
                         det.text = "—"
                         return@post
@@ -686,8 +688,9 @@ class TranslateOverlay(base: Context, private val insertText: (String) -> Boolea
                     out = r.text
                     outTv.text = r.text
                     outTv.animate().alpha(1f).setDuration(180).start()
+                    val langName = LN[r.lang] ?: LN[r.lang.substringBefore('-')] ?: r.lang
                     det.text = if (r.lang.isNotEmpty())
-                        "اللغة المكتشفة: " + (LN[r.lang] ?: LN[r.lang.substringBefore('-')] ?: r.lang)
+                        (if (en) "Detected: " else "اللغة المكتشفة: ") + langName
                     else "—"
                 }
             }.start()
@@ -765,21 +768,21 @@ class TranslateOverlay(base: Context, private val insertText: (String) -> Boolea
         val btns = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
         }
-        btns.addView(pill("نسخ", false) {
+        btns.addView(pill(if (en) "Copy" else "نسخ", false) {
             if (out.isBlank()) {
-                toast("لا توجد ترجمة بعد")
+                toast(if (en) "No translation yet" else "لا توجد ترجمة بعد")
             } else {
                 ignored = out.trim()
                 copyToClip(out)
-                toast("تم نسخ الترجمة")
+                toast(if (en) "Translation copied" else "تم نسخ الترجمة")
             }
         }, LinearLayout.LayoutParams(0, wrap, 1f))
         val ilp = LinearLayout.LayoutParams(0, wrap, 1f)
         ilp.marginStart = dp(10)
-        btns.addView(pill("إدراج", true) {
-            if (out.isBlank()) toast("لا توجد ترجمة بعد")
-            else if (insertText(out)) toast("تم الإدراج")
-            else toast("لا يوجد حقل كتابة مفتوح")
+        btns.addView(pill(if (en) "Insert" else "إدراج", true) {
+            if (out.isBlank()) toast(if (en) "No translation yet" else "لا توجد ترجمة بعد")
+            else if (insertText(out)) toast(if (en) "Inserted" else "تم الإدراج")
+            else toast(if (en) "No active text field" else "لا يوجد حقل كتابة مفتوح")
         }, ilp)
         val blp = LinearLayout.LayoutParams(match, wrap)
         blp.topMargin = dp(14)

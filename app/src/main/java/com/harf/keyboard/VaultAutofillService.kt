@@ -149,11 +149,17 @@ class VaultAutofillService : AutofillService() {
                 if (Build.VERSION.SDK_INT >= 31) flags = flags or PendingIntent.FLAG_MUTABLE
                 val pi = PendingIntent.getActivity(this, nextReq(), i, flags)
                 val rv = RemoteViews(packageName, R.layout.autofill_item)
-                rv.setTextViewText(R.id.af_title, "كلمات المرور · تولقار")
+                val en = Prefs.isEnglish(this)
+                rv.setTextViewText(R.id.af_title, if (en) "Passwords · TOLQAR" else "كلمات المرور · تولقار")
                 rv.setTextViewText(
                     R.id.af_sub,
-                    if (found.size == 1) found[0].optString("t") + " — اضغط للتأكيد ببصمتك"
-                    else "${found.size} حسابات مطابقة — اضغط للتأكيد ببصمتك"
+                    if (en) {
+                        if (found.size == 1) found[0].optString("t") + " — Tap to verify"
+                        else "${found.size} matching accounts — Tap to verify"
+                    } else {
+                        if (found.size == 1) found[0].optString("t") + " — اضغط للتأكيد ببصمتك"
+                        else "${found.size} حسابات مطابقة — اضغط للتأكيد ببصمتك"
+                    }
                 )
                 b.setAuthentication(ids.toTypedArray(), pi.intentSender, rv)
                 any = true

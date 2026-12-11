@@ -290,8 +290,13 @@ class MainActivity : Activity() {
     private fun startVaultAuth() {
         try {
             val km = getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
+            val en = Prefs.isEnglish(this)
             val i: Intent? = if (km.isDeviceSecure) {
-                km.createConfirmDeviceCredentialIntent("كلمات المرور", "أكّد هويتك ببصمتك أو رمز الهاتف لفتح المحفظة")
+                km.createConfirmDeviceCredentialIntent(
+                    if (en) "Passwords" else "كلمات المرور",
+                    if (en) "Verify your identity with biometrics or device PIN to unlock your vault"
+                    else "أكّد هويتك ببصمتك أو رمز الهاتف لفتح المحفظة"
+                )
             } else null
             if (i == null) {
                 VaultGate.mark()
@@ -339,6 +344,7 @@ class MainActivity : Activity() {
         super.onConfigurationChanged(newConfig)
         if (::web.isInitialized) {
             web.evaluateJavascript("window.app && app.sysTheme && app.sysTheme(${systemNight()})", null)
+            web.evaluateJavascript("window.app && app.sysLang && app.sysLang('${Prefs.systemLang()}')", null)
         }
     }
 
@@ -411,7 +417,6 @@ class MainActivity : Activity() {
             loadUrl("file:///android_asset/app.html")
         }
         setContentView(web)
-        initPreviewSounds()
         pageFromIntent(intent)
     }
 
@@ -486,6 +491,9 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun isNight(): Boolean = systemNight()
+
+        @JavascriptInterface
+        fun systemLang(): String = Prefs.systemLang()
 
         @JavascriptInterface
         fun saveSettings(json: String) = Prefs.merge(this@MainActivity, json)

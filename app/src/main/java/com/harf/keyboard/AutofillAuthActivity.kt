@@ -39,8 +39,10 @@ class AutofillAuthActivity : Activity() {
             deliver()
             return
         }
+        val en = Prefs.isEnglish(this)
         val i: Intent? = km.createConfirmDeviceCredentialIntent(
-            "كلمات المرور · تولقار", "أكّد هويتك لتعبئة الحساب"
+            if (en) "Passwords · TOLQAR" else "كلمات المرور · تولقار",
+            if (en) "Verify your identity to autofill account" else "أكّد هويتك لتعبئة الحساب"
         )
         if (i == null) {
             setResult(RESULT_CANCELED)
@@ -89,7 +91,8 @@ class AutofillAuthActivity : Activity() {
                 val u = o.optString("u")
                 val p = o.optString("p")
                 val rv = RemoteViews(packageName, R.layout.autofill_item)
-                rv.setTextViewText(R.id.af_title, o.optString("t").ifEmpty { "حساب" })
+                val fallbackTitle = if (Prefs.isEnglish(this)) "Account" else "حساب"
+                rv.setTextViewText(R.id.af_title, o.optString("t").ifEmpty { fallbackTitle })
                 rv.setTextViewText(R.id.af_sub, u.ifEmpty { "••••••••" })
                 val d = Dataset.Builder(rv)
                 var n = 0

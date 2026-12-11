@@ -342,16 +342,23 @@ class HarfIME : InputMethodService() {
                 android.content.res.Configuration.UI_MODE_NIGHT_YES
 
         @JavascriptInterface
+        fun systemLang(): String = Prefs.systemLang()
+
+        @JavascriptInterface
         fun selected(): String = ic?.getSelectedText(0)?.toString() ?: ""
 
         @JavascriptInterface
         fun translate(id: Int, text: String, to: String) {
+            val errMsg = if (Prefs.isEnglish(this@HarfIME))
+                "Translation failed. Check your internet connection."
+            else
+                "تعذّرت الترجمة، تأكد من الإنترنت"
             Thread {
                 val call = try {
                     val r = Translator.translate(text, to)
                     "harf.translated($id,true,${jsStr(r.text)},${jsStr(r.lang)})"
                 } catch (e: Exception) {
-                    "harf.translated($id,false,${jsStr("تعذّرت الترجمة، تأكد من الإنترنت")})"
+                    "harf.translated($id,false,${jsStr(errMsg)})"
                 }
                 js(call)
             }.start()

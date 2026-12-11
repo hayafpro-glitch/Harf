@@ -18,8 +18,12 @@ class VaultUnlockActivity : Activity() {
         super.onCreate(savedInstanceState)
         if (savedInstanceState != null) return
         val km = getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
+        val en = Prefs.isEnglish(this)
         val i: Intent? = if (km.isDeviceSecure) {
-            km.createConfirmDeviceCredentialIntent("خزنة تولقار", "أكّد هويتك لفتح كلمات المرور")
+            km.createConfirmDeviceCredentialIntent(
+                if (en) "TOLQAR Vault" else "خزنة تولقار",
+                if (en) "Verify your identity to unlock passwords" else "أكّد هويتك لفتح كلمات المرور"
+            )
         } else null
         if (i == null) {
             // لا قفل شاشة على الجهاز: لا توجد وسيلة تحقق، نسمح بالفتح (والتطبيق يحذّر المستخدم).
